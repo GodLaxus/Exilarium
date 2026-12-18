@@ -1,21 +1,131 @@
-MIT License
+# Exilarium Source-Available License (ESAL)
 
-Copyright (c) 2026 GodLaxus
+Version 1.0 — December 2026
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Copyright (c) 2026 Dev_Laxus. All rights reserved except as expressly granted under this license.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## 1. Purpose
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Exilarium is a free, community-driven Path of Exile 2 companion developed to improve gear appraisal, build optimization, market analysis, crafting, trading, and character progression.
+
+This license is intended to encourage transparency, accessibility, personal use, and community collaboration while protecting the original project from unauthorized commercial exploitation.
+
+## 2. Permitted Use
+
+Subject to the conditions of this license, permission is granted, free of charge, to any person obtaining a copy of this software and its associated documentation (the "Software") to:
+
+- Use the Software for personal, educational, and non-commercial purposes.
+- Download, inspect, study, and review its source code.
+- Modify the Software for personal or non-commercial use.
+- Fork the repository for non-commercial development.
+- Submit improvements, bug fixes, and feature suggestions.
+- Distribute or host unmodified or modified versions for non-commercial purposes, provided all conditions of this license are satisfied.
+- Share links to the official Exilarium application and repository.
+
+## 3. Commercial Restrictions
+
+Without prior written permission from the copyright holder, no person or organization may:
+
+- Sell, rent, sublicense, or commercially license the Software or its derivatives.
+- Charge users for access to the Software, its features, or modified versions.
+- Monetize redistributed or hosted versions through advertising, subscriptions, sponsorships, donations, or other revenue-generating mechanisms.
+- Incorporate substantial portions of the Software into commercial products or paid services.
+- Distribute the Software as part of a paid bundle or commercial offering.
+- Use the Software primarily to provide a commercial service to third parties.
+
+Independent editorial coverage, tutorials, reviews, gameplay streams, and videos featuring Exilarium are permitted, including monetized content, provided they do not involve unauthorized commercial redistribution of the Software.
+
+Commercial permissions may be granted separately by the copyright holder.
+
+## 4. Attribution and Redistribution
+
+All permitted copies, forks, modifications, and redistributions must:
+
+- Retain the original copyright notice.
+- Include a complete copy of this license.
+- Clearly acknowledge Dev_Laxus as the original creator of Exilarium.
+- Include a reference to the official Exilarium project repository.
+- Clearly identify substantial modifications.
+- Make the corresponding source code of redistributed modified versions available to their recipients under this same license.
+
+No redistribution may impose additional restrictions that conflict with the permissions granted under this license.
+
+## 5. Branding and Identity
+
+The Exilarium name, original logo, emblem, tagline, and distinctive project branding are not licensed for unrestricted reuse.
+
+Modified or independently hosted versions must clearly identify themselves as unofficial and must not imply endorsement, authorization, or affiliation with Dev_Laxus or the official Exilarium project.
+
+Use of the Exilarium name for factual attribution, compatibility descriptions, reviews, and references to the original project is permitted.
+
+Nothing in this section grants ownership of or rights to third-party trademarks, artwork, or intellectual property.
+
+## 6. Community Contributions
+
+Community contributions are encouraged.
+
+By intentionally submitting a contribution for inclusion in Exilarium, the contributor grants the copyright holder a perpetual, worldwide, non-exclusive, royalty-free license to use, reproduce, modify, distribute, sublicense, and incorporate that contribution into Exilarium, including future versions distributed under different licensing terms.
+
+Contributors retain ownership of their original contributions and represent that they have the necessary rights to submit them.
+
+## 7. Official Project Funding
+
+The copyright holder retains the right to fund and maintain the official Exilarium project through voluntary donations, sponsorships, grants, partnerships, commercial licensing, or other lawful funding arrangements.
+
+These reserved rights do not grant third parties permission to monetize redistributed or modified versions of the Software.
+
+## 8. Third-Party Services and Compliance
+
+Exilarium is an independent community project and is not affiliated with, endorsed by, or sponsored by Grinding Gear Games.
+
+Path of Exile, Path of Exile 2, and associated trademarks and intellectual property belong to their respective owners.
+
+This license does not grant permission to access, collect, redistribute, or commercially exploit third-party data or services.
+
+Users and developers are responsible for complying with applicable laws, third-party licenses, game terms of service, and developer policies.
+
+Nothing in this license authorizes prohibited game automation, unauthorized game interaction, memory reading, game injection, or unauthorized data collection.
+
+## 9. Disclaimer of Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, AVAILABILITY, AND NONINFRINGEMENT.
+
+Item valuations, market estimates, build recommendations, crafting suggestions, and other analytical outputs are advisory and may be incomplete, inaccurate, or outdated.
+
+The copyright holder does not guarantee trading outcomes, item values, gameplay performance, compatibility, or continued availability.
+
+## 10. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, LOSSES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+This includes, without limitation, loss of data, virtual items, in-game currency, account access, trading opportunities, or other direct or indirect losses.
+
+## 11. Termination
+
+The permissions granted under this license automatically terminate if its conditions are violated.
+
+Permissions may be reinstated through written authorization from the copyright holder.
+
+Termination does not affect rights independently granted under a separate valid license.
+
+## 12. Scope and Previous Versions
+
+This license applies to versions of Exilarium expressly distributed under the Exilarium Source-Available License.
+
+It does not retroactively revoke permissions lawfully granted under previous licenses.
+
+Third-party components remain subject to their respective licensing terms.
+
+## 13. Contact and Permissions
+
+Requests for commercial licensing, branding permissions, partnerships, or other exceptions should be directed to Dev_Laxus through the official Exilarium project repository or its designated contact channels.
+
+---
+
+Exilarium
+
+Developed by Dev_Laxus.
+
+Know your gear. Master your build.
+
+Free to use. Supported by the community.
