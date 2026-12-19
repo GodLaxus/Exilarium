@@ -1,6 +1,6 @@
 # Exile's Compendium
 
-**0.4.2-alpha · Build 0042.03 · Pages release on HOLD**
+**0.4.2-alpha · Build 0042.03**
 An independent, browser-first Path of Exile 2 companion by **Laxus.Dev**.
 
 ## Quick start
@@ -19,7 +19,7 @@ Run `node scripts/poe-ninja-relay.cjs` from the root and open <http://127.0.0.1:
 
 Stage a sample-only Pages preview with `node scripts/stage-pages.cjs PATH-THAT-DOES-NOT-EXIST`. See [pre-deploy gates](PRE-DEPLOY.md) and [release verification](VERIFY-0042.03.md). A development branch push does not authorize or trigger the gated Pages publisher.
 
-**Planned after separate approval:** [ExilesCompendium repository](https://github.com/GodLaxus/ExilesCompendium) · [ExilesCompendium Pages](https://godlaxus.github.io/ExilesCompendium/). The [original repository](https://github.com/GodLaxus/Exilarium) and [old Pages path](https://godlaxus.github.io/Exilarium/) are migration references. GitHub redirects repository links, but [not old Pages project URLs](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository).
+**Public address:** [Open Exile’s Compendium](https://godlaxus.github.io/Exilarium/). The repository and Pages URL retain the original slug for this release. The new build takes effect only after the sample-only Pages workflow succeeds. A future repository rename and URL cutover require separate approval; GitHub redirects repository links, but [not old Pages project URLs](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository).
 
 ## License and attribution
 
