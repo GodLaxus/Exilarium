@@ -21,6 +21,9 @@ jobs:
       - run: pip install playwright==1.52.0
       - run: python -m playwright install --with-deps chromium
       - run: npm test
+      - name: Test the reviewed Trade stat registry and query engine
+        working-directory: .
+        run: node --test scripts/trade-stats.test.cjs scripts/trade-engine.test.cjs
       - name: Test HOLD gates and snapshot publication
         working-directory: .
         run: |

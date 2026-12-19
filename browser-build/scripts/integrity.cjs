@@ -40,13 +40,13 @@ test('Native currency caps are explicit, conservative, and require known rate',(
  const gen=T.url({...f,priceCurrency:'divine',priceRate:250});assert.deepEqual(JSON.parse(zlib.gunzipSync(Buffer.from(new URL(gen).pathname.split('/').at(-1),'base64url'))),plain(T.query({...f,priceCurrency:'divine',priceRate:250})));
  for(let league of ['..','.','Test/league','Test\\league'])assert.throws(()=>T.url({...f,league}),/league/);
 });
-test('Unknown modifier sources and unverified implicit IDs remain manual; exact learned row is protected',()=>{
+test('Unknown modifier sources and unverified implicit IDs remain manual; legacy learned mapping waits for review',()=>{
  const p=base().profiles.old;p.protectedStats=['life','dark'];
  const raw='Item Class: Helmets\nRarity: Rare\nAudit Helm\nIron Hat\n--------\n+100 to maximum Life (implicit)\n+7 to Maximum Darkness';
  const item=C.parseItem(raw);let q=T.make(p,'helmet',item);
  assert.equal(q.statRows.length,0);assert.ok(q.manual.some(v=>v.includes('Protected: Maximum life')));assert.ok(q.manual.some(v=>v.includes('Protected: Maximum Darkness')));
  p.tradeStatMappings=[{label:'+100 to maximum Life',template:T.template('+100 to maximum Life'),id:'implicit.stat_123'}];q=T.make(p,'helmet',item);
- assert.equal(q.statRows[0].id,'implicit.stat_123');assert.equal(q.statRows[0].lock,true);
+ assert.equal(q.statRows.length,0);assert.ok(q.manual.some(v=>v.includes('maximum Life')));
  const advanced=C.parseItem('Item Class: Helmets\nRarity: Rare\nAudit Helm\nIron Hat\n--------\n{ Prefix Modifier "Test" (Tier: 1) }\n+100 to maximum Life');
  assert.equal(T.make(p,'helmet',advanced).statRows[0].id,row.id);
  assert.ok(T.make(p,'helmet',null).manual.some(x=>x.includes('baseline unknown')));

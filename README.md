@@ -67,3 +67,9 @@ Open `economy-art-offline/Economy-Offline-Review.html` and select Economy.
 This downloads only verified image references for your own local review,
 not market data. Do not commit or redistribute the resulting cache.
 The public staging script rejects private art paths and embedded artwork.
+
+### Trade filter review
+
+Only filters with known IDs and compatible final item properties are sent to Trade. The Open filtered trade button counts the actual outbound constraints. Unsupported rolls are marked **Manual only** in **Not sent to Trade**, with a copy action. Appraisal reports eligible asking-price evidence separately from the generated link, and wallet conversions use saved profile rates rather than live Economy snapshots by default.
+
+See [Trade stat registry review](TRADE-STATS-REVIEW.md) for patch-specific evidence, coverage limits and the offline verification commands.
