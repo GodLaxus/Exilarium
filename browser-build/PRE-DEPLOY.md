@@ -68,3 +68,14 @@ project subpath, not the host root.
 
 See [VERIFY-0042.03.md](VERIFY-0042.03.md) for the checks. Tests use mocked
 data; they do not authorize or perform deployment.
+
+## Hourly Economy review branch
+
+This preview does not authorize merge, rename, deployment or market-data
+publication. The standalone review HTML, synthetic fixture builder and
+loopback preview server are not Pages files. The public artifact must reject
+embedded review data and keeps its original real-feed gate. Verify real mode
+via an approved same-origin fixture without changing production settings.
+Confirm league and local observation time, one-hour and stale states, exact
+24-hour comparisons, no activity comparison between incompatible quote
+currencies, and an explicit empty state for absent directly observed pairs.

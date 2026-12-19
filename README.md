@@ -24,3 +24,28 @@ Stage a sample-only Pages preview with `node scripts/stage-pages.cjs PATH-THAT-D
 ## License and attribution
 
 The project code and documentation are [source-available under ECSAL v1.0](LICENSE), not under an open-source license. See the [third-party notices](NOTICE.md) for GGG, PoE Ninja, runtime artwork references, and separately licensed fonts. No game artwork or real market capture is bundled in the default artifact. GGG does not sponsor or endorse the project.
+
+### Local hourly Economy review
+
+- Open the Economy tab to see the dashboard without a separate load click.
+  The normal source and Pages staging remain closed to market data unless the
+  existing release and reuse gates are explicitly opened. When no eligible
+  snapshot is available, the dashboard clearly labels its fictional example.
+- To produce a portable **fictional** review file with populated charts:
+  `node scripts/build-hourly-preview.cjs Economy-Review.html`, then open the
+  HTML and select **Economy**. The preview does not write wallet rates or
+  market history to your profile.
+- To review **official hourly data locally**, run
+  `node scripts/serve-hourly-local.cjs --official`, open
+  <http://127.0.0.1:48232/>, then select **Economy**. The optional server binds
+  only to loopback, stores the snapshot and history in memory for the session,
+  and uses the configured `POE2_MARKET_LEAGUE` (default: Conquerors of
+  Wraeclast). It only calls the documented GGG hourly endpoint and never
+  enables production or deploys. If no completed hour is available, the
+  labeled fictional example remains available. Stop the server with Ctrl+C.
+- A rate is the amount of quote currency traded divided by the amount of the
+  asset traded in the same directly observed pair. Treat low-volume quotes
+  as volatile. Missing pairs, volumes, spreads, or history remain missing.
+  These are completed exchanges, not open offers, and not gear valuations.
+  Gear still links to official trade. PoE Ninja data is not downloaded or
+  republished by this hourly path.

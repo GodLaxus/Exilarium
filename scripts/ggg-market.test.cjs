@@ -101,3 +101,83 @@ test('rate-limit and exponential backoff persist, and requests, response size an
  },limited,at);
  assert.equal(calls,5);assert.equal(capped.cursor,cursor+4*3600);
 });
+
+function rawPair(a,b,baseVolume,quoteVolume,league='Standard',first=null,second=null) {
+  const pack=v=>v&&{[a]:v[0],[b]:v[1]};
+  return {league,market_id:b+'|'+a,market_pair:[b,a],volume_traded:pack([baseVolume,quoteVolume]),
+    lowest_ratio:pack(first),highest_ratio:pack(second)};
+}
+const unknown='Metadata/Items/MapFragments/ExampleRubyFog', other='Metadata/Items/Expedition/ExampleCopperRune';
+test('official item rows retain direct unit bases, safely label unknown IDs, and do not mix league or range',async()=>{
+ const market=[
+  rawPair(unknown,ids.exalted,3,9,'Standard',[1,4],[1,2]), // Labels intentionally inverted vs view orientation.
+  rawPair(unknown,ids.chaos,4,12,'Standard',[1,900],[1,999]), // Weighted aggregate outside source endpoint range.
+  rawPair(unknown,ids.divine,2,1,'Hardcore',[1,4],[1,2]),
+  rawPair(other,unknown,20,80,'Standard',[1,2],[1,5]),
+  rawPair(ids.chaos,ids.exalted,10,40,'Standard',[1,2],[1,6]),
+  rawPair('Metadata/Items/Gems/OnlyMint',other,5,17,'Standard')
+ ];
+ const result=await run(latest(cursor,market));
+ const v=result.view;
+ const direct=(id,q)=>v.exchangeItems.find(r=>r.id===id&&r.quoteId===q);
+ const ex=direct(unknown,'exalted'), ch=direct(unknown,'chaos');
+ assert.deepEqual([ex.name,ex.nameKnown,ex.quoteName,ex.quoteNameKnown],['Example Ruby Fog',false,'Exalted Orb',true]);
+ assert.deepEqual([ex.price,ex.low,ex.high,ex.baseVolume,ex.quoteVolume],[3,2,4,3,9]);
+ assert.deepEqual([ch.price,ch.low,ch.high],[3,null,null]);
+ assert.equal(direct(unknown,'divine'),undefined);
+ assert.deepEqual([direct(other,unknown).price,direct(other,unknown).quoteNameKnown],[4,false]);
+ assert.equal(direct('Metadata/Items/Gems/OnlyMint',other).price,3.4);
+ assert.deepEqual([v.pairs[0].low,v.pairs[0].high],[2,6]);
+ assert.equal(v.pairs[0].history[0].quoteVolume,40);
+ assert.equal(v.rates,undefined);
+ assert.ok(M.isView(v,cfg.league));
+});
+test('exchange item history is keyed by its fixed quote basis and preserves missing hours',async()=>{
+ const first=await run(latest(cursor,[rawPair(unknown,ids.exalted,4,8),rawPair(unknown,ids.chaos,2,10)]));
+ const n=first.cursor, now=stamp+2*H;
+ const next=await run(u=>{
+  const c=Number(u.pathname.split('/').at(-1));
+  if(c===n)return response(c+3600,[rawPair(unknown,ids.chaos,10,70)]);
+  if(c===n+3600)return response(c+3600,[rawPair(unknown,ids.exalted,1,4)]);
+  return response(c,[]);
+ },first,now);
+ const r=next.view.exchangeItems.find(x=>x.id===unknown&&x.quoteId==='exalted');
+ assert.deepEqual(r.history.map(p=>[p.time,p.value]),[[iso(n*1000),2],[iso((n+7200)*1000),4]]);
+ assert.equal(next.view.exchangeItems.some(x=>x.id===unknown&&x.quoteId==='chaos'),false);
+ assert.ok(M.isView(next.view,cfg.league));
+});
+test('full breadth of synthetic liquid markets stays under browser byte cap without dropping current rows',async()=>{
+ const markets=[];
+ for(let i=0;i<700;i++) {
+  const id='Metadata/Items/Currency/ExampleExchangeItem'+i;
+  for(const q of Object.values(ids))markets.push(rawPair(id,q,9,12,'Standard',[1,1],[1,2]));
+ }
+ const initial=await run(latest(cursor,markets));
+ assert.ok(initial.view);
+ assert.equal(initial.view.exchangeItems.length,2103);
+ assert.ok(Buffer.byteLength(JSON.stringify(M.publicSnapshot(initial,cfg.attribution)))<1_000_000);
+ const n=initial.cursor;
+ const result=await run(latest(n,markets),initial,stamp+2*H);
+ assert.equal(result.view.exchangeItems.length,2103);
+ assert.ok(Buffer.byteLength(JSON.stringify(M.publicSnapshot(result,cfg.attribution)))<1_000_000);
+ assert.ok(M.isView(result.view,cfg.league));
+});
+
+test('item 24-hour and 7-day anchors and a 30-day core pair anchor survive staged byte budgeting',async()=>{
+ const first=await run(latest(cursor,pairs())), n=first.cursor, end=(n+3600)*1000;
+ const point=(h,value)=>({time:iso(end-h*H),value,low:null,high:null,baseVolume:2,quoteVolume:value*2});
+ first.exchangeSeries['chaos|exalted']=[point(168,5),point(24,6),point(1,6.5)];
+ first.pairSeries['divine|exalted']=[point(720,180),point(168,190),point(24,195),point(1,200)];
+ const markets=pairs();
+ for(let i=0;i<700;i++)for(const q of Object.values(ids))
+  markets.push(rawPair('Metadata/Items/Currency/ExampleBudgetComparison'+i,q,2,5));
+ const ready=await run(latest(n,markets),first,stamp+2*H);
+ assert.equal(ready.view.fetchedAt,iso(end));
+ const item=ready.view.exchangeItems.find(r=>r.id==='chaos'&&r.quoteId==='exalted');
+ assert.deepEqual(item.history.map(p=>p.time),[168,24,1,0].map(h=>iso(end-h*H)));
+ const core=ready.view.pairs.find(r=>r.base==='divine'&&r.quote==='exalted');
+ assert.deepEqual(core.history.map(p=>p.time),[720,168,24,1,0].map(h=>iso(end-h*H)));
+ assert.ok(ready.view.rows.find(r=>r.id==='divine').history.length<=168);
+ assert.ok(M.isView(ready.view,cfg.league));
+ assert.ok(Buffer.byteLength(JSON.stringify(M.publicSnapshot(ready,cfg.attribution)))<1_000_000);
+});

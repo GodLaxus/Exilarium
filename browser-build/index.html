@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="compendium-revision" content="local-unpublished"><meta name="compendium-market-feed" content="disabled"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exile's Compendium 0.4.2-alpha — Build 0042.03 — Native Budget</title><meta name="application-name" content="Exile's Compendium"><meta name="description" content="A free Path of Exile 2 companion for gear appraisal, build planning, and trade."><meta name="theme-color" content="#100E0C">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="compendium-revision" content="local-unpublished"><meta name="compendium-market-feed" content="disabled"><meta name="compendium-economy-review" content="disabled"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exile's Compendium 0.4.2-alpha — Build 0042.03 — Native Budget</title><meta name="application-name" content="Exile's Compendium"><meta name="description" content="A free Path of Exile 2 companion for gear appraisal, build planning, and trade."><meta name="theme-color" content="#100E0C">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/exiles-compendium-mark.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Exile's Compendium"><meta property="og:title" content="Exile's Compendium"><meta property="og:description" content="A free Path of Exile 2 companion for gear appraisal, build planning, and trade."><meta property="og:url" content="https://godlaxus.github.io/ExilesCompendium/"><meta property="og:image" content="https://godlaxus.github.io/ExilesCompendium/assets/exiles-compendium-hero-ruins.webp">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Exile's Compendium"><meta name="twitter:description" content="A free Path of Exile 2 companion for gear appraisal, build planning, and trade."><meta name="twitter:image" content="https://godlaxus.github.io/ExilesCompendium/assets/exiles-compendium-hero-ruins.webp"><style>
@@ -1274,6 +1274,52 @@ header .hero-banner .brand-wordmark{font-size:clamp(18px,4.3vw,42px);letter-spac
 @media (max-width:850px){
  #app .appraisal-workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"inspect" "compare" "affixes";grid-template-rows:auto}
 }
+#hourlyEconomy{container-type:inline-size;margin:0 0 .9rem;min-width:0}
+.hourly-hero{padding:1rem;border-bottom:1px solid #4f412c}
+.hourly-heading,.hourly-section-heading,.hourly-actions,.hourly-tabs,.hourly-pills{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.hourly-heading,.hourly-section-heading{justify-content:space-between}
+#hourlyEconomy h3,#hourlyEconomy h4,#hourlyEconomy p{margin:.25rem 0}
+.hourly-heading h3{font-size:1.35rem}
+.hourly-tabs button,.hourly-pills button,#hourlyEconomy select,#hourlyEconomy input{min-height:44px}
+.hourly-tabs button[aria-pressed=true],.hourly-pills button[aria-pressed=true]{border-color:#c9a66c;color:#f1ddb6;background:#332719}
+.hourly-badge{border:1px solid #ae8558;border-radius:999px;padding:.2rem .55rem;color:#f1ddb6;font-size:.83rem}
+.hourly-badge[data-kind=stale]{border-color:#d48d64;color:#ffdabb}
+.hourly-grid,.hourly-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.65rem 0}
+.hourly-grid{align-items:start}
+.hourly-spread-list{display:grid;gap:.75rem;margin:.65rem 0}
+.hourly-spread-row{display:grid;gap:.24rem;font-variant-numeric:tabular-nums}
+.hourly-spread-track{height:8px;border-radius:999px;background:#5a432a;position:relative;margin:.15rem 0}
+.hourly-spread-marker{position:absolute;top:50%;width:4px;height:15px;background:#ebc785;border-radius:2px;transform:translate(-50%,-50%)}
+.hourly-spread-ends{display:flex;justify-content:space-between;gap:.5rem}
+.hourly-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hourly-card{border:1px solid #54412c;background:#191510;border-radius:.55rem;padding:.7rem;min-width:0}
+.hourly-rate{font-size:1.3rem;font-weight:700;color:#f1ddb6;font-variant-numeric:tabular-nums}
+.hourly-rate .app-icon{vertical-align:middle}
+.hourly-control{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;align-items:end}
+.hourly-control :is(select,input){width:100%}
+.hourly-chart-tools{margin:.4rem 0}
+.hourly-plot{padding:.2rem 0;min-height:100px}
+.hourly-plot svg{display:block;width:100%;height:auto;max-height:250px;overflow:visible}
+.hourly-plot line{stroke:#665338;stroke-width:1;vector-effect:non-scaling-stroke}
+.hourly-plot text{fill:#c5b9a5;font-size:13px}
+.hourly-series-line{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.hourly-chart-input{width:100%;margin:0}
+.hourly-legend{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.88rem}
+.hourly-legend [data-series=0]{color:#f2ca85}
+.hourly-legend [data-series=1]{color:#8cd5bc}
+.hourly-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #4f412c;border-radius:.5rem;margin:.5rem 0}
+#hourlyEconomy .hourly-table{min-width:800px}
+#hourlyEconomy .hourly-table button{min-height:44px}
+#hourlyEconomy .hourly-table td:not(:first-child){white-space:nowrap}
+.hourly-table th:first-child{min-width:13rem;position:sticky;left:0;z-index:1;background:#211a13;box-shadow:1px 0 #59472d}
+#hourlyEconomy .hourly-mobile-category{display:none}
+@container (max-width:540px){#hourlyEconomy .hourly-table{min-width:660px}#hourlyEconomy .hourly-table th:first-child{min-width:8rem;width:8rem}#hourlyEconomy .hourly-table :is(td,th):nth-child(2){display:none}#hourlyEconomy .hourly-mobile-category{display:block}}
+.hourly-icon-label{display:flex;align-items:center;gap:.4rem;overflow-wrap:anywhere}
+.hourly-search{flex:1;min-width:min(180px,100%)}
+.hourly-search input{width:100%}
+.hourly-copy{font-size:.86rem}
+@container (max-width:800px){.hourly-grid{grid-template-columns:1fr}}
+@container (max-width:540px){.hourly-cards{grid-template-columns:1fr}.hourly-control{grid-template-columns:1fr 1fr}.hourly-card{padding:.55rem}.hourly-hero{padding:.45rem}.hourly-heading h3{font-size:1.12rem}}
 </style></head><body>
 <!-- ICONS:BEGIN (generated by scripts/build-icons.py) -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" class="compendium-icon-sprite" xmlns="http://www.w3.org/2000/svg"><symbol id="eci-home" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M5 10l7-6 7 6v10h-5v-6h-4v6H5Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M3 10.5 12 3l9 7.5M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 21v-7h4v7"/></symbol><symbol id="eci-character" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M4.4 20v-.8c0-2.4 3.4-4 7.6-4s7.6 1.6 7.6 4v.8Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M19.8 21H4.2a.8.8 0 0 1-.8-.8v-1.1c0-3.1 3.8-5 8.6-5s8.6 1.9 8.6 5v1.1a.8.8 0 0 1-.8.8ZM12 11.4a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Z"/></symbol><symbol id="eci-trade" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M7 4h3v4H7Zm7 6h3v4h-3Zm-5 6h3v4H9Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M3.5 6h17M3.5 12h17M3.5 18h17M8.5 3.8v4.4M15.5 9.8v4.4M10.5 15.8v4.4"/></symbol><symbol id="eci-economy" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M4 8.4c2 1.5 4.7 2.2 8 2.2s6-.7 8-2.2v3.9c0 1.8-3.6 3.3-8 3.3s-8-1.5-8-3.3Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M20.5 7c0 2-3.8 3.6-8.5 3.6S3.5 9 3.5 7 7.3 3.4 12 3.4s8.5 1.6 8.5 3.6ZM3.5 7v5.1c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6V7m-17 5.1v5.1c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-5.1"/></symbol><symbol id="eci-campaign" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M10 4l4 1.6V20l-4-1.6Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M4 4.5 9.5 3l5 2 5.5-1.5v16l-5.5 1.5-5-2L4 20.5v-16Zm5.5-1.5v16m5-14v16"/></symbol><symbol id="eci-craft" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m10.6 5.3 2-2 7 7-2 2Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m3.6 19.5 8.5-8.5m-2-5.6 2.6-2.6 7.5 7.5-2.6 2.6-7.5-7.5ZM7.5 8l2.5-2.6m7.6 7.5L15 15.5m-12 2.8 2.5 2.5"/></symbol><symbol id="eci-appraisal" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M10.8 4.7a6.1 6.1 0 1 0 0 12.2 6.1 6.1 0 0 0 0-12.2Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M15.7 15.7 21 21m-3.2-10.2a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-7-3v6m-3-3h6"/></symbol><symbol id="eci-checkup" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M4 5h16v14H4Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M3.5 12H8l2.4-6.3 3.4 12.6 2.3-6.3h4.4M4.5 4.5h15a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/></symbol><symbol id="eci-market" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m7 16 4.5-4.4 3.2 2 5.3-6.2v12H7Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M4 4v15a1 1 0 0 0 1 1h15M7.5 15.5l4-4 3.2 2 5.3-6.4m-4.5 0H20v4.5"/></symbol><symbol id="eci-ledger" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M5.5 4h3v16h-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1ZM9 8h6m-6 4h6m-6 4h4"/></symbol><symbol id="eci-library" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M9 4.5h3.7v15H9Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M4.2 4h4.3v16H4.2a.7.7 0 0 1-.7-.7V4.7a.7.7 0 0 1 .7-.7ZM8.5 4h4.8v16H8.5V4Zm5.5 1.6 4.1-1.4a.7.7 0 0 1 .9.5l4 13.9a.7.7 0 0 1-.5.9l-4.1 1.4a.7.7 0 0 1-.9-.5L13.5 6.5a.7.7 0 0 1 .5-.9ZM5 16h2m3 0h2"/></symbol><symbol id="eci-preferences" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 9.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m12 2.9 1.8 2.3 2.8.3.9 2.6 2.5 1.3-.2 2.6.2 2.6-2.5 1.3-.9 2.6-2.8.3-1.8 2.3-1.8-2.3-2.8-.3-.9-2.6L4 14.6l.2-2.6L4 9.4l2.5-1.3.9-2.6 2.8-.3L12 2.9ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></symbol><symbol id="eci-weapon" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m7.2 13 7.3-7.3 5.3-1.4-1.4 5.3-7.3 7.3Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M20.8 3.2 19 10l-8.2 8.2-5-5L14 5l6.8-1.8ZM9 15l-2.7 2.7m-1.9-1.9 3.8 3.8m-2.2-.2-1.9 1.9-1.4-1.4 1.9-1.9m3.2-5.6 7.3-7.3"/></symbol><symbol id="eci-shield" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 3.9c2 1.6 4.5 2.3 7 2.7v5.2c0 3.7-3.5 6.7-7 8.4Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M12 2.8c2.2 1.8 5 2.6 8 3v6c0 4.2-3.7 7.5-8 9.4-4.3-1.9-8-5.2-8-9.4v-6c3-.4 5.8-1.2 8-3Zm0 4v10.5M8 11.5h8"/></symbol><symbol id="eci-helmet" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M5.4 10.6a6.6 6.6 0 0 1 13.2 0Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M4.7 18.8V11a7.3 7.3 0 0 1 14.6 0v7.8L12 21l-7.3-2.2Zm0-7.5h14.6M12 11.5V20m-4.9-5.7h2.2m5.4 0h2.2"/></symbol><symbol id="eci-armour" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M8.4 11.4l3.6 2.3 3.6-2.3v8.1H8.4Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m8.7 3.5-4 1.8L2.8 11l4 1.8 1.4-2.3v9.8h7.6v-9.8l1.4 2.3 4-1.8-1.9-5.7-4-1.8L12 6.8 8.7 3.5ZM8.4 13.5l3.6 2 3.6-2m-7.2 3.6h7.2"/></symbol><symbol id="eci-gloves" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M8.7 17.7h7.6v2.1H8.7Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M8 20.5v-3.8l-3-5c-.8-1.7.9-2.8 2-1.5l1.6 2V5.9a.9.9 0 1 1 1.8 0v4.2-6a1 1 0 0 1 2 0v6-5.1a1 1 0 0 1 2 0v5.4-3.3a1 1 0 0 1 2 0v4.9l1.2-1.2c1.2-1.2 2.6 0 2 1.4L17 17v3.5H8Zm0-3.5h9"/></symbol><symbol id="eci-boots" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M4 18.5h17v1H4Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M6 3.5h8v8.7l2.5 3 3.5.8a2.5 2.5 0 0 1 2 2.5v1.8H3v-2.7L6 14V3.5ZM6 7h8m-8 3h8m-8 3h8M3 17.8h18.8"/></symbol><symbol id="eci-amulet" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12 12.1 1.8 1v3.6L12 19.7l-1.8-3v-3.6Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M5 4.4C5 10 7.9 13 12 13s7-3 7-8.6M9.5 12.6 12 11l2.5 1.6v4.3L12 21l-2.5-4.1v-4.3Zm2.5 1.9v3.3"/></symbol><symbol id="eci-ring" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m8.8 6 1.1-2h4.2l1.1 2-3.2 3.2Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M9 7.1a6.6 6.6 0 1 0 6 0M7.5 6l2-3h5l2 3-4.5 4.5L7.5 6Zm1 0h7"/></symbol><symbol id="eci-belt" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M3.4 9h4.8v6H3.4Zm12.4 0h4.8v6h-4.8Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM9 8v8m6-8v8m-3-4h4m2 .01h.2"/></symbol><symbol id="eci-life-flask" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M5.8 14.1h12.4v3.3a2.2 2.2 0 0 1-2.2 2.2H8a2.2 2.2 0 0 1-2.2-2.2Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M9 3h6m-5.7 0v5l-3.5 4.5a4.5 4.5 0 0 0-.8 2.6v2.3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2.3a4.5 4.5 0 0 0-.8-2.6L14.7 8V3M5.4 13.4h13.2m-6.6 1.5v3.4m-1.7-1.7h3.4"/></symbol><symbol id="eci-mana-flask" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M5.8 14.1h12.4v3.3a2.2 2.2 0 0 1-2.2 2.2H8a2.2 2.2 0 0 1-2.2-2.2Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M9 3h6m-5.7 0v5l-3.5 4.5a4.5 4.5 0 0 0-.8 2.6v2.3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2.3a4.5 4.5 0 0 0-.8-2.6L14.7 8V3M5.4 13.4h13.2m-6.6 1.1 1.6 2.1-1.6 2.1-1.6-2.1 1.6-2.1Z"/></symbol><symbol id="eci-charm-sun" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12 7 4.5 2.6 1.9 4.1-2.3 4.4-4.1 2-4.1-2-2.3-4.4 1.9-4.1Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M9.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5M12 6l5.2 3 2 4.8-2.5 4.9L12 21l-4.7-2.3-2.5-4.9 2-4.8L12 6Zm0 3.4v2m0 4.4v2m-4-4.2h2m4 0h2m-4-2.1a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2Z"/></symbol><symbol id="eci-charm-moon" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12 7 4.5 2.6 1.9 4.1-2.3 4.4-4.1 2-4.1-2-2.3-4.4 1.9-4.1Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M9.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5M12 6l5.2 3 2 4.8-2.5 4.9L12 21l-4.7-2.3-2.5-4.9 2-4.8L12 6Zm.8 4a4.2 4.2 0 1 0 3 6.2 4 4 0 0 1-3-6.2Z"/></symbol><symbol id="eci-charm-star" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12 7 4.5 2.6 1.9 4.1-2.3 4.4-4.1 2-4.1-2-2.3-4.4 1.9-4.1Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M9.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5M12 6l5.2 3 2 4.8-2.5 4.9L12 21l-4.7-2.3-2.5-4.9 2-4.8L12 6Zm0 3.4 1.2 3 3 .7-2.4 2 .2 3-2-1.6-2 1.6.2-3-2.4-2 3-.7 1.2-3Z"/></symbol><symbol id="eci-divine" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 6.4l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6 1.6-4Z"/></symbol><symbol id="eci-chaos" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM7.3 9.3l2.7.9m4-.1 2.7-.8m-8 6.1 3.3 1.3 3.3-1.3M13 4l-2 3 2 2-2 3"/></symbol><symbol id="eci-exalted" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 6.8l4.9 2.6v5.2L12 17.2l-4.9-2.6V9.4L12 6.8Zm0 0v10.4m-4.9-7.8 4.9 2.8 4.9-2.8"/></symbol><symbol id="eci-omen" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 4.5l5.2 2 2.3 5.5-2.3 5.3L12 19.5l-5.3-2.2L4.5 12l2.2-5.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M12 3.5l6 2.4 2.5 6.1-2.5 6-6 2.5L6 18l-2.5-6L6 5.9l6-2.4Zm.6 3.6a5.3 5.3 0 1 0 4.5 7.4 5 5 0 0 1-4.5-7.4Z"/></symbol><symbol id="eci-essence" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12 4 4.8 6 2.6 3.6-7.4 1.9Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m12 2.7 5.5 6.8 2.8 4.1-3 5.6-5.3 2.1-5.3-2.1-3-5.6 2.8-4.1L12 2.7Zm0 0v18.6m-8.3-7.7 8.3 2.1 8.3-2.1"/></symbol><symbol id="eci-rune" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M8.4 4.3h7.2l3.6 3.6v8.2l-3.6 3.6H8.4l-3.6-3.6V7.9Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M8 3.5h8l4 4v9l-4 4H8l-4-4v-9l4-4Zm1 4.2v8.5m0-8.5 6 3.2-6 2.5m0 0 5 2.8"/></symbol><symbol id="eci-gem" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12 4 6.4 3.8L12 12l-6.4-4.2Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m12 3 7.2 4.2L21 13l-9 8-9-8 1.8-5.8L12 3Zm-7.2 4.2L12 13l7.2-5.8M3 13h18m-9 0v8"/></symbol><symbol id="eci-fragment" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m12.8 13.7 3.8-1 1 5.5-5.4 1.3-1.4-2.4Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m6 5 5-1.4 2.4 4.2 3.8-.7 3.1 4.4-2 7.2-6.3 1.6-2.3-3.3-4.6.4-1.5-5.9L6 5Zm5-1.4-1.5 6.5 3 3.3-2.6 3.6m7.3-9.9-1.2 5.5 2.3 6.1"/></symbol><symbol id="eci-scrap" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m9.7 10.8 8.5-3v9.1l-8.5 3Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M5 6.5 15 3l4 3.7v10.8L9 21l-4-3.6V6.5Zm0 0 4 3.8 10-3.6m-10 3.6V21m3-7 4-1.5"/></symbol><symbol id="eci-heart" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="M12 19s-7.4-4.4-7.4-9.4c0-3.4 4.4-4.7 6.7-1.9l.7.8.7-.8c2.3-2.8 6.7-1.5 6.7 1.9C19.4 14.6 12 19 12 19Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M12 20S3.8 15.4 3.8 9.6a4.4 4.4 0 0 1 8.2-2.3 4.4 4.4 0 0 1 8.2 2.3C20.2 15.4 12 20 12 20Z"/></symbol><symbol id="eci-chevron" viewBox="0 0 24 24"><path class="eci-tone" fill="var(--eci-fill,none)" d="m8 5.9 1.2-1.2 7.3 7.3-7.3 7.3L8 18.1l6.1-6.1Z"/><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="m9 5 7 7-7 7"/></symbol></svg>
@@ -1546,6 +1592,41 @@ const bundledMarket=Object.freeze({"schema":"exiles-compendium-bundled-market-v1
 <section id="home"><h1>Exile’s Compendium</h1><p class="dash-note">Appraise gear, compare upgrades, or check the market.</p><div class="dash-grid"><div class="dash-features"><button class="dash-tile" data-go="app"><span class="dash-icon" data-icon-place="appraisal" data-icon-size="24" data-icon-variant="duotone" aria-hidden="true"></span><strong>Appraise an item</strong><small>Paste an item and find comparables.</small></button><button class="dash-tile" data-go="search"><span class="dash-icon" data-icon-place="trade" data-icon-size="24" data-icon-variant="duotone" aria-hidden="true"></span><strong>Trade Search Optimizer</strong><small>Advanced filters, protected requirements and search optimization.</small></button><button class="dash-tile" data-go="economy"><span class="dash-icon" data-icon-place="economy" data-icon-size="24" data-icon-variant="duotone" aria-hidden="true"></span><strong>Economy Tracker</strong><small>Browse market snapshots and currency ratios.</small></button><button class="dash-tile" data-go="gear"><span class="dash-icon" data-icon-place="character" data-icon-size="24" data-icon-variant="duotone" aria-hidden="true"></span><strong>My Character</strong><small>Equipment, stats and build checkup.</small></button></div><div class="dash-side"><div class="dash-card"><h2>Market Highlights <span class="dash-badge">Saved rates</span></h2><div id="dashHighlights"></div><button data-go="economy">View economy <span data-icon-place="chevron" data-icon-size="16"></span></button></div><div class="dash-card"><h2>Top Movers (reported trend)</h2><div id="dashMovers"></div></div></div></div><div class="dash-strip"><div class="dash-card dash-character"><span class="dash-icon" data-icon-place="character" data-icon-size="24" data-icon-variant="duotone" aria-hidden="true"></span><div><h2>Current Character</h2><strong id="dashName"></strong><p id="dashStats" class="dash-note"></p></div><div><h2>Build readiness</h2><p id="dashGear"></p><button data-go="gear">Open build <span data-icon-place="chevron" data-icon-size="16"></span></button></div></div><span id="dashProgress" hidden></span></div></section>
 <section id="economy" hidden><h1>Economy Tracker</h1><section id="ninjaMarket" class="dash-card ninja-market" aria-labelledby="ninjaMarketTitle">
  <h2 id="ninjaMarketTitle">Economy market <span class="dash-badge">Periodically updated when available</span></h2>
+ <section id="hourlyEconomy" aria-labelledby="hourlyTitle" hidden>
+  <div class="hourly-hero">
+   <div class="hourly-heading"><h3 id="hourlyTitle">Currency Exchange</h3><div id="hourlyBadge" class="hourly-badge"></div></div>
+   <p id="hourlyScope" class="dash-note"></p><p id="hourlySource" class="dash-note"></p>
+   <div id="hourlyUnits" class="hourly-tabs" role="group" aria-label="Rate display unit"><button type="button" data-hourly-unit="exalted">Exalted</button><button type="button" data-hourly-unit="chaos">Chaos</button><button type="button" data-hourly-unit="divine">Divine</button></div>
+  </div>
+  <div id="hourlyRateCards" class="hourly-cards" aria-label="Core currency exchange rates"></div>
+  <div class="hourly-grid">
+   <section class="hourly-card" aria-labelledby="hourlyChartTitle">
+    <div class="hourly-section-heading"><h4 id="hourlyChartTitle">Hourly rates</h4><select id="hourlySeries" aria-label="Chart currencies"></select></div>
+    <div id="hourlyPeriods" class="hourly-tabs hourly-chart-tools" role="group" aria-label="Chart range"><button type="button" data-hourly-period="24">24h</button><button type="button" data-hourly-period="168">7d</button><button type="button" data-hourly-period="720">30d</button><button type="button" data-hourly-period="0">League</button></div>
+    <div id="hourlyPlot" class="hourly-plot"></div><div id="hourlyLegend" class="hourly-legend"></div>
+    <label id="hourlyInspectLabel" hidden>Inspect a reported hour<input id="hourlyInspect" class="hourly-chart-input" type="range" min="0" value="0"></label>
+    <p id="hourlyPoint" class="dash-note" role="status"></p>
+   </section>
+   <section id="hourlyConverter" class="hourly-card" aria-labelledby="hourlyConverterTitle">
+    <h4 id="hourlyConverterTitle">Quick converter</h4><p class="dash-note">Direct rates for the completed hour. Nothing is applied to your wallet.</p>
+    <div class="hourly-control">
+     <label>Amount<input id="hourlyAmount" type="number" min="0" step="any" value="1"></label>
+     <label>Find a currency<input id="hourlyFindCurrency" type="search" placeholder="Currency name"></label>
+     <label>From<select id="hourlyFrom"></select></label><label>To<select id="hourlyTo"></select></label>
+    </div>
+    <div class="hourly-actions"><button id="hourlySwap" type="button">Swap</button><button id="hourlyPin" type="button" aria-pressed="false">Pin pair</button><button id="hourlyUsePin" type="button" hidden>Use pinned pair</button></div>
+    <p id="hourlyConversion" class="hourly-rate" role="status"></p><p id="hourlyPinned" class="dash-note"></p>
+   </section>
+  </div>
+  <section class="hourly-card" aria-labelledby="hourlyTableTitle">
+   <div class="hourly-section-heading"><h4 id="hourlyTableTitle">Top traded</h4><label class="hourly-search">Search<input id="hourlySearch" type="search" placeholder="Currency name"></label><label>Sort by<select id="hourlySort"><option value="volume">Hourly volume</option><option value="daily">24h volume</option><option value="name">Name</option><option value="price">Rate</option><option value="delta">24h change</option></select></label></div>
+   <div id="hourlyCategories" class="hourly-pills" role="group" aria-label="Market categories"></div>
+   <p id="hourlyTableNote" class="dash-note hourly-copy"></p>
+   <div id="hourlyTable" class="hourly-table-wrap" role="region" aria-label="Top traded currency table" tabindex="0"></div>
+   <div class="hourly-actions"><button id="hourlyMore" type="button" hidden>Show more</button><a id="hourlyGearTrade" href="https://www.pathofexile.com/trade2/search/poe2" target="_blank" rel="noopener noreferrer">Gear and listings on official trade</a></div>
+  </section>
+ </section>
+ <script type="application/json" id="compendiumEconomyReview">{}</script>
  <p class="dash-note" id="ninjaLocalNotice">Currency snapshots show GGG’s last completed hour. For unique items and market browsing, open PoE Ninja.</p>
  <div class="row ninja-actions"><button id="ninjaTrySample" class="primary" type="button" aria-pressed="false" aria-controls="ninjaMarketRows ninjaChart">Try sample market data</button><button id="ninjaApplyRates" type="button" disabled>Use these rates for this profile</button></div>
  <p id="ninjaDemoBanner" class="guide" hidden><strong>Sample data only.</strong> These are fictional prices, not live market data. Nothing is saved.</p>
@@ -1573,9 +1654,9 @@ const bundledMarket=Object.freeze({"schema":"exiles-compendium-bundled-market-v1
  <button type="button" id="ninjaImport">Import market data</button>
  </details>
  <details><summary>Public snapshot URL</summary><p class="dash-note">Fetch market JSON or CSV from a permitted HTTPS source. The source must allow browser access. Wallet-rate imports require confirmation.</p><label>Public snapshot URL<input id="ecoFeedURL" type="url" placeholder="https://…"></label><button id="ecoFetch" type="button">Fetch once</button><p id="ecoFeedStatus" class="dash-note" role="status" aria-live="polite"></p></details>
- </details><div id="ninjaMarketRows"></div>
+ </details><div id="hourlyLegacy"><div id="ninjaMarketRows"></div>
  <div class="row ninja-actions" id="ninjaPager" hidden><button id="ninjaPrev" type="button">Previous</button><span id="ninjaPage" aria-live="polite"></span><button id="ninjaNext" type="button">Next</button></div>
- <div id="ninjaChart" hidden></div>
+ <div id="ninjaChart" hidden></div></div>
 </section><div class="dash-card"><h2>Saved rates &amp; watchlist</h2><label>Search currency<input id="dashCurrencySearch" type="search" placeholder="Filter currencies"></label><label><input type="checkbox" id="dashFavOnly"> Watchlist only</label><div id="dashEconomy"></div><details id="economySources"><summary>Data source &amp; converter</summary>
 <p id="economyRateSource" class="dash-note"></p>
 <p class="dash-note">Rates are Exalted Orbs per one currency unit. Exalted is always 1 Ex. Saved snapshots are estimates, not live offers; no background requests.</p>
@@ -2982,6 +3063,272 @@ let ninjaViewPage=0,ninjaSelected='',ninjaBusy=false,ninjaEpoch=0;
 let ninjaSampleView=null,ninjaBeforeSample=null;
 const ninjaPinnedImports=new Set(),ninjaPublicViews=new Map(),ninjaFetchFailures=new Set();
 const ninjaScope=(league,category)=>JSON.stringify([league,category]);
+const hourlyUnits={exalted:'Exalted',chaos:'Chaos',divine:'Divine'};
+const hourlyCorePairs=[['divine','exalted'],['divine','chaos'],['chaos','exalted']];
+const hourlyColors=['#f2ca85','#8cd5bc'];
+const hourlyState={data:null,items:[],unit:'exalted',period:24,series:'overlay',chartItem:null,from:'divine',to:'exalted',pinned:null,category:'All',limit:20};
+const hourlyKey=(id,quote)=>JSON.stringify([id,quote]);
+function hourlyLabel(id,name){return name||hourlyUnits[id]||id;}
+function hourlyCleanItems(items,end){
+ if(items===undefined)return [];
+ if(!Array.isArray(items)||items.length>4000)throw Error('Invalid GGG item observations');
+ const seen=new Set(),ident=id=>typeof id==='string'&&/^(?:[a-z][a-z0-9-]{0,31}|Metadata\/Items\/[A-Za-z0-9_/-]{1,146})$/.test(id),label=s=>typeof s==='string'&&s.length>0&&s.length<=150&&!/[\x00-\x1f\x7f]/.test(s);
+ const volume=n=>Number.isSafeInteger(n)&&n>0;
+ return items.map(r=>{
+  const k=hourlyKey(r?.id,r?.quoteId);
+  if(!ident(r?.id)||!ident(r?.quoteId)||r.id===r.quoteId||seen.has(k)||!label(r.name)||!label(r.quoteName)||
+   !ninjaAmount(r.price)||!volume(r.baseVolume)||!volume(r.quoteVolume)||r.price!==r.quoteVolume/r.baseVolume||
+   ninjaTime(r.observedAt)!==end||!Array.isArray(r.history)||r.history.length>169)throw Error('Invalid GGG item quote');
+  seen.add(k);
+  const spread=(a,b)=>{if(a==null&&b==null)return [null,null];if(!ninjaAmount(a)||!ninjaAmount(b)||a>b)throw Error('Invalid GGG spread');return [a,b];};
+  const [low,high]=spread(r.low,r.high);
+  let last=0;
+  const history=r.history.map(p=>{
+   const t=ninjaTime(p?.time),[lo,hi]=spread(p?.low,p?.high);
+   if(!Number.isFinite(t)||t<=last||t>end||t%ninjaHour||!ninjaAmount(p.value)||!volume(p.baseVolume)||!volume(p.quoteVolume)||p.value!==p.quoteVolume/p.baseVolume)throw Error('Invalid GGG observed history');
+   last=t;return {time:p.time,value:p.value,low:lo,high:hi,baseVolume:p.baseVolume,quoteVolume:p.quoteVolume};
+  });
+  if(last===end){const p=history.at(-1);if(p.value!==r.price||p.baseVolume!==r.baseVolume||p.quoteVolume!==r.quoteVolume||p.low!==low||p.high!==high)throw Error('Conflicting GGG quote');}
+  else history.push({time:r.observedAt,value:r.price,low,high,baseVolume:r.baseVolume,quoteVolume:r.quoteVolume});
+  return {id:r.id,name:r.name,nameKnown:r.nameKnown===true,quoteId:r.quoteId,quoteName:r.quoteName,quoteNameKnown:r.quoteNameKnown===true,price:r.price,low,high,baseVolume:r.baseVolume,quoteVolume:r.quoteVolume,observedAt:r.observedAt,history:history.slice(-169)};
+ });
+}
+function hourlyCleanPair(p,end){
+ const bounds=(lo,hi)=>lo==null&&hi==null?[null,null]:ninjaAmount(lo)&&ninjaAmount(hi)&&lo<=hi?[lo,hi]:(()=>{throw Error('Invalid GGG pair spread');})();
+ const [low,high]=bounds(p.low,p.high);
+ if(p.history===undefined)return {low,high};
+ if(!Array.isArray(p.history)||p.history.length>744)throw Error('Invalid GGG pair history');
+ let prior=0;
+ const history=p.history.map(x=>{
+  const t=ninjaTime(x?.time),[lo,hi]=bounds(x?.low,x?.high);
+  if(!Number.isFinite(t)||t<=prior||t>end||t%ninjaHour||!ninjaAmount(x.value)||
+   !Number.isSafeInteger(x.baseVolume)||x.baseVolume<=0||!Number.isSafeInteger(x.quoteVolume)||x.quoteVolume<=0||x.value!==x.quoteVolume/x.baseVolume)throw Error('Invalid GGG pair observation');
+  prior=t;return {time:x.time,value:x.value,low:lo,high:hi,baseVolume:x.baseVolume,quoteVolume:x.quoteVolume};
+ });
+ if(prior===end){const z=history.at(-1);if(z.value!==p.rate||z.baseVolume!==p.baseVolume||z.quoteVolume!==p.quoteVolume||z.low!==low||z.high!==high)throw Error('Conflicting GGG pair observation');}
+ return {low,high,history};
+}
+function hourlyDemo(league){
+ const end=Math.floor(Date.now()/ninjaHour)*ninjaHour,iso=t=>new Date(t).toISOString();
+ const definitions=[['divine','exalted',240,15,1],['divine','chaos',35,30,1],['chaos','exalted',7,120,1],['rune','exalted',11,70,1],['omen','exalted',44,25,1],['essence','exalted',13,55,1],['fragment','exalted',20,15,1],['soul-core','exalted',42,6,1],['gem','exalted',5,120,1],['fragment','chaos',3,125,1],['gem','divine',2,175,4]];
+ const names={rune:'Sample Rune',omen:'Sample Omen',essence:'Sample Essence',fragment:'Sample Fragment','soul-core':'Sample Soul Core',gem:'Sample Gem'};
+ const exchangeItems=definitions.map(([id,q,base,volume,scale],i)=>{
+  const history=Array.from({length:49},(_,j)=>{
+   const n=base+Math.max(0,Math.round(base*(.06*Math.sin(j/5+i)+.03*Math.cos(j/3))));
+   const baseVolume=(volume+((j*37+i*9)%28))*scale,quoteVolume=(baseVolume/scale)*n,value=quoteVolume/baseVolume;
+   return {time:iso(end-(48-j)*ninjaHour),value,low:Math.max(1,n-Math.max(0,Math.floor(n*.09)))/scale,high:(n+Math.max(1,Math.floor(n*.11)))/scale,baseVolume,quoteVolume};
+  });
+  const h=history.at(-1);
+  return {id,name:names[id]||hourlyUnits[id]+' Orb',quoteId:q,quoteName:hourlyUnits[q]+' Orb',price:h.value,low:h.low,high:h.high,baseVolume:h.baseVolume,quoteVolume:h.quoteVolume,observedAt:h.time,history};
+ });
+ return {league,category:'Currency',fetchedAt:iso(end),observationStart:iso(end-ninjaHour),exchangeItems,pairs:[],fixture:true};
+}
+function hourlyLocalReview(){
+ if(document.querySelector('meta[name="compendium-economy-review"]')?.content!=='enabled'||
+   !(location.protocol==='file:'||/^127\.0\.0\.1$|^localhost$|^\[::1\]$/.test(location.hostname)))return null;
+ try{const v=ninjaValidateGggPublication(JSON.parse($('compendiumEconomyReview').textContent));return {...v,fixture:true,rates:undefined};}
+ catch{return null;}
+}
+function hourlyItems(data){
+ const out=new Map((data.exchangeItems||[]).map(x=>[hourlyKey(x.id,x.quoteId),x]));
+ for(const p of data.pairs||[]){
+  const key=hourlyKey(p.base,p.quote),r=(data.rows||[]).find(x=>x.id===p.base&&p.quote==='exalted'),previous=out.get(key);
+  const history=p.history||previous?.history||r?.history||[];
+  out.set(key,{id:p.base,name:hourlyUnits[p.base]+' Orb',quoteId:p.quote,quoteName:hourlyUnits[p.quote]+' Orb',
+   price:p.rate,low:p.low??previous?.low??null,high:p.high??previous?.high??null,baseVolume:p.baseVolume,quoteVolume:p.quoteVolume,observedAt:data.fetchedAt,history});
+ }
+ for(const [key,r] of out){
+  const history=[...r.history];
+  const pt={time:r.observedAt,value:r.price,low:r.low,high:r.high,baseVolume:r.baseVolume,quoteVolume:r.quoteVolume};
+  if(ninjaTime(history.at(-1)?.time)===ninjaTime(pt.time))history[history.length-1]=pt;else history.push(pt);
+  out.set(key,{...r,history});
+ }
+ const flip=r=>({...r,id:r.quoteId,name:r.quoteName,quoteId:r.id,quoteName:r.name,price:1/r.price,baseVolume:r.quoteVolume,quoteVolume:r.baseVolume,
+  low:r.high?1/r.high:null,high:r.low?1/r.low:null,history:r.history.map(p=>({time:p.time,value:1/p.value,low:p.high?1/p.high:null,high:p.low?1/p.low:null,baseVolume:p.quoteVolume,quoteVolume:p.baseVolume}))});
+ for(const r of [...out.values()]){const rev=hourlyKey(r.quoteId,r.id);if(!out.has(rev))out.set(rev,flip(r));}
+ return [...out.values()];
+}
+function hourlyCategory(r){
+ const t=r.id+' '+r.name;
+ return /rune/i.test(t)?'Runes':/essence/i.test(t)?'Essences':/omen/i.test(t)?'Omens':/catalyst/i.test(t)?'Catalysts':/distill/i.test(t)?'Distilled Emotions':/fragment|splinter|breach.?stone|soul.core/i.test(t)?'Fragments & cores':/gem/i.test(t)?'Gems':'Currency';
+}
+function hourlyFind(id,quote){return hourlyState.items.find(r=>r.id===id&&r.quoteId===quote);}
+function hourlyAt(r,h){
+ const end=ninjaTime(r?.observedAt);
+ return (r?.history||[]).find(p=>ninjaTime(p.time)===end-h*ninjaHour);
+}
+function hourlyDelta(r){const prev=hourlyAt(r,24);return ninjaAmount(prev?.value)?100*(r.price/prev.value-1):null;}
+function hourlyDaily(r){
+ let total=0;
+ for(let h=0;h<24;h++){const v=hourlyAt(r,h)?.quoteVolume;if(!Number.isSafeInteger(v)||v<0||!Number.isSafeInteger(total+v))return null;total+=v;}
+ return total;
+}
+function hourlyMoney(r,priority=false){
+ const g=hourlyUnits[r.id]?r.id:({Runes:'rune',Essences:'essence',Omens:'omen','Fragments & cores':'fragment',Gems:'gem'})[hourlyCategory(r)]||'economy';
+ return Icon({name:g,size:32,variant:'art',priority,primary:hourlyUnits[r.id]?apiArtworkFor(hourlyUnits[r.id]+' Orb','',hourlyState.data.league):undefined});
+}
+function hourlyRelative(t){
+ const minutes=Math.max(0,Math.floor((Date.now()-t)/60000)),hours=Math.floor(minutes/60);
+ return !minutes?'updated just now':hours<1?'updated '+minutes+'m ago':hours===1?'updated 1 hour ago':'updated '+hours+' hours ago';
+}
+function hourlySpread(point){
+ return ninjaAmount(point?.low)&&ninjaAmount(point?.high)?ninjaNumber(point.low)+'–'+ninjaNumber(point.high):'not supplied';
+}
+function hourlySparkline(r,maxHours=168){
+ const end=ninjaTime(r.observedAt), history=(r.history||[]).filter(x=>ninjaTime(x.time)>=end-maxHours*ninjaHour);
+ if(history.length<2)return '<span class="dash-note">—</span>';
+ const values=history.map(p=>p.value),lo=Math.min(...values),hi=Math.max(...values),first=ninjaTime(history[0].time);
+ const d=history.map((p,i)=>(i&&ninjaTime(p.time)-ninjaTime(history[i-1].time)===ninjaHour?'L':'M')+
+   (5+150*(ninjaTime(p.time)-first)/(end-first)).toFixed(1)+','+(hi===lo?25:43-36*(p.value-lo)/(hi-lo)).toFixed(1)).join(' ');
+ return '<svg class="ninja-spark" viewBox="0 0 160 50" role="img" aria-label="Available hourly observations within seven days"><path d="'+d+'"/></svg>';
+}
+function hourlyRenderRates(){
+ $('hourlyRateCards').innerHTML=hourlyCorePairs.map(([id,q])=>{
+  const r=hourlyFind(id,q),delta=hourlyDelta(r);
+  return '<article class="hourly-card" data-hourly-rate="'+id+':'+q+'"><h4>'+E(hourlyUnits[id]+' → '+hourlyUnits[q])+'</h4><p class="hourly-rate">'+hourlyMoney({id,name:hourlyUnits[id]},true)+' '+(r?E(ninjaNumber(r.price)+' '+hourlyUnits[q]):'No direct rate')+'</p>'+
+   '<p class="dash-note" data-tone="'+ninjaTone(delta)+'">24h '+(delta===null?'—':E(ninjaPct(delta)))+'</p>'+(r?hourlySparkline(r):'')+'</article>';
+ }).join('');
+}
+function hourlyRendererChart(){
+ const d=hourlyState.data,end=ninjaTime(d.fetchedAt),u=hourlyState.unit;
+ const candidates=['divine','chaos','exalted'].filter(x=>x!==u).map(x=>hourlyFind(x,u)).filter(Boolean);
+ const altUnit=u==='exalted'&&hourlyFind('divine','chaos')?hourlyFind('divine','chaos'):null;
+ const chartItem=hourlyState.chartItem?hourlyFind(hourlyState.chartItem,u):null;
+ $('hourlySeries').replaceChildren(new Option('Core currencies in '+hourlyUnits[u],'overlay'),...candidates.map(r=>new Option(r.name+' → '+hourlyUnits[u],r.id)),...(altUnit?[new Option('Divine → Chaos','divine-chaos')]:[]),...(chartItem&&!candidates.some(x=>x.id===chartItem.id)?[new Option(chartItem.name+' → '+hourlyUnits[u],'item')]:[]));
+ if(![...$('hourlySeries').options].some(x=>x.value===hourlyState.series))hourlyState.series='overlay';
+ $('hourlySeries').value=hourlyState.series;
+ const selected=hourlyState.series==='overlay'?candidates:hourlyState.series==='divine-chaos'?[altUnit]:hourlyState.series==='item'?[chartItem]:candidates.filter(r=>r.id===hourlyState.series);
+ const all=selected.flatMap(r=>r.history.map(p=>ninjaTime(p.time))),span=all.length?end-Math.min(...all):0;
+ for(const button of $('hourlyPeriods').querySelectorAll('button')){
+  const h=Number(button.dataset.hourlyPeriod),possible=h===24||(h===168&&span>24*ninjaHour)||(h===720&&span>168*ninjaHour)||(h===0&&span>720*ninjaHour);
+  button.disabled=!possible;button.title=possible?(h===0?'All retained observations for this league':''):'Not enough observed history';
+  if(!possible&&hourlyState.period===h)hourlyState.period=24;
+ }
+ for(const button of $('hourlyPeriods').querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.hourlyPeriod)===hourlyState.period));
+ const start=hourlyState.period?end-hourlyState.period*ninjaHour:end-span;
+ const lines=selected.map(r=>({r,points:r.history.filter(p=>ninjaTime(p.time)>=start)}));
+ const times=[...new Set(lines.flatMap(l=>l.points.map(p=>ninjaTime(p.time))))].sort((a,b)=>a-b);
+ $('hourlyLegend').innerHTML=lines.map(({r},i)=>'<span data-series="'+i+'">● '+E(r.name+' → '+r.quoteName)+'</span>').join('');
+ const inspect=$('hourlyInspect'),readout=$('hourlyPoint'),plot=$('hourlyPlot');
+ function show(t){
+  const when=new Date(t),text=when.toLocaleString()+' · '+when.toISOString().slice(0,16).replace('T',' ')+' UTC · completed hour end';
+  const bits=lines.flatMap(({r,points})=>points.filter(p=>ninjaTime(p.time)===t).map(p=>r.name+' → '+r.quoteName+': '+ninjaNumber(p.value)+' · low–high '+hourlySpread(p)+' · volume '+ninjaNumber(p.baseVolume)+' '+r.name+' / '+ninjaNumber(p.quoteVolume)+' '+r.quoteName));
+  readout.textContent=text+(bits.length?' | '+bits.join(' | '):'');
+ }
+ $('hourlyInspectLabel').hidden=times.length<2;
+ if(!times.length){plot.innerHTML='';readout.textContent='History unavailable for the selected direct pairs.';return;}
+ const one=lines.every(l=>l.points.length<=1);
+ if(one){
+  const spreads=lines.flatMap(({r,points})=>points.map(p=>{
+   const range=ninjaAmount(p.low)&&ninjaAmount(p.high),name=E(r.name+' → '+r.quoteName);
+   const position=range&&p.high!==p.low?Math.max(0,Math.min(100,100*(p.value-p.low)/(p.high-p.low))):50;
+   return '<div class="hourly-spread-row"><strong>'+name+'</strong>'+
+    (range?'<div class="hourly-spread-track" aria-hidden="true"><i class="hourly-spread-marker" style="left:'+position.toFixed(2)+'%"></i></div><div class="hourly-spread-ends dash-note"><span>Low '+E(ninjaNumber(p.low))+'</span><span>High '+E(ninjaNumber(p.high))+'</span></div>':'<span class="dash-note">Spread not supplied</span>')+'</div>';
+  }));
+  plot.innerHTML='<div class="hourly-spread-list">'+spreads.join('')+'</div><p class="dash-note">One observed hour per selected pair. History builds hourly as snapshots are collected.</p>';
+  show(times.at(-1));return;
+ }
+ let index=times.length-1;
+ const useLog=lines.length>1,axis=p=>useLog?Math.log(p.value):p.value;
+ const values=lines.flatMap(l=>l.points.map(axis)),lo=Math.min(...values),hi=Math.max(...values);
+ const x=t=>60+556*(t-start)/Math.max(end-start,1);
+ const y=v=>hi===lo?95:160-(v-lo)/(hi-lo)*139;
+ const grids=(hi===lo?[.5]:[0,.5,1]).map(f=>{
+  const v=lo+f*(hi-lo),tick=ninjaNumber(useLog?Math.exp(v):v);
+  return '<line x1="60" x2="616" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="54" y="'+(y(v)+4)+'" text-anchor="end">'+E(tick)+'</text>';
+ }).join('');
+ const paths=lines.map(({points},i)=>{
+  const path=points.map((p,j)=>(j&&ninjaTime(p.time)-ninjaTime(points[j-1].time)===ninjaHour?'L':'M')+x(ninjaTime(p.time)).toFixed(1)+','+y(axis(p)).toFixed(1)).join(' ');
+  return '<path class="hourly-series-line" stroke="'+hourlyColors[i]+'" d="'+path+'"/>'+points.map(p=>'<circle cx="'+x(ninjaTime(p.time)).toFixed(1)+'" cy="'+y(axis(p)).toFixed(1)+'" r="2.5" fill="'+hourlyColors[i]+'"/>').join('');
+ }).join('');
+ plot.innerHTML='<svg viewBox="0 0 634 190" role="img" aria-label="Actual completed-hour observations; gaps are not joined'+(useLog?'; logarithmic vertical scale':'')+'">'+grids+paths+
+  '<line data-hourly-crosshair x1="0" x2="0" y1="16" y2="163"/><text x="61" y="184">'+E(new Date(start).toISOString().slice(5,16).replace('T',' ')+'Z')+'</text><text x="616" y="184" text-anchor="end">'+E(new Date(end).toISOString().slice(5,16).replace('T',' ')+'Z')+'</text></svg><p class="dash-note">'+
+  (useLog?'Logarithmic vertical scale. Gaps indicate unobserved hours.':'Gaps indicate unobserved hours.')+(hourlyState.period===0?' All retained observations for this league.':'')+'</p>';
+ const draw=()=>{const t=times[index],c=plot.querySelector('[data-hourly-crosshair]');c.setAttribute('x1',x(t));c.setAttribute('x2',x(t));inspect.value=String(index);show(t);};
+ inspect.max=String(times.length-1);inspect.oninput=()=>{index=Number(inspect.value);draw();};
+ plot.querySelector('svg').onpointermove=e=>{const b=e.currentTarget.getBoundingClientRect(),target=(e.clientX-b.left)/b.width*634;index=times.reduce((best,t,i)=>Math.abs(x(t)-target)<Math.abs(x(times[best])-target)?i:best,0);draw();};
+ draw();
+}
+function hourlyOptions(){
+ const from=$('hourlyFrom'),to=$('hourlyTo'),items=hourlyState.items.filter(r=>r.quoteId===hourlyState.to||r.id===hourlyState.from);
+ const options=new Map(hourlyState.items.map(r=>[r.id,r.name])),search=$('hourlyFindCurrency').value.toLowerCase().trim();
+ const sorted=[...options].sort((a,b)=>a[1].localeCompare(b[1]));
+ from.replaceChildren(...sorted.filter(([id,name])=>!search||id===hourlyState.from||(id+' '+name).toLowerCase().includes(search)).map(([id,name])=>new Option(name,id)));
+ to.replaceChildren(...sorted.map(([id,name])=>new Option(name,id)));
+ if(!from.children.length)from.append(new Option('No observed pair',''));
+ if(!to.children.length)to.append(new Option('No observed pair',''));
+ if(![...from.options].some(x=>x.value===hourlyState.from))hourlyState.from=(items[0]||hourlyState.items[0])?.id||'';
+ if(![...to.options].some(x=>x.value===hourlyState.to))hourlyState.to=hourlyState.items.find(r=>r.id===hourlyState.from)?.quoteId||'';
+ from.value=hourlyState.from;to.value=hourlyState.to;
+ $('hourlySwap').disabled=!hourlyState.from||!hourlyState.to;
+ hourlyConvert();
+}
+function hourlyConvert(){
+ const raw=$('hourlyAmount').value,n=Number(raw),r=hourlyFind(hourlyState.from,hourlyState.to);
+ const pinned=hourlyState.pinned,activePin=pinned&&pinned[0]===hourlyState.from&&pinned[1]===hourlyState.to;
+ $('hourlyUsePin').hidden=!pinned||!!activePin;
+ $('hourlyConversion').textContent=raw===''||!Number.isFinite(n)||n<0?'Enter a nonnegative amount.':!r?'No direct rate observed for this pair.':ninjaNumber(n)+' '+r.name+' ≈ '+ninjaNumber(n*r.price)+' '+r.quoteName;
+ $('hourlyPin').disabled=!r;$('hourlyPin').textContent=activePin?'Unpin pair':'Pin pair';$('hourlyPin').setAttribute('aria-pressed',String(!!activePin));
+ $('hourlyPinned').textContent=pinned?'Pinned in this view: '+hourlyLabel(pinned[0],hourlyFind(...pinned)?.name)+' → '+hourlyLabel(pinned[1],hourlyFind(...pinned)?.quoteName):'';
+}
+function hourlyRenderTable(){
+ const u=hourlyState.unit,all=hourlyState.items.filter(r=>r.quoteId===u),search=$('hourlySearch').value.trim().toLowerCase(),sort=$('hourlySort').value;
+ const categories=['All',...new Set(all.map(hourlyCategory))];
+ if(!categories.includes(hourlyState.category))hourlyState.category='All';
+ $('hourlyCategories').innerHTML=categories.map((name,i)=>'<button type="button" data-hourly-category="'+i+'" aria-pressed="'+(name===hourlyState.category)+'">'+E(name)+'</button>').join('');
+ $('hourlyCategories').onclick=e=>{const b=e.target.closest('[data-hourly-category]');if(b){hourlyState.category=categories[Number(b.dataset.hourlyCategory)];hourlyState.limit=20;hourlyRenderTable();$('hourlyCategories').querySelector('[data-hourly-category="'+b.dataset.hourlyCategory+'"]')?.focus();}};
+ const allQuotes=hourlyState.items.filter(r=>hourlyUnits[r.quoteId]), candidates=all.filter(r=>(hourlyState.category==='All'||hourlyCategory(r)===hourlyState.category)&&(!search||(r.name+' '+r.id).toLowerCase().includes(search)));
+ const seen=new Set(allQuotes.map(r=>r.id)),other=hourlyState.items.filter(r=>!hourlyUnits[r.quoteId]&&!seen.has(r.id)&&(!search||(r.name+' '+r.id).toLowerCase().includes(search)));
+ const rows=candidates.map(r=>({r,delta:hourlyDelta(r),day:hourlyDaily(r)}));
+ rows.sort((a,b)=>sort==='name'?a.r.name.localeCompare(b.r.name):sort==='price'?b.r.price-a.r.price:sort==='daily'?(b.day??-1)-(a.day??-1):sort==='delta'?(b.delta??-Infinity)-(a.delta??-Infinity):b.r.quoteVolume-a.r.quoteVolume);
+ const visible=rows.slice(0,hourlyState.limit);
+ $('hourlyTableNote').textContent=(hourlyState.data.fixture?'Fictional sample. ':'')+'Activity is measured in '+hourlyUnits[u]+' actually traded in each direct pair. 24h volume needs every hour. Thin market means fewer than 10 units of the named currency in the latest hour.';
+ $('hourlyTable').innerHTML=(visible.length?'<table class="hourly-table"><thead><tr><th scope="col">Item</th><th scope="col">Category</th><th scope="col">'+E(hourlyUnits[u]+' per item')+'</th><th scope="col">24h Δ</th><th scope="col">Hourly '+E(hourlyUnits[u])+'</th><th scope="col">24h '+E(hourlyUnits[u])+'</th><th scope="col">7d observed</th><th scope="col">Action</th></tr></thead><tbody>'+
+  visible.map(({r,delta,day},i)=>'<tr><th scope="row"><span class="hourly-icon-label">'+hourlyMoney(r)+E(r.name)+'</span>'+(r.nameKnown===false&&!hourlyState.data.fixture?'<small>Metadata label</small>':'')+'<small class="hourly-mobile-category">'+E(hourlyCategory(r))+'</small></th><td>'+E(hourlyCategory(r))+'</td><td>'+E(ninjaNumber(r.price))+'</td><td data-tone="'+ninjaTone(delta)+'">'+E(ninjaPct(delta))+'</td><td>'+E(ninjaNumber(r.quoteVolume))+(r.baseVolume<10?'<small>Thin market</small>':'')+'</td><td>'+E(ninjaNumber(day))+'</td><td>'+hourlySparkline(r)+'</td><td><button type="button" data-hourly-convert="'+i+'">Convert</button> <button type="button" data-hourly-chart="'+i+'">Chart</button></td></tr>').join('')+'</tbody></table>':'<p class="dash-note">No matching direct observations in '+E(hourlyUnits[u])+'. Try another quote unit or currency name.</p>')+
+  (other.length?'<details><summary>Direct observations in other quote units</summary><ul>'+other.slice(0,50).map(r=>'<li>'+E(r.name+' → '+r.quoteName+': '+ninjaNumber(r.price)+' per item; '+ninjaNumber(r.quoteVolume)+' '+r.quoteName+' traded')+'</li>').join('')+'</ul></details>':'');
+ $('hourlyTable').onclick=e=>{
+  const chart=e.target.closest('[data-hourly-chart]'),convert=e.target.closest('[data-hourly-convert]');
+  const r=(chart||convert)&&visible[Number(chart?chart.dataset.hourlyChart:convert.dataset.hourlyConvert)]?.r;if(!r)return;
+  if(chart){hourlyState.chartItem=r.id;hourlyState.series=hourlyUnits[r.id]?r.id:'item';hourlyRendererChart();$('hourlySeries').focus();return;}
+  hourlyState.from=r.id;hourlyState.to=r.quoteId;$('hourlyFindCurrency').value='';hourlyOptions();$('hourlyAmount').focus();
+ };
+ $('hourlyMore').hidden=rows.length<=visible.length;
+}
+function hourlyRender(official,allowFiction,league){
+ const panel=$('hourlyEconomy');
+ const review=allowFiction&&!official?hourlyLocalReview():null;
+ const d=official||review||(allowFiction?hourlyDemo(league):null);
+ panel.hidden=!d;
+ if(!d)return;
+ const change=hourlyState.data?.league!==d.league||!!hourlyState.data?.fixture!==!!d.fixture;
+ hourlyState.data=d;hourlyState.items=hourlyItems(d);
+ if(change){Object.assign(hourlyState,{pinned:null,chartItem:null,series:'overlay',limit:20,category:'All',from:'divine',to:'exalted'});$('hourlySearch').value='';$('hourlyFindCurrency').value='';}
+ $('hourlyGearTrade').href='https://www.pathofexile.com/trade2/search/poe2'+(!d.fixture&&prefNinjaLeaguePattern.test(d.league)?'/'+encodeURIComponent(d.league):'');
+ const badge=$('hourlyBadge'),t=ninjaTime(d.fetchedAt),stale=!d.fixture&&(d.stale||Date.now()>=ninjaTime(d.refreshAfter));
+ badge.textContent=d.fixture?'Fictional preview':stale?'Last good · Stale':'Hourly snapshot';badge.dataset.kind=stale?'stale':'';
+ $('hourlyScope').textContent=(d.fixture?'Sample league: '+(review?d.league:'Preview only'):d.league)+(Number.isFinite(t)?' • '+new Date(t).toLocaleString()+' • '+hourlyRelative(t):'');
+ $('hourlySource').textContent=d.fixture?'Illustrative rates, chart and activity. Not real prices, not saved.':
+  'Official GGG Currency Exchange • Hourly snapshot • Completed trades, not live open offers'+(d.localPreview?' • Local preview':'')+(d.attribution?' • '+d.attribution:'')+(stale&&d.warning?' • '+d.warning:'');
+ for(const b of $('hourlyUnits').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.hourlyUnit===hourlyState.unit));
+ hourlyRenderRates();hourlyRendererChart();hourlyOptions();hourlyRenderTable();
+}
+$('hourlyUnits').onclick=e=>{const b=e.target.closest('[data-hourly-unit]');if(!b)return;
+ hourlyState.unit=b.dataset.hourlyUnit;const saved=hourlyState.chartItem;hourlyState.series=saved&&hourlyFind(saved,hourlyState.unit)?(hourlyUnits[saved]?saved:'item'):'overlay';hourlyState.category='All';hourlyState.limit=20;
+ for(const x of $('hourlyUnits').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));hourlyRendererChart();hourlyRenderTable();
+};
+$('hourlyPeriods').onclick=e=>{const b=e.target.closest('[data-hourly-period]');if(b&&!b.disabled){hourlyState.period=Number(b.dataset.hourlyPeriod);hourlyRendererChart();}};
+$('hourlySeries').onchange=()=>{hourlyState.series=$('hourlySeries').value;hourlyRendererChart();};
+$('hourlyAmount').oninput=hourlyConvert;
+$('hourlyFindCurrency').oninput=hourlyOptions;
+$('hourlyFrom').onchange=()=>{hourlyState.from=$('hourlyFrom').value;hourlyConvert();};
+$('hourlyTo').onchange=()=>{hourlyState.to=$('hourlyTo').value;hourlyConvert();};
+$('hourlySwap').onclick=()=>{[hourlyState.from,hourlyState.to]=[hourlyState.to,hourlyState.from];$('hourlyFindCurrency').value='';hourlyOptions();};
+$('hourlyPin').onclick=()=>{const f=hourlyState.from,t=hourlyState.to;hourlyState.pinned=hourlyState.pinned?.[0]===f&&hourlyState.pinned?.[1]===t?null:[f,t];hourlyConvert();};
+$('hourlyUsePin').onclick=()=>{const pinned=hourlyState.pinned;if(!pinned)return;[hourlyState.from,hourlyState.to]=pinned;$('hourlyFindCurrency').value='';hourlyOptions();$('hourlyAmount').focus();};
+$('hourlySearch').oninput=()=>{hourlyState.limit=20;hourlyRenderTable();};
+$('hourlySort').onchange=()=>{hourlyState.limit=20;hourlyRenderTable();};
+$('hourlyMore').onclick=()=>{hourlyState.limit+=20;hourlyRenderTable();};
+
 function ninjaSampleSnapshot(category){
  const examples={
   Currency:['Demo Chaos Orb','exalted',[10,12,11,14],[90,120,110,134]],
@@ -3078,8 +3425,14 @@ function ninjaDisplayView(league,cat){
  }
  return ninjaAutomaticView(league,cat);
 }
-let ninjaPublicLoad=null;
-function ninjaGggFeedEnabled(){return location.protocol==='https:'&&document.querySelector('meta[name="compendium-market-feed"]')?.content==='enabled';}
+let ninjaPublicLoad=null,ninjaPublicHour=-1,ninjaPublicPending=false,ninjaPublicSettled=false;
+function ninjaGggFeedMode(){
+ const marker=document.querySelector('meta[name="compendium-market-feed"]')?.content;
+ if(location.protocol==='https:'&&marker==='enabled')return 'published';
+ if(location.protocol==='http:'&&marker==='local-preview'&&['127.0.0.1','localhost'].includes(location.hostname))return 'local-preview';
+ return '';
+}
+function ninjaGggFeedEnabled(){return ninjaGggFeedMode()==='published';}
 function ninjaValidateGggPublication(payload){
  const v=payload?.views?.[0];
  if(payload?.schema!=='exiles-compendium-ggg-currency-v1'||payload.provider!==gggMarketProvider||
@@ -3094,7 +3447,7 @@ function ninjaValidateGggPublication(payload){
   const key=p?.base+':'+p?.quote;
   if(!allowed.includes(key)||pairs.has(key)||!ninjaAmount(p.baseVolume)||!ninjaAmount(p.quoteVolume)||!ninjaAmount(p.rate)||
      Math.abs(p.rate-p.quoteVolume/p.baseVolume)>p.rate*1e-8)throw Error('Invalid direct pair');
-  pairs.set(key,{base:p.base,quote:p.quote,baseVolume:p.baseVolume,quoteVolume:p.quoteVolume,rate:p.rate});
+  pairs.set(key,{base:p.base,quote:p.quote,baseVolume:p.baseVolume,quoteVolume:p.quoteVolume,rate:p.rate,...hourlyCleanPair(p,end)});
  }
  const seen=new Set();
  for(const row of v.rows){
@@ -3110,12 +3463,14 @@ function ninjaValidateGggPublication(payload){
  if(v.rates&&(v.rates.schema!=='exiles-compendium-ggg-rates-v1'||ninjaTime(v.rates.fetchedAt)!==end||
     v.rates.chaosRate!==refs.chaos||v.rates.divineRate!==refs.divine))throw Error('Invalid wallet rates');
  const rows=v.rows.map(row=>({...row,partial:!!row.partial||(row.history||[]).some((point,i,h)=>i>0&&MarketSnapshot.timestamp(point.time)-MarketSnapshot.timestamp(h[i-1].time)>ninjaHour)}));
- const clean=ninjaValidate({...v,refs,rows,pairs:[...pairs.values()]},payload.league,'Currency');
+ const clean=ninjaValidate({...v,refs,rows,pairs:[...pairs.values()],exchangeItems:hourlyCleanItems(v.exchangeItems,end)},payload.league,'Currency');
  return {...clean,provider:gggMarketProvider,published:true,attribution:typeof payload.attribution==='string'?payload.attribution.slice(0,180):'',stale:v.stale===true,warning:typeof v.warning==='string'?v.warning.slice(0,160):''};
 }
 function ninjaLoadPublished(){
- if(ninjaPublicLoad||!ninjaGggFeedEnabled())return ninjaPublicLoad;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+ const mode=ninjaGggFeedMode(),hour=Math.floor(Date.now()/ninjaHour);
+ if(ninjaPublicPending||ninjaPublicHour===hour||!mode)return ninjaPublicLoad;
+ ninjaPublicHour=hour;ninjaPublicPending=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),mode==='local-preview'?45000:7000);
  const uri=new URL('./market/ggg-currency-v1.json',location.href), initiallySelected=$('ninjaLeague').value;
  ninjaPublicLoad=(async()=>{
   try{
@@ -3124,17 +3479,20 @@ function ninjaLoadPublished(){
    if(Number(res.headers.get('content-length'))>1000000)throw Error('Snapshot exceeds limit');
    const reader=res.body.getReader(),decoder=new TextDecoder();let raw='',bytes=0;
    try{while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>1000000){await reader.cancel();throw Error('Snapshot exceeds limit');}raw+=decoder.decode(part.value,{stream:true});}}finally{reader.releaseLock();}
-   const v=ninjaValidateGggPublication(JSON.parse(raw+decoder.decode()));
+   const v={...ninjaValidateGggPublication(JSON.parse(raw+decoder.decode())),...(mode==='local-preview'?{localPreview:true}:{})};
    const key=ninjaScope(v.league,'Currency');
-   ninjaPublicViews.set(key,v);
+   const seen=ninjaPublicViews.get(key);
+   if(!seen||ninjaTime(v.fetchedAt)>=ninjaTime(seen.fetchedAt)){
+    ninjaPublicViews.set(key,v);ninjaFetchFailures.delete(key);
+   }
    const previous=ninjaView(v.league,'Currency');
-   if(!previous||previous.provider!==gggMarketProvider||ninjaTime(v.fetchedAt)>=ninjaTime(previous.fetchedAt))ninjaRemember(v);
+   if(mode==='published'&&(!previous||previous.provider!==gggMarketProvider||ninjaTime(v.fetchedAt)>=ninjaTime(previous.fetchedAt)))ninjaRemember(v);
    const selected=$('ninjaLeague').value;
    ninjaRenderLeagues(!ninjaProfileLeague()&&selected===initiallySelected&&selected===bundledMarket.league?v.league:selected||ninjaProfileLeague());
   }catch{
-   for(const v of ninjaCache.views)if(v.provider===gggMarketProvider&&!v.importedAt)ninjaFetchFailures.add(ninjaScope(v.league,v.category));
+   for(const v of [...ninjaCache.views,...ninjaPublicViews.values()])if(v.provider===gggMarketProvider&&!v.importedAt)ninjaFetchFailures.add(ninjaScope(v.league,v.category));
   }finally{
-   clearTimeout(timer);
+   clearTimeout(timer);ninjaPublicPending=false;ninjaPublicSettled=true;
    if(typeof tab!=='undefined'&&tab==='economy')ninjaRenderMarket();
    if(typeof dashboardRender==='function')dashboardRender();
   }
@@ -3142,7 +3500,7 @@ function ninjaLoadPublished(){
  return ninjaPublicLoad;
 }
 function ninjaRatesCanApply(record,league,profileLeague=ninjaProfileLeague()){
- if(!record?.rates||record.stale||(profileLeague&&league!==profileLeague))return false;
+ if(!record?.rates||record.localPreview||record.stale||(profileLeague&&league!==profileLeague))return false;
  const age=Date.now()-ninjaTime(record.rates.fetchedAt);
  return Number.isFinite(age)&&age>=-60000&&age<=3*ninjaHour;
 }
@@ -3280,10 +3638,15 @@ function ninjaRenderMarket(){
  sourceChoice.options[1].disabled=!manual;
  sourceChoice.value=manual&&ninjaPinnedImports.has(scope)?'manual':'automatic';
  ninjaLoadPublished();
- $('ninjaLocalNotice').hidden=local||sample;
+ const official=cat==='Currency'&&data?.provider===gggMarketProvider&&!data.importedAt?data:null;
+ hourlyRender(official,cat==='Currency'&&!data&&(!ninjaGggFeedMode()||ninjaPublicSettled),league);
+ const overview=!$('hourlyEconomy').hidden;
+ $('hourlyLegacy').hidden=overview;
+ $('ninjaRateSummary').hidden=overview;
+ $('ninjaLocalNotice').hidden=overview||local||sample;
  $('ninjaRefresh').hidden=!local||sample;
  $('ninjaRefresh').disabled=!local||sample||ninjaBusy;
- $('ninjaApplyRates').hidden=sample||!rates||!!currency?.importedAt;
+ $('ninjaApplyRates').hidden=sample||!rates||!!currency?.importedAt||!!currency?.localPreview;
  $('ninjaMarketControls').hidden=sample;
  $('ninjaAdvanced').hidden=sample;
  $('ninjaDemoControls').hidden=!sample;
@@ -3297,7 +3660,7 @@ function ninjaRenderMarket(){
  $('ninjaApplyRates').title=profileLeague&&league!==profileLeague?'Match the profile league in Search optimizer first.':!canApply?'Only complete, non-stale rates for the matching league can be applied.':'Apply the displayed rates to this profile only, after confirmation.';
 
  const pairPanel=$('gggPairSummary'),pairView=data?.provider===gggMarketProvider?data:null;
- pairPanel.hidden=!pairView;
+ pairPanel.hidden=overview||!pairView;
  if(pairView){
   const names={chaos:'Chaos',divine:'Divine',exalted:'Exalted'};
   pairPanel.innerHTML='<h3>Reported currency pairs</h3><p class="dash-note">Calculated from both currency totals traded in the completed hour; not a live quote.</p><ul>'+
@@ -3316,7 +3679,7 @@ function ninjaRenderMarket(){
  const target=$('ninjaMarketRows'),meta=$('ninjaMarketMeta'),chart=$('ninjaChart');
  $('ninjaBundleBadge').hidden=!data?.bundled;
  $('ninjaShowBundle').hidden=!!data||!bundledMarket.views.length;
- if(!data){meta.textContent='No cached snapshot for this league and category. Try the fictional sample or choose another category.';target.innerHTML='';chart.hidden=false;chart.dataset.row='';chart.innerHTML='<h3>Market statistics</h3><p class="dash-note">History unavailable until a market snapshot is loaded.</p>';$('ninjaPager').hidden=true;return;}
+ if(!data){meta.textContent=ninjaPublicPending?'Loading the latest completed GGG Currency Exchange hour…':'No cached snapshot for this league and category. Try the fictional sample or choose another category.';target.innerHTML='';chart.hidden=false;chart.dataset.row='';chart.innerHTML='<h3>Market statistics</h3><p class="dash-note">History unavailable until a market snapshot is loaded.</p>';$('ninjaPager').hidden=true;return;}
  const age=Date.now()-ninjaTime(data.fetchedAt),stale=data.stale||age>3*ninjaHour||Date.now()>=ninjaTime(data.refreshAfter);
  meta.textContent=isSample?'':data.bundled?league+' · '+ninjaSyncText(data)+(data.stale?' · Stale saved snapshot':''):(data.importedAt?'Manual import · ':'')+league+' · '+ninjaSyncText(data)+' · '+(stale&&!data.importedAt?'Stale saved snapshot':data.importedAt?'User-provided snapshot':'Cached market snapshot')+(data.warning?' · '+data.warning:'');
  const text=sample?'':$('ninjaSearch').value.trim().toLowerCase(), sort=$('ninjaSort').value;

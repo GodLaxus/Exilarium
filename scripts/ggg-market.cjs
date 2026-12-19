@@ -1,13 +1,13 @@
 'use strict';
 const fs = require('node:fs');
+const X = require('./ggg-exchange-items.cjs');
 const PUBLIC_SCHEMA = 'exiles-compendium-ggg-currency-v1';
 const STATE_SCHEMA = 'exiles-compendium-ggg-state-v1';
 const RATE_SCHEMA = 'exiles-compendium-ggg-rates-v1';
 const VIEW_SCHEMA = 'exilarium-poe-ninja-market-v1'; // Existing renderer envelope, not a source label.
 const PROVIDER = 'ggg-currency-exchange';
 const HOUR = 3_600_000, SECONDS = 3600, MAX = 24 * 1024 * 1024, MAX_TOTAL = 48 * 1024 * 1024, LIMIT = 4;
-const CURRENCIES = {exalted:'CurrencyAddModToRare', chaos:'CurrencyRerollRare', divine:'CurrencyModValues'};
-const IDS = Object.fromEntries(Object.entries(CURRENCIES).map(([k,v])=>[k,'Metadata/Items/Currency/'+v]));
+const CORE_PAIR_POINTS = 744;
 const ORIENT = [['chaos','exalted'],['divine','exalted'],['divine','chaos']];
 const NAMES = {chaos:'Chaos Orb', divine:'Divine Orb'};
 const iso = ms=>new Date(ms).toISOString(), floor = ms=>Math.floor(ms/HOUR)*SECONDS;
@@ -29,7 +29,7 @@ function config(env) {
     agent:allowed?'OAuth '+id+'/0.4.2-alpha (contact: '+contact.replace(/^mailto:/,'')+')':''};
 }
 function validPairs(pairs) {
-  return Array.isArray(pairs)&&pairs.length>=1&&pairs.length<=3&&
+  return Array.isArray(pairs)&&pairs.length<=3&&
     new Set(pairs.map(p=>p?.base+'/'+p?.quote)).size===pairs.length&&pairs.every(p=>p&&
     ORIENT.some(([base,quote])=>p.base===base&&p.quote===quote)&&uint(p.baseVolume)&&uint(p.quoteVolume)&&
     boundedRate(p.rate)&&p.rate===p.quoteVolume/p.baseVolume);
@@ -44,6 +44,17 @@ function isView(v, league) {
     v.method==='paired-volume-weighted'&&windowTime(v.fetchedAt)-windowTime(v.observationStart)===HOUR&&
     windowTime(v.refreshAfter)===windowTime(v.fetchedAt)+2*HOUR&&typeof v.stale==='boolean'&&
     typeof v.warning==='string'&&v.warning.length<=200&&validPairs(v.pairs)&&Array.isArray(v.rows)&&v.rows.length<=2))return false;
+  const end=windowTime(v.fetchedAt);
+  if(v.exchangeItems!==undefined&&!X.validItems(v.exchangeItems,end))return false;
+  if(!v.pairs.length&&!v.exchangeItems?.length)return false;
+  if(!v.pairs.every(p=>{
+    if(p.low===undefined&&p.high===undefined&&p.history===undefined)return true; // pre-extension state
+    return X.rangeOk(p,p.rate)&&X.validHistory(p.history,end,CORE_PAIR_POINTS)&&p.history.length>0&&p.history.at(-1).time===v.fetchedAt&&p.history.at(-1).value===p.rate;
+  }))return false;
+  if(v.exchangeItems&&!v.pairs.every(p=>{
+    const r=v.exchangeItems.find(x=>x.id===p.base&&x.quoteId===p.quote);
+    return r&&r.price===p.rate&&r.baseVolume===p.baseVolume&&r.quoteVolume===p.quoteVolume&&r.low===p.low&&r.high===p.high;
+  }))return false;
   const ds=volumeFor(v.pairs,'divine'), cs=volumeFor(v.pairs,'chaos');
   const direct=[cs,ds].filter(Boolean);
   if(v.rows.length!==direct.length||new Set(v.rows.map(row=>row?.id)).size!==v.rows.length)return false;
@@ -63,27 +74,15 @@ function isView(v, league) {
   });
 }
 
-function pickPairs(markets, league) {
-  const pairs=new Map(), duplicate=new Set();
-  const idToKey=new Map(Object.entries(IDS).map(([k,v])=>[v,k]));
-  for(const row of markets) {
-    if(row?.league!==league||!Array.isArray(row.market_pair)||row.market_pair.length!==2)continue;
-    const id1=row.market_pair[0],id2=row.market_pair[1], k1=idToKey.get(id1), k2=idToKey.get(id2);
-    if(!k1||!k2||k1===k2)continue;
-    const mapping=ORIENT.find(([a,b])=>[a,b].includes(k1)&&[a,b].includes(k2));
-    if(!mapping)continue;
-    const [base,quote]=mapping, key=base+'/'+quote;
-    const declared=typeof row.market_id==='string'?row.market_id.split('|'):[];
-    if(declared.length!==2||new Set(declared).size!==2||!declared.includes(id1)||!declared.includes(id2))continue;
-    if(pairs.has(key)||duplicate.has(key)) {pairs.delete(key);duplicate.add(key);continue;}
-    const baseVolume=row.volume_traded?.[IDS[base]], quoteVolume=row.volume_traded?.[IDS[quote]];
-    if(!uint(baseVolume)||!uint(quoteVolume)||!boundedRate(quoteVolume/baseVolume))continue;
-    pairs.set(key,{base,quote,baseVolume,quoteVolume,rate:quoteVolume/baseVolume});
-  }
-  return ORIENT.map(pair=>pairs.get(pair.join('/'))).filter(Boolean);
+function corePairs(items) {
+  return ORIENT.map(([base,quote])=>{
+    const row=items.find(r=>r.id===base&&r.quoteId===quote);
+    return row&&{base,quote,baseVolume:row.baseVolume,quoteVolume:row.quoteVolume,rate:row.price,low:row.low,high:row.high};
+  }).filter(Boolean);
 }
+function pickPairs(markets, league) { return corePairs(X.pickItems(markets,league)); }
 function blank(league, now) {
-  return {schema:STATE_SCHEMA,league,cursor:floor(now)-SECONDS*2,etag:null,failures:0,backoffUntil:0,lastAttemptAt:null,series:{},view:null};
+  return {schema:STATE_SCHEMA,league,cursor:floor(now)-SECONDS*2,etag:null,failures:0,backoffUntil:0,lastAttemptAt:null,series:{},pairSeries:{},exchangeSeries:{},view:null};
 }
 function stateFrom(prior, league, now) {
   if(!prior)return blank(league,now);
@@ -95,20 +94,32 @@ function stateFrom(prior, league, now) {
     Object.entries(prior.series).every(([id,series])=>['chaos','divine'].includes(id)&&Array.isArray(series)&&series.length<=168&&
       series.every((p,i)=>boundedRate(p?.value)&&windowTime(p?.time)/1000<=prior.cursor&&
        (!i||windowTime(p.time)>windowTime(series[i-1].time))))&&
+    (prior.exchangeSeries===undefined||X.validSeries(prior.exchangeSeries,prior.cursor*1000))&&
+    (prior.pairSeries===undefined||(prior.pairSeries&&typeof prior.pairSeries==='object'&&!Array.isArray(prior.pairSeries)&&
+      Object.entries(prior.pairSeries).every(([key,points])=>ORIENT.some(ids=>ids.join('|')===key)&&X.validHistory(points,prior.cursor*1000,CORE_PAIR_POINTS))))&&
     (prior.view===null||(isView(prior.view,prior.league)&&windowTime(prior.view.fetchedAt)/1000<=prior.cursor)))) {
     throw Error('Invalid GGG collector state; retained existing files.');
   }
   if(prior.league!==league)return {...blank(league,now),backoffUntil:prior.backoffUntil};
   return JSON.parse(JSON.stringify(prior));
 }
-function createView(state,pairs,start,end) {
-  const fetchedAt=iso(end), refs={exalted:1}, rows=[];
+function createView(state,items,start,end) {
+  const fetchedAt=iso(end), refs={exalted:1}, rows=[], pairSeries={...state.pairSeries}, legacySeries={...state.series};
+  const pairs=corePairs(items).map(p=>{
+    const key=X.edgeKey(p.base,p.quote);
+    const {rate,low,high,baseVolume,quoteVolume}=p;
+    const history=[...(pairSeries[key]||[]),{time:fetchedAt,value:rate,low,high,baseVolume,quoteVolume}]
+      .filter(x=>Date.parse(x.time)>end-CORE_PAIR_POINTS*HOUR).slice(-CORE_PAIR_POINTS);
+    pairSeries[key]=history;
+    return {...p,history};
+  });
+  const exchangeSeries=X.nextSeries(state.exchangeSeries||{},items,end);
   for(const id of Object.keys(NAMES)) {
     const p=volumeFor(pairs,id);
     if(!p)continue;
     refs[id]=p.rate;
-    const history=[...(state.series[id]||[]),{time:fetchedAt,value:p.rate}].filter(x=>Date.parse(x.time)>end-168*HOUR).slice(-168);
-    state.series[id]=history;
+    const history=[...(legacySeries[id]||[]),{time:fetchedAt,value:p.rate}].filter(x=>Date.parse(x.time)>end-168*HOUR).slice(-168);
+    legacySeries[id]=history;
     rows.push({id,name:NAMES[id],variant:'',pair:'Exalted Orb',price:p.rate,activity:p.quoteVolume,
       observedAt:fetchedAt,samples:[],change:null,history});
   }
@@ -116,7 +127,9 @@ function createView(state,pairs,start,end) {
     method:'paired-volume-weighted',observationStart:iso(start),fetchedAt,refreshAfter:iso(end+2*HOUR),
     stale:false,warning:'',refs,pairs,rows};
   if(refs.chaos&&refs.divine)view.rates={schema:RATE_SCHEMA,league:state.league,fetchedAt,chaosRate:refs.chaos,divineRate:refs.divine};
+  X.addItems(view,items,exchangeSeries);
   if(!isView(view,state.league))throw Error('Invalid derived currencies.');
+  state.series=legacySeries;state.pairSeries=pairSeries;state.exchangeSeries=exchangeSeries;
   return view;
 }
 function rateDelay(headers,now){
@@ -156,9 +169,10 @@ function publicSnapshot(state,attribution) {
   return {schema:PUBLIC_SCHEMA,provider:PROVIDER,league:state.league,attribution,views:state.view?[state.view]:[],
     status:{lastAttemptAt:state.lastAttemptAt}};
 }
-async function collect({cfg,prior,fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms))}) {
+async function collect({cfg,prior,startAtLatest=false,fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms))}) {
   if(!cfg.allowed)throw Error('Deployment and GGG publication approval are required.');
   const now=clock(), state=stateFrom(prior,cfg.league,now);
+  if(startAtLatest&&!prior)state.cursor=floor(now)-SECONDS;
   if(now<state.backoffUntil)return state;
   if(state.cursor>=floor(now))return state;
   state.lastAttemptAt=iso(now);
@@ -189,9 +203,9 @@ async function collect({cfg,prior,fetcher=fetch,clock=Date.now,pause=ms=>new Pro
         // End/empty response must not mint an observation or move past a potentially delayed digest.
         state.etag=etag(response.headers.get('etag')); stopAtBoundary(t); mark('Empty GGG digest; showing the last observed hour.'); break;
       }
-      const pairs=pickPairs(raw.markets,cfg.league);
-      if(pairs.length)state.view=createView(state,pairs,requested*1000,raw.next_change_id*1000);
-      else mark('No selected pairs traded in the latest checked hour; showing the previous observation.');
+      const items=X.pickItems(raw.markets,cfg.league);
+      if(items.length)state.view=createView(state,items,requested*1000,raw.next_change_id*1000);
+      else mark('No eligible exchange items traded in the latest checked hour; showing the previous observation.');
       // The official next cursor confirms this nonempty hour was read, even if no tracked pair traded.
       state.cursor=raw.next_change_id;state.etag=null;state.failures=0;
       if(advertised)break;

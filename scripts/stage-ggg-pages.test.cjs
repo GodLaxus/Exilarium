@@ -110,3 +110,26 @@ test('Pages workflow exposes only GGG schedule/manual ingress; no retired publis
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'stage-legacy-market-fixture.cjs'),'utf8'),/require\.main/);
   assert.match(fs.readFileSync(path.join(__dirname,'stage-pages.cjs'),'utf8'),/^'use strict';\nrequire\('.\/stage-ggg-pages\.cjs'\)\.runCli\(\);\n$/);
 });
+
+test('approved normalized broad quotes retain safe labels and unit-specific data only',()=>fixture(({writeFeed,run,output})=>{
+  const feed=fakeFeed(), view=feed.views[0];
+  const known={id:'chaos',name:'Chaos Orb',nameKnown:true,quoteId:'exalted',quoteName:'Exalted Orb',quoteNameKnown:true,
+    price:2,low:1,high:3,baseVolume:10,quoteVolume:20,observedAt:stamp,
+    history:[{time:stamp,value:2,low:1,high:3,baseVolume:10,quoteVolume:20,raw:'private'}],raw:'private'};
+  const unknown={...known,id:'Metadata/Items/MapFragments/MockLabToken',name:'Mock Lab Token',nameKnown:false};
+  view.exchangeItems=[known,unknown];
+  Object.assign(view.pairs[0],{low:1,high:3,history:known.history});
+  writeFeed(feed);
+  assert.equal(run('extension').market,true);
+  const raw=fs.readFileSync(output('extension','market/ggg-currency-v1.json'),'utf8');
+  const data=JSON.parse(raw).views[0];
+  assert.equal(data.exchangeItems[0].nameKnown,true);
+  assert.equal(data.exchangeItems[1].nameKnown,false);
+  assert.equal(data.exchangeItems[1].quoteId,'exalted');
+  assert.equal(data.exchangeItems[1].history[0].quoteVolume,20);
+  assert.equal(data.pairs[0].low,1);
+  assert.doesNotMatch(raw,/private|rawTrades|tag/);
+  view.exchangeItems[1].nameKnown=true;
+  writeFeed(feed);
+  assert.throws(()=>run('unsafe-name'),/invalid GGG Currency/);
+}));

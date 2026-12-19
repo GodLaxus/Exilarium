@@ -64,3 +64,27 @@ decoded locally; no live request, push or deployment was performed.
   A simulated CI SHA staged its first 12 characters; local staging left
   the revision unpublished. No collection, Pages deploy or repo rename is
   part of this source update.
+
+## Hourly Economy local review
+
+- Strictly read-only local smoke against the documented
+  `/api/currency-exchange/poe2/<hour>` path. Actual loopback browser received
+  HTTP 200 with three core rates and 1,566 normalized direct observations
+  for Conquerors of Wraeclast, from the hour ending 04:00 UTC on
+  2026-12-19. No prices or provider snapshots were written to the repo or
+  review artifacts. A fresh local review uses a one-hour cold start and
+  keeps subsequent observations in memory only.
+- The source/preview tests cover zero-click display, an isolated fictional
+  fallback, same-league/direct quotes only, range/volume validation,
+  one-hour spread bars and missing-history copy, exact 24-hour deltas,
+  converter swap/pin, row-to-chart actions, and markets that are absent from
+  a selected quote unit. Existing profile, wallet approval and Appraisal
+  behavior remain unchanged. The desktop and mobile previews were checked
+  without loading external artwork to exercise the existing art fallbacks.
+- The fictional HTML review is excluded from production staging even if
+  the preview flag is manually turned off after data is embedded. Sample-only
+  staging includes no provider JSON, test fixtures, or developer scripts.
+  Only the approved future same-origin path can read a normalized real file.
+- No source push, default-branch merge, Pages deployment, or provider-data
+  publishing was performed. The optional legacy developer relay is separate
+  from the hourly GGG display; it is not used to populate this preview.

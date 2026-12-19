@@ -8,8 +8,8 @@ checkboxes, then choose **Find comparables**. **Broad** matches the item
 class. **Exact** adds the verified item base, not additional affixes. Rolls
 marked **Manual** are not sent to trade.
 
-Economy is sample-first unless an approved same-origin GGG snapshot is
-available. Those snapshots show the league and UTC window for the **Last
+Economy opens its hourly dashboard immediately. Without an approved
+same-origin GGG snapshot, it displays a clearly labeled fictional preview. Those snapshots show the league and UTC window for the **Last
 completed hour**, not live quotes. PoE Ninja is an outbound link, and
 optional imports do not write to the wallet. Applying eligible rates
 requires confirmation.

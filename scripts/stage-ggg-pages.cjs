@@ -3,12 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {config, isView, PUBLIC_SCHEMA, PROVIDER} = require('./ggg-market.cjs');
 const {stageStatic} = require('./stage-static.cjs');
+const {stageItems} = require('./ggg-exchange-items.cjs');
 
 function stage({src, destination, revision, cfg, marketFile}) {
   let market = null;
   if (cfg.allowed && marketFile && fs.existsSync(marketFile)) {
     const stat = fs.lstatSync(marketFile);
-    if (!stat.isFile() || stat.size > 1_500_000) throw Error('Invalid public snapshot file.');
+    if (!stat.isFile() || stat.size > 1_000_000) throw Error('Invalid public snapshot file.');
     const {schema, provider, league, attribution, views, status} = JSON.parse(fs.readFileSync(marketFile,'utf8'));
     if (schema !== PUBLIC_SCHEMA || provider !== PROVIDER || league !== cfg.league || attribution !== cfg.attribution ||
       !Array.isArray(views) || views.length > 1 ||
@@ -22,7 +23,10 @@ function stage({src, destination, revision, cfg, marketFile}) {
       const select=(obj,keys)=>Object.fromEntries(keys.filter(key=>Object.hasOwn(obj,key)).map(key=>[key,obj[key]]));
       const view=select(v,['schema','league','category','primary','kind','refs','rows','fetchedAt','refreshAfter','stale','warning','rates','method','observationStart','pairs']);
       view.refs=select(view.refs,['exalted','chaos','divine']);
-      view.pairs=view.pairs.map(pair=>select(pair,['base','quote','baseVolume','quoteVolume','rate']));
+      const points=history=>history.map(p=>select(p,['time','value','low','high','baseVolume','quoteVolume']));
+      view.pairs=view.pairs.map(pair=>({...select(pair,['base','quote','baseVolume','quoteVolume','rate','low','high']),
+        ...(pair.history?{history:points(pair.history)}:{})}));
+      if(v.exchangeItems)view.exchangeItems=stageItems(v.exchangeItems);
       view.rows=view.rows.map(row=>({...select(row,['id','name','variant','price','activity','pair','samples','change','observedAt']),
         history:row.history.map(point=>select(point,['time','value']))}));
       if(view.rates)view.rates=select(view.rates,['schema','league','fetchedAt','chaosRate','divineRate']);

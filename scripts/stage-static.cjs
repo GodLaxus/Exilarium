@@ -26,6 +26,13 @@ function stageStatic({src, destination, revision, market, feedName}) {
   if (!fictional(seed) || !inline || !fictional(JSON.parse(inline))) throw Error('Ship only the fictional starter bundle.');
   const marker = '<meta name="compendium-revision" content="local-unpublished">';
   if (html.split(marker).length !== 2) throw Error('Missing or ambiguous revision marker.');
+  // Standalone review data must never ride along in a Pages artifact.
+  const preview = html.match(/<meta name="compendium-economy-review" content="([^"]+)">/g) || [];
+  const previewData = html.match(/<script type="application\/json" id="compendiumEconomyReview">[\s\S]*?<\/script>/g) || [];
+  if ((preview.length || previewData.length) && (preview.length !== 1 || preview[0] !== '<meta name="compendium-economy-review" content="disabled">' ||
+      previewData.length !== 1 || previewData[0] !== '<script type="application/json" id="compendiumEconomyReview">{}</script>')) {
+    throw Error('Refusing to stage HTML with a non-empty or enabled local review fixture.');
+  }
   const feedMarker = '<meta name="compendium-market-feed" content="disabled">';
   if (html.split(feedMarker).length !== 2) throw Error('Missing or ambiguous closed-feed marker.');
   const short = revision === 'local-unpublished' ? revision : revision.slice(0, 12);
