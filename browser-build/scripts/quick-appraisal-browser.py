@@ -139,6 +139,7 @@ with sync_playwright() as pw:
     expect(q('#search')).to_be_visible()
     page.evaluate("P().filters.league='Standard';persist();renderFilters()")
     baseline=page.evaluate('JSON.stringify(P().filters)')
+    q('#filterFields [data-trade-section=type_filters] [data-trade-disclosure]').check()
     q('#fbase').fill('');q('#fbase').focus()
     paste('plain filter text')
     expect(q('#fbase')).to_have_value('plain filter text')
