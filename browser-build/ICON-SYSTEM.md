@@ -1,4 +1,4 @@
-# Exile's Compendium icon system
+# Exiles Compendium icon system
 
 ## Component
 

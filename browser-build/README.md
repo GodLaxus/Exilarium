@@ -1,5 +1,5 @@
-# Exile's Compendium
-**0.4.2-alpha · Build 0042.03 · Pages release on HOLD**
+# Exiles Compendium
+**0.4.2-alpha · Build 0042.03**
 
 Open **index.html** in a browser. Hover an item in PoE 2 and copy with
 `Ctrl+Alt+C`, then paste in the app with `Ctrl+V` or `Shift+Insert`.

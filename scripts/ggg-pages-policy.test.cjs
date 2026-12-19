@@ -99,7 +99,7 @@ test('old public Git archive is not used; both cache actions and skip-on-unavail
 });
 test('CLI refuses a cold scheduled GGG staging even if invoked outside the workflow dependency graph',()=>scope((cacheFile, publicFile)=>{
   const out=path.join(path.dirname(publicFile),'staged');
-  const r=spawnSync(process.execPath,['scripts/stage-ggg-pages.cjs',out,publicFile],{cwd:path.join(__dirname,'..'),env:{...approved},encoding:'utf8'});
+  const r=spawnSync(process.execPath,['scripts/stage-ggg-pages.cjs',out,publicFile],{cwd:path.join(__dirname,'..'),env:{...approved,GITHUB_REPOSITORY:'GodLaxus/Exilarium'},encoding:'utf8'});
   assert.equal(r.status,1);
   assert.match(r.stderr,/current|running Pages|not replaced/);
   assert.equal(fs.existsSync(out),false);

@@ -1,4 +1,4 @@
-# Exile's Compendium
+# Exiles Compendium
 
 **0.4.2-alpha · Build 0042.03**
 An independent, browser-first Path of Exile 2 companion by **Laxus.Dev**.
@@ -15,11 +15,11 @@ Open [browser-build/index.html](browser-build/index.html) in your browser. No in
 
 ## Development and release
 
-Run `node scripts/poe-ninja-relay.cjs` from the root and open <http://127.0.0.1:48231/> if you need the optional developer relay. It serves the same `browser-build/` and uses a different browser origin than the hosted release.
+Run `node browser-build/scripts/poe-ninja-relay.cjs` from the root and open <http://127.0.0.1:48231/> if you need the optional developer relay. It serves the same `browser-build/` and uses a different browser origin than the hosted release.
 
 Stage a sample-only Pages preview with `node scripts/stage-pages.cjs PATH-THAT-DOES-NOT-EXIST`. See [pre-deploy gates](PRE-DEPLOY.md) and [release verification](VERIFY-0042.03.md). A development branch push does not authorize or trigger the gated Pages publisher.
 
-**Public address:** [Open Exile’s Compendium](https://godlaxus.github.io/Exilarium/). The repository and Pages URL retain the original slug for this release. The new build takes effect only after the sample-only Pages workflow succeeds. A future repository rename and URL cutover require separate approval; GitHub redirects repository links, but [not old Pages project URLs](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository).
+**Repository and Pages:** The cutover target is [GodLaxus/exiles-compendium](https://github.com/GodLaxus/exiles-compendium) at [godlaxus.github.io/exiles-compendium/](https://godlaxus.github.io/exiles-compendium/). Before the manual repository rename, use the [previous Pages address](https://godlaxus.github.io/Exilarium/). [Cutover and verification steps](PAGES-CUTOVER-0042.03.md#repository-rename-checklist) explain how to preserve the hourly GGG refresh and verify the new address. GitHub does not redirect the old Pages project URL.
 
 ## License and attribution
 

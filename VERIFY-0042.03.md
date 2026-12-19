@@ -1,4 +1,4 @@
-# Exile’s Compendium · 0042.03 / 0.4.2-alpha · HOLD
+# Exiles Compendium · 0042.03 / 0.4.2-alpha · HOLD
 
 ## Passed
 - browser-build/scripts/check.py and integrity.cjs.

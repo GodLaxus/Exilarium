@@ -15,7 +15,7 @@ const originPattern=/^https?:\/\/(?:127\.0\.0\.1|localhost):\d+$/;
 
 function previewConfig(env={}) {
   const league=env.POE2_MARKET_LEAGUE||'Conquerors of Wraeclast';
-  const contact=env.GGG_DATA_CONTACT||'https://github.com/GodLaxus/Exilarium/issues';
+  const contact=env.GGG_DATA_CONTACT||'https://github.com/GodLaxus';
   if(!leagueOk.test(league)||!contactOk.test(contact)||contact.length>140)throw Error('Invalid preview league or contact URL.');
   // Read-only permission for this in-memory loopback session. Does not set or
   // read Pages flags and cannot be passed by a browser request.

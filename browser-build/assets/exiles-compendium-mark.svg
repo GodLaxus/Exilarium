@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="compendiumTitle">
-<title id="compendiumTitle">Exile's Compendium emblem</title>
+<title id="compendiumTitle">Exiles Compendium emblem</title>
 <rect width="100" height="100" rx="16" fill="#141210"/>
 <g transform="translate(0,5)" fill="none" stroke="#d6b378" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M50 3L87 24V66L50 87L13 66V24Z M50 35C43 29 35 29 27 32V59C35 56 43 57 50 64C57 57 65 56 73 59V32C65 29 57 29 50 35Z M50 35V64 M33 39C38 38 43 39 46 42 M33 47C38 46 43 47 46 50 M67 39C62 38 57 39 54 42 M67 47C62 46 57 47 54 50 M50 15V24 M50 71V79"/></g>
 </svg>

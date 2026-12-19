@@ -79,14 +79,14 @@ print(f'PASS: scoped copy/paste shortcut contrast {ratio:.2f}:1; bronze keycap s
 
 # Rebrand guard: browser title, signed-in-independent logo, metadata, and manifest agree.
 import json
-name="Exile's Compendium"
+name="Exiles Compendium"
 assert '<title>'+name+' ' in html
 assert '<span class="brand-wordmark">'+name+'</span>' in html
 assert 'name="application-name" content="'+name+'"' in html
 assert 'property="og:title" content="'+name+'"' in html
 assert json.loads(Path('manifest.webmanifest').read_text())['name']==name
 assert json.loads(Path('package.json').read_text())['license']=='SEE LICENSE IN LICENSE'
-print('PASS: Exile’s Compendium wordmark, page metadata, manifest, and license reference')
+print('PASS: Exiles Compendium wordmark, page metadata, manifest, and license reference')
 
 # Generated sprite and compact layout contract.
 from sys import executable

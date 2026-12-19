@@ -21,6 +21,8 @@ test('loopback settings do not read or modify publication flags',()=>{
   assert.deepEqual(previewConfig({}),previewConfig({PAGES_DEPLOY_AUTHORIZED:'NO',GGG_DATA_PUBLICATION_APPROVED:'NO'}));
   assert.throws(()=>previewConfig({POE2_MARKET_LEAGUE:'a\nb'}));
   assert.throws(()=>previewConfig({GGG_DATA_CONTACT:'javascript:example'}));
+  assert.match(previewConfig({}).agent,/\(contact: https:\/\/github\.com\/GodLaxus\)$/);
+  assert.match(previewConfig({GGG_DATA_CONTACT:'https://example.invalid/contact'}).agent,/\(contact: https:\/\/example\.invalid\/contact\)$/);
 });
 
 test('local preview is loopback-only, single-flight hourly, no provider or file leakage',async t=>{

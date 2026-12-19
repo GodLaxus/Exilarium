@@ -58,7 +58,7 @@ with TemporaryDirectory() as out, sync_playwright() as P:
         assert page.evaluate('JSON.stringify(localStorage)')==baseline and not api
         context.close()
     for width in (1360,390):
-        app='https://preview.example.invalid/ExilesCompendium/'
+        app='https://preview.example.invalid/exiles-compendium/'
         feed=app+'market/ggg-currency-v1.json'
         enabled=html.replace('name="compendium-market-feed" content="disabled"','name="compendium-market-feed" content="enabled"').replace('name="compendium-revision" content="local-unpublished"','name="compendium-revision" content="abcdef123456"')
         state={'view':currency(-1,'First automatic quote'),'error':False}
@@ -149,7 +149,7 @@ with TemporaryDirectory() as out, sync_playwright() as P:
     ctx=browser.new_context(viewport={'width':390,'height':950})
     page=ctx.new_page()
     old='https://godlaxus.github.io/Exilarium/'
-    new='https://godlaxus.github.io/ExilesCompendium/'
+    new='https://godlaxus.github.io/exiles-compendium/'
     ctx.route('**/*',lambda route:route.fulfill(body=html,content_type='text/html') if route.request.url in {old,new} else route.abort())
     page.goto(old)
     fixture=json.loads(Path('scripts/fixtures/legacy-profile.json').read_text())
