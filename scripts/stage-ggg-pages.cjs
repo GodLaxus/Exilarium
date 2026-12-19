@@ -3,9 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {config, isView, PUBLIC_SCHEMA, PROVIDER} = require('./ggg-market.cjs');
 const {stageStatic} = require('./stage-static.cjs');
-const {stageItems} = require('./ggg-exchange-items.cjs');
+const {publicView} = require('./ggg-public-view.cjs');
+const {releasePolicy} = require('./ggg-pages-policy.cjs');
 
-function stage({src, destination, revision, cfg, marketFile}) {
+function stage({src, destination, revision, cfg, marketFile, requireMarket=false}) {
   let market = null;
   if (cfg.allowed && marketFile && fs.existsSync(marketFile)) {
     const stat = fs.lstatSync(marketFile);
@@ -19,29 +20,23 @@ function stage({src, destination, revision, cfg, marketFile}) {
     if (views.length) {
       // Republish only the allowlisted normalized contract, not collector state
       // such as ETags, retry timers, source responses or the approval reference.
-      const v=views[0];
-      const select=(obj,keys)=>Object.fromEntries(keys.filter(key=>Object.hasOwn(obj,key)).map(key=>[key,obj[key]]));
-      const view=select(v,['schema','league','category','primary','kind','refs','rows','fetchedAt','refreshAfter','stale','warning','rates','method','observationStart','pairs']);
-      view.refs=select(view.refs,['exalted','chaos','divine']);
-      const points=history=>history.map(p=>select(p,['time','value','low','high','baseVolume','quoteVolume']));
-      view.pairs=view.pairs.map(pair=>({...select(pair,['base','quote','baseVolume','quoteVolume','rate','low','high']),
-        ...(pair.history?{history:points(pair.history)}:{})}));
-      if(v.exchangeItems)view.exchangeItems=stageItems(v.exchangeItems);
-      view.rows=view.rows.map(row=>({...select(row,['id','name','variant','price','activity','pair','samples','change','observedAt']),
-        history:row.history.map(point=>select(point,['time','value']))}));
-      if(view.rates)view.rates=select(view.rates,['schema','league','fetchedAt','chaosRate','divineRate']);
+      const view=publicView(views[0]);
       const observed=status?.lastAttemptAt;
       market={schema,provider,league,attribution,views:[view],...(typeof observed==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(observed)?{status:{lastAttemptAt:observed}}:{})};
     }
   }
+  if(requireMarket&&!market)throw Error('Validated official GGG data unavailable; the running Pages build was not replaced.');
   return stageStatic({src,destination,revision,market,feedName:'ggg-currency-v1.json'});
 }
 function runCli() {
   try {
     const [destination,marketFile] = process.argv.slice(2);
     if (!destination) throw Error('Usage: node scripts/stage-pages.cjs DESTINATION [APPROVED_GGG_JSON]');
+    const policy=process.env.GITHUB_ACTIONS==='true'?releasePolicy(process.env):null;
+    if(policy&&!policy.stage)throw Error('Pages staging is not authorized for this event and branch.');
+    const cfg=policy?policy.cfg:config(process.env);
     const result=stage({src:path.resolve(__dirname,'../browser-build'),destination,marketFile,
-      revision:process.env.GITHUB_SHA || 'local-unpublished',cfg:config(process.env)});
+      revision:process.env.GITHUB_SHA || 'local-unpublished',cfg,requireMarket:!!policy?.collect});
     console.log('Prepared Pages artifact ('+result.revision+'): '+(result.market?'approved GGG Currency Exchange':'fictional sample only'));
   } catch (e) {
     console.error(e.message);process.exitCode=1;

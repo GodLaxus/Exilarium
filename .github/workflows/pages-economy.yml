@@ -1,10 +1,11 @@
 name: Periodic GGG Currency Exchange and Pages
 on:
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
-# No pull_request or push trigger can fetch, publish, or deploy.
+# No pull_request or push trigger can collect or deploy. The scheduled run
+# is independently closed until MARKET_SCHEDULE_ENABLED is exactly YES.
 concurrency:
   group: compendium-pages-economy
   cancel-in-progress: false
@@ -12,6 +13,8 @@ concurrency:
 permissions: {}
 
 env:
+  COMPENDIUM_DEFAULT_BRANCH_REF: ${{ format('refs/heads/{0}', github.event.repository.default_branch) }}
+  MARKET_SCHEDULE_ENABLED: ${{ vars.MARKET_SCHEDULE_ENABLED }}
   PAGES_DEPLOY_AUTHORIZED: ${{ vars.PAGES_DEPLOY_AUTHORIZED }}
   GGG_DATA_PUBLICATION_APPROVED: ${{ vars.GGG_DATA_PUBLICATION_APPROVED }}
   GGG_DATA_REUSE_REFERENCE: ${{ vars.GGG_DATA_REUSE_REFERENCE }}
@@ -22,13 +25,18 @@ env:
 
 jobs:
   decision:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: |
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.MARKET_SCHEDULE_ENABLED == 'YES'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     outputs:
-      reuse: ${{ steps.gates.outputs.reuse }}
+      collect: ${{ steps.gates.outputs.collect }}
+      stage: ${{ steps.gates.outputs.stage }}
       deploy: ${{ steps.gates.outputs.deploy }}
+      cache_scope: ${{ steps.gates.outputs.cache_scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,34 +46,44 @@ jobs:
           node-version: '22'
       - id: gates
         run: |
-          node --test scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs
-          node - <<'JS'
-          const {appendFileSync}=require('node:fs');
-          const {config}=require('./scripts/ggg-market.cjs');
-          const cfg=config(process.env);
-          appendFileSync(process.env.GITHUB_OUTPUT,
-            'reuse='+String(cfg.allowed)+'\ndeploy='+String(process.env.PAGES_DEPLOY_AUTHORIZED==='YES')+'\n');
-          JS
+          node --test scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs scripts/ggg-pages-policy.test.cjs
+          node scripts/ggg-pages-run.cjs decide
 
   collect:
-    if: needs.decision.outputs.deploy == 'true' && needs.decision.outputs.reuse == 'true'
+    if: needs.decision.outputs.collect == 'true'
     needs: decision
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      available: ${{ steps.refresh.outputs.available }}
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Refresh the authorized last-good snapshot
-        env:
-          COMPENDIUM_DEFAULT_BRANCH_REF: ${{ format('refs/heads/{0}', github.event.repository.default_branch) }}
-        run: bash scripts/persist-ggg-state.sh
-      - name: Transfer normalized snapshot to staging
+      - id: restore
+        name: Restore bounded normalized GGG cache for this default branch and league
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/compendium-ggg-cache/state-v1.json
+          key: compendium-ggg-normalized-v1-${{ needs.decision.outputs.cache_scope }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            compendium-ggg-normalized-v1-${{ needs.decision.outputs.cache_scope }}-
+      - id: refresh
+        name: Refresh approved GGG Currency Exchange only
+        run: node scripts/ggg-pages-run.cjs refresh "$RUNNER_TEMP/compendium-ggg-cache/state-v1.json" "$RUNNER_TEMP/compendium-ggg-public.json"
+      - if: steps.refresh.outputs.cache_changed == 'true' && steps.restore.outputs.cache-hit != 'true'
+        name: Save changed normalized state (normal Actions cache eviction)
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/compendium-ggg-cache/state-v1.json
+          key: compendium-ggg-normalized-v1-${{ needs.decision.outputs.cache_scope }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: steps.refresh.outputs.available == 'true'
+        name: Transfer authorized public view, not collector state
         uses: actions/upload-artifact@v4
         with:
           name: approved-ggg-currency-v1
@@ -76,8 +94,9 @@ jobs:
   artifact:
     if: |
       always() && !cancelled() && needs.decision.result == 'success' &&
-      (needs.collect.result == 'success' || needs.collect.result == 'skipped') &&
-      (github.event_name == 'workflow_dispatch' || (needs.decision.outputs.deploy == 'true' && needs.decision.outputs.reuse == 'true'))
+      needs.decision.outputs.stage == 'true' &&
+      (needs.collect.result == 'skipped' ||
+       (needs.collect.result == 'success' && needs.collect.outputs.available == 'true'))
     needs: [decision, collect]
     runs-on: ubuntu-24.04
     permissions:

@@ -18,11 +18,11 @@ const etag=s=>safe(s,180)&&/^(?:W\/)?"[^"]*"$/.test(s)?s:null;
 const uint=n=>Number.isSafeInteger(n)&&n>0;
 const boundedRate=n=>typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=1e12;
 
-function config(env) {
+function config(env, {publishAuthorized=env.PAGES_DEPLOY_AUTHORIZED==='YES'}={}) {
   const league=env.POE2_MARKET_LEAGUE||'Conquerors of Wraeclast', contact=env.GGG_DATA_CONTACT;
   const id=env.GGG_USER_AGENT_ID||'exiles-compendium';
   if (!leagueOk(league)||!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw Error('Invalid GGG league or User-Agent identifier.');
-  const allowed=env.PAGES_DEPLOY_AUTHORIZED==='YES'&&env.GGG_DATA_PUBLICATION_APPROVED==='YES'&&
+  const allowed=publishAuthorized===true&&env.GGG_DATA_PUBLICATION_APPROVED==='YES'&&
     safe(env.GGG_DATA_REUSE_REFERENCE,200)&&safe(env.GGG_DATA_ATTRIBUTION,200)&&safe(contact,140)&&
     /^(?:mailto:[\x21-\x7e]+@[\x21-\x7e]+|https:\/\/[\x21-\x7e]+)$/.test(contact);
   return {league,allowed,attribution:allowed?env.GGG_DATA_ATTRIBUTION:'',
