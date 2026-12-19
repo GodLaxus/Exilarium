@@ -2,56 +2,63 @@
 
 **Know your gear. Master your build.**
 
-A free, browser-based Path of Exile 2 companion for gear appraisal, planning upgrades, and trading more deliberately. Developed by **Laxus.Dev** (credited as **Dev_Laxus** in the license).
+Exilarium is a free, browser-based Path of Exile 2 companion by **Laxus.Dev**. Appraise gear, plan upgrades around your budget, and open filtered searches on the official trade site.
 
-> **Development preview: 0.4.2-alpha · Build 0042.03 · HOLD.** This update does not advance the version or release the next roadmap milestone.
+[Open Exilarium](https://godlaxus.github.io/Exilarium/)
 
-## Try it
+**Current build:** 0.4.2-alpha · Build 0042.03. The standalone preview is live; the next release milestones remain on hold.
 
-Open `index.html` in your browser. No install or account is needed for the standalone app.
+## Quick start
 
-- **Quick appraisal and My build:** Paste item text, compare upgrades, and track equipment across two weapon sets. Character profiles stay separate.
-- **Build checkup and crafting:** Review defenses, resource sustain, protected stats, and crafting options.
-- **Search Optimizer and Market intelligence:** Generate filters for the official trade site and compare manually imported listings. Record purchases and sales separately in the Trade Ledger.
-- **Preferences & backup:** Edit your wallet, switch between saved profiles, and use the converter. Budget rules, manual rates, build priorities, and backup tools are tucked away until needed.
+1. Open the [web app](https://godlaxus.github.io/Exilarium/), or download the repository and open `index.html` locally. No account or installation is required for the standalone app.
+2. In Path of Exile 2, hover an item and press **Ctrl+Alt+C**. Switch to Exilarium and press **Ctrl+V** or **Shift+Insert**. A valid item paste replaces the previous appraisal and runs immediately. You can also open **Quick appraisal** and pick **Try sample item**.
+3. Click **Find comparables** to open official trade in a new tab. Searches start broad within the item class when supported. Choose **Exact base** when you want to match a confirmed base. Review the search preview or adjust the included stats under **Prefixes, suffixes & tiers**.
 
-### Quick appraisal shortcut
+Exilarium uses the browser’s normal paste event. It does not need clipboard-read permission, use a global game hotkey, or fetch trade listings in the background. Import comparable listings manually if you want a local price estimate.
 
-Hover the item in PoE 2 and press **Ctrl+Alt+C**. Switch to Exilarium and press **Ctrl+V** or **Shift+Insert**. A valid item paste replaces the last item and appraises it immediately; there is no clipboard-read permission or global game hotkey. Dedicated gear and crafting item boxes still accept their own input.
+## What you can do
 
-Click **Find comparables** to open official trade. **Any [item class]** is the default; choose **Exact base** to narrow to a confirmed base when supported. The preview shows the class/base, rarity, league, and selected stats. Up to two verified stat filters start selected; toggle them under **Prefixes, suffixes & tiers**. Unknown Magic bases and unverified stat IDs are not guessed. Exilarium doesn't fetch listings in the background; importing listings is optional if you want a local estimate.
+- **My build and Build checkup:** Save equipment and two weapon sets per character, compare upgrades, and review defenses, sustain, and protected stats.
+- **Search optimizer and Market intelligence:** Create official trade filters, refine them using actual match counts, and analyze listings you import.
+- **Crafting assistant and Trade ledger:** Review crafting options and track purchases and sales.
+- **Preferences & backup:** Manage character profiles, currency balances, budget rules, build priorities, and JSON backups.
 
-### Update without losing profiles
+## Profiles and backups
 
-Before switching to a new copy or the local launcher, open your old app and export all profiles from **Preferences & backup → Advanced / Backup**. Older builds may call this section **Data backup & migration**. In the new copy, use **Import backup or 2.x ledger**. A full backup replaces the profiles in the open copy after confirmation; verify your items and settings before deleting anything. Keep backups private.
+Profiles are stored in your browser, not in an Exilarium account. Data does not automatically follow you between the hosted app, a local file, the local launcher, or another browser profile.
 
-### Optional PoE Ninja rates
+Before switching, export from the old copy under **Preferences & backup → Advanced / Backup** (called **Data backup & migration** in some older builds). In the new copy, choose **Import backup or 2.x ledger**. Restoring a full backup replaces profiles in the destination after confirmation. Verify the restored data before removing your old copy, and keep backup files private.
 
-The standalone app works with saved or manual rates. Missing rates do not block native Exalted, Chaos, or Divine searches. Equivalent trade pricing still uses the official trade site's conversion.
+## Optional PoE Ninja currency rates
 
-To preview PoE Ninja rates, extract the complete source folder and have **Node.js 22+** installed:
+The standalone app works with saved or manual rates. Missing rates do not block Exalted-only, Chaos-only, or Divine-only trade searches. Equivalent pricing on official trade uses that site's conversion.
 
-1. On Windows, run `Start Exilarium Live.cmd`. On any platform, you can run `node scripts/poe-ninja-relay.cjs` from the repository root.
-2. Open `http://127.0.0.1:48231/`, then go to **Preferences & backup → Refresh live rates (PoE Ninja)**.
-3. If a request fails, use the last saved rates or open **Manual rate override**.
+Live rates are an opt-in local preview. GitHub Pages serves the standalone app and cannot run the local relay.
 
-The launcher only runs on your computer. GitHub Pages does not run it. The public [PoE Ninja Economy API](https://poe.ninja/docs/api) is contacted only when you click refresh; the request includes the league, not your profile or inventory. The timestamp tells you when the snapshot was fetched, not when every underlying price changed. See [the audit](AUDIT.md) for browser CORS and data-source limits.
+1. Extract the full source folder and install Node.js 22 or newer.
+2. Run `Start Exilarium Live.cmd` on Windows, or run `node scripts/poe-ninja-relay.cjs` from the repository root.
+3. Open `http://127.0.0.1:48231/` and choose **Refresh live rates (PoE Ninja)** in **Preferences & backup**.
+
+The relay requests the [PoE Ninja Economy API](https://poe.ninja/docs/api) only on refresh and does not send your profile or inventory. The timestamp shows when Exilarium fetched the snapshot. If the refresh fails, use the last saved rates or **Manual rate override**. See the [audit notes](AUDIT.md) for data-source and browser limitations.
 
 ## Development
 
-Plain HTML, CSS, and JavaScript. Nothing reads game memory, injects into the game, monitors the clipboard in the background, or automates trades. Exilarium is unofficial and not affiliated with Grinding Gear Games. Estimates are advisory.
+The standalone app uses plain HTML, CSS, and JavaScript. It does not read game memory, inject code into the game, or automate trades. Exilarium is unofficial and is not affiliated with Grinding Gear Games. Appraisals and recommendations are advisory.
+
+Run the checks from the repository root with Node.js and Python 3 installed:
 
 ```sh
 npm run lint
 npm run build
-npm run test:unit
-python -m pip install playwright==1.52.0
-python -m playwright install chromium
+python3 -m pip install playwright==1.52.0
+python3 -m playwright install chromium
 npm test
 ```
 
-See [deployment notes](DEPLOYMENT.md), [test results](TEST-RESULTS.txt), and the [development notes](RELEASE-0.4.2.md). The 0.4.3-alpha redesign and 0.5.0-alpha Economy Intelligence milestone remain gated. The rate button is a scoped preview, not a completed Economy Intelligence release.
+See [test results](TEST-RESULTS.txt) and [0.4.2-alpha development notes](RELEASE-0.4.2.md). Report bugs in [GitHub Issues](https://github.com/GodLaxus/Exilarium/issues). Include the build number and steps to reproduce, but do not attach private profile backups.
 
 ## License
 
-[Exilarium Source-Available License (ESAL) v1.0](LICENSE). Free for personal and non-commercial use subject to its terms. Commercial use and redistribution are governed by the license; this is source-available, not an unrestricted open-source license. The current display name, Laxus.Dev, does not change the copyright holder, license terms, or permissions granted under prior releases. Third-party services and content remain subject to their own terms.
+Copyright © 2026 **Laxus.Dev**. Exilarium is distributed under the [Exilarium Source-Available License (ESAL) v1.0](LICENSE).
+
+Personal, educational, and non-commercial use is permitted subject to the license. Redistribution has conditions, and commercial uses described in the license require prior written permission. This is a source-available license, not an open-source license. Third-party services and content remain subject to their own terms.
