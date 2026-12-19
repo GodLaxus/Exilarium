@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.venv/
+.env*
+playwright-report/
+test-results/
+.DS_Store
+
+# Local profile exports, snapshots and generated packages
+Exilarium-*-backup.json
+Exilarium-recovery-*.json
+Exilarium-build-snapshot.json
+Exilarium-*.zip

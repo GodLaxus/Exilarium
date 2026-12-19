@@ -1,0 +1,110 @@
+
+> exilarium@0.4.2-alpha lint
+> python3 scripts/check.py
+
+PASS: 238 unique IDs, 12 navigation targets, JavaScript syntax
+PASS: compact navigation CSS guard (no viewport-height sidebar rules; horizontal overflow contained)
+PASS: top-nav class and active-state compatibility present
+PASS: responsive aspect-preserving embedded banner guard
+PASS: background-only wide asset, separate live branding and controls
+PASS: scoped copy/paste shortcut contrast 12.37:1; bronze F9 styles preserved
+
+> exilarium@0.4.2-alpha build
+> python3 scripts/check.py
+
+PASS: 238 unique IDs, 12 navigation targets, JavaScript syntax
+PASS: compact navigation CSS guard (no viewport-height sidebar rules; horizontal overflow contained)
+PASS: top-nav class and active-state compatibility present
+PASS: responsive aspect-preserving embedded banner guard
+PASS: background-only wide asset, separate live branding and controls
+PASS: scoped copy/paste shortcut contrast 12.37:1; bronze F9 styles preserved
+
+> exilarium@0.4.2-alpha test:unit
+> node scripts/unit.cjs && node scripts/interactions.cjs && node scripts/rates.cjs && node scripts/integrity.cjs && node scripts/backup-handler.cjs && node scripts/real-daggers.cjs && node scripts/stat-builder.cjs
+
+PASS Currency identity keys, stable watchlist indices, Ex reference
+PASS Currency artwork is embedded, unique and tied to stable IDs
+PASS Conversion across all 3 currencies; unknowns remain unknown
+PASS Rate provenance cannot be forged into verified status
+PASS Filter query exact category, equipment minima, max level and budget
+PASS Gzip URL encoding roundtrip, escaped league
+PASS Compare excludes character/budget constraints; min/max range retained
+PASS One-visible-filter recommendation, too many/too few, inclusive bounds
+PASS Locks, protected profile stats and no automatic spending-cap increase
+PASS Hidden weapon stats and null bounds cannot be recommended
+PASS Bounded no-op row skipped; locked row skipped
+PASS Protected elemental/all-attribute rows are not relaxed
+PASS Dagger parse, current pDPS, required level distinct from item level, protected manual modifier
+PASS Saved summary does not guess explicit stat sources
+PASS Market parser accepts positive decimal prices, drops malformed and duplicates
+PASS Wallet cap, native currency and reserve remain enforced
+PASS Ledger keeps historical entry conversion even after rates change
+PASS Protected swap detects loss
+PASS Legacy schema key, equipment SVG, nav targets, roadmap retained
+PASS Built-in sample comparison ignores whitespace/line ending differences but not real edits
+PASS 20 unit/regression groups; no network or DOM rendering exercised.
+PASS Actual UI apply changes precisely one field and undo restores it
+PASS Suggestion rejected after manual edit; no stale apply
+PASS Count attributed only when applied criteria are identical
+PASS Filter paste respects direction, locked fields and unsupported modifiers
+PASS Valid rate snapshot source/date, invalid date rejection and provenance retention
+PASS Economy manual import, versioned cache, converter and profile isolation
+PASS Existing synthetic profile schema, notes, gear, ledger and second profile intact
+PASS Native buyout selection updates the cap using current wallet and rejects missing rates
+PASS Direct protected minimum edits and stale suggestions cannot bypass protections
+PASS Malformed/duplicate pasted bounds never partially match
+PASS Comparison paste accepts explicit lower/upper or upper-only bounds and rejects inverted ranges
+PASS Zero results with setup blockers do not relax item filters
+PASS Explicit restrictive caps require a direct fallback click and remain exact
+PASS Omitted caps launch on click without native confirm and preserve the real fallback URL
+PASS Blocked popup leaves a usable URL and copy path; invalid input reports adjacent error
+PASS Manual trade count accepts matched total, not the displayed page size
+PASS Observed 4912-match Vortex Bite search narrows physical DPS only and guides next action
+PASS Extreme count respects locked/protected pDPS; stale pasted count cannot apply
+PASS Real dagger save → Find upgrades → exact URL and source strip
+PASS Handoff reset restores original criteria without changing gear or saved budget
+PASS Preflight flags exact field, keeps previous state and offers unfiltered manual fallback
+PASS Unsaved zero slot cap is explicit, requires deliberate link and does not mutate slot budget
+PASS Set II source label and unsupported equipment properties survive handoff as manual review
+PASS 23 handler regression groups (form-control doubles, not rendered UI)
+PASS JSON and CSV equivalents; BOM, CRLF and optional Scrap
+PASS Invalid dates, unknown/duplicate currencies, wrong base and malformed rates rejected
+PASS Manual blank means unknown; conversion direction precise, zero amount and optional Scrap
+PASS Versioned cache per profile, never overrides wallet, handles corruption
+PASS Fetch once, no credentials or referrer, HTTP 429/503 and invalid URL paths
+PASS CORS/network error, abort timeout and size limits
+PASS 6 rate-preview groups (mocked fetch; no real external calls)
+PASS Reject invalid finite bounds and unsafe numeric levels without silently dropping
+PASS Duplicate, pseudo and malformed stat rows fail closed; min/max comparison retained
+PASS Native currency caps are explicit, conservative, and require known rate
+PASS Unknown modifier sources and unverified implicit IDs remain manual; exact learned row is protected
+PASS Schema 3 legacy fixture roundtrip lossless; generated new and parsed equipment profiles accepted
+PASS Invalid profile roots, key injection, nested records and wallet/reserve reject atomically
+PASS Ledger rejects bad or duplicate rows rather than dropping or coercing them
+PASS Corrupt primary storage is preserved, session default cannot overwrite, confirmed valid restore succeeds
+PASS Concurrent writes, unavailable storage, quota failures and invalid mutations cannot overwrite data
+PASS Watchlist rejects invalid indices, duplicates, malformed roots and reserved keys
+PASS Invalid rate cache is never overwritten; mismatches ignored; extra snapshot keys rejected
+PASS 11 optimizer and storage integrity groups
+PASS Actual backup handler rejects malformed data and invalid nested values without writes
+PASS Actual backup handler confirmation and quota failure retain old state
+PASS Actual ledger import rejects duplicate, mixed and malformed legacy rows; accepts valid legacy row
+PASS 3 actual backup handler groups (form and storage doubles)
+PASS Real Vortex Bite advanced copy: physical DPS, requirements, affixes and protected Darkness
+PASS Real Foe Slicer advanced copy: physical/elemental DPS, augmented attribute requirements and qualitative implicit
+PASS Real daggers: URL roundtrip with synthetic currency caps and protected swap losses
+PASS Unconfigured auto-drafts omit level and price caps and explain the item requirement
+PASS Required level 67 versus item level 80: stale character level omitted, valid actual cap retained
+PASS Real 4912-matched excerpt: imports three displayed offers, retains level and Darkness risks
+PASS Handoff preserves exact base, rarity and valid level while listing unsupported rune and requirements
+PASS Incompatible weapon/armour properties stay manual; unsupported pseudo row is rejected
+PASS Preflight validates path/category/rarity and preserves zero independently of blank
+PASS 9 actual copied-item fixture groups (local parser/query/swap tests; not live trade acceptance)
+PASS Simple/Advanced query parity and upper bounds
+PASS aliases
+PASS category and slot relevance
+PASS duplicate and conflicting bounds
+PASS unsupported sources never guessed
+PASS favorite filtering and lock roundtrip
+
+Browser smoke: BLOCKED (Chromium administrator navigation policy). Live trade not tested.

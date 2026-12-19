@@ -1,0 +1,248 @@
+{
+  "schema": 3,
+  "active": "old",
+  "profiles": {
+    "old": {
+      "name": "Audit legacy character",
+      "archetype": "Physical crit",
+      "evidence": "Physical critical strike, Brutality, Darkness, Shades, Eclipse",
+      "weights": {
+        "life": 3,
+        "fire": 2,
+        "cold": 2,
+        "lightning": 2,
+        "chaos": 2,
+        "ev": 2,
+        "es": 1,
+        "armour": 1,
+        "ms": 3,
+        "str": 1,
+        "dex": 1,
+        "int": 1,
+        "manaKill": 1,
+        "manaLeech": 1,
+        "spirit": 1,
+        "pdps": 5,
+        "aps": 4,
+        "crit": 5,
+        "critBonus": 4,
+        "skill": 2,
+        "poison": 0,
+        "bleed": 0,
+        "dark": 4,
+        "shade": 3,
+        "shadeDamage": 3
+      },
+      "stats": {
+        "level": 67,
+        "str": 42,
+        "dex": 99,
+        "int": 76,
+        "fire": 86,
+        "cold": 81,
+        "lightning": 82,
+        "chaos": 23
+      },
+      "gear": {
+        "main": {
+          "name": "Example Dagger",
+          "base": "Phantom Kris",
+          "cls": "Daggers",
+          "pdps": 154.44,
+          "aps": 1.98,
+          "crit": 16.8,
+          "dark": 7,
+          "qual": 20,
+          "rar": "Rare"
+        },
+        "off": {
+          "name": "Example Offhand",
+          "base": "Cinquedea",
+          "cls": "Daggers",
+          "pdps": 204.75,
+          "aps": 1.75,
+          "crit": 15,
+          "dark": 0,
+          "qual": 6,
+          "manaKill": 27,
+          "rar": "Rare"
+        },
+        "helmet": {
+          "name": "Example Helmet",
+          "cls": "Helmets",
+          "life": 107,
+          "ev": 401,
+          "fire": 18,
+          "lightning": 33,
+          "int": 25,
+          "deflect": 15,
+          "acc": 334
+        },
+        "body": {
+          "name": "Example Armour",
+          "cls": "Body Armours",
+          "ev": 1183,
+          "life": 146,
+          "cold": 21,
+          "lightning": 27,
+          "deflect": 15
+        },
+        "gloves": {
+          "name": "Example Gloves",
+          "cls": "Gloves",
+          "ev": 211,
+          "life": 115,
+          "fire": 10,
+          "cold": 26
+        },
+        "boots": {
+          "name": "Example Boots",
+          "cls": "Boots",
+          "ev": 384,
+          "life": 124,
+          "dex": 33,
+          "fire": 18,
+          "chaos": 18,
+          "ms": 25
+        },
+        "belt": {
+          "name": "Example Belt",
+          "cls": "Belts",
+          "life": 122,
+          "fire": 26,
+          "lightning": 33
+        },
+        "ring1": {
+          "name": "Example Ring I",
+          "cls": "Rings",
+          "life": 137,
+          "fire": 40,
+          "cold": 15,
+          "lightning": 15
+        },
+        "ring2": {
+          "name": "Example Ring II",
+          "cls": "Rings",
+          "life": 133,
+          "fire": 14,
+          "cold": 31,
+          "lightning": 14
+        }
+      },
+      "wallet": {
+        "ex": 100,
+        "chaos": 10,
+        "divine": 2,
+        "chaosRate": 12,
+        "divineRate": 250,
+        "gold": null,
+        "budget": 40,
+        "reserve": 30,
+        "warn": 40,
+        "rateDate": ""
+      },
+      "slotBudget": {},
+      "materials": [
+        {
+          "name": "Blacksmith’s Whetstone",
+          "count": 5,
+          "cost": null
+        },
+        {
+          "name": "Lesser Iron Rune",
+          "count": 1,
+          "cost": null
+        },
+        {
+          "name": "Armourer’s Scrap",
+          "count": 5,
+          "cost": null
+        }
+      ],
+      "notes": "Legacy notes retained",
+      "ledger": [
+        {
+          "id": "old-trade",
+          "name": "Legacy trade",
+          "cost": {
+            "amount": 2,
+            "currency": "chaos"
+          },
+          "costEx": 24,
+          "sale": null,
+          "saleEx": null,
+          "time": "2025-01-01",
+          "notes": "Fixture only"
+        }
+      ],
+      "searches": [
+        {
+          "name": "Legacy search",
+          "url": "https://www.pathofexile.com/trade2/search/poe2/Test"
+        }
+      ],
+      "history": [],
+      "recent": [],
+      "filters": null,
+      "marketRaw": "",
+      "marketSets": [],
+      "protectedStats": []
+    },
+    "second": {
+      "name": "Second character",
+      "archetype": "Custom",
+      "evidence": "",
+      "weights": {
+        "life": 3,
+        "fire": 2,
+        "cold": 2,
+        "lightning": 2,
+        "chaos": 2,
+        "ev": 2,
+        "es": 1,
+        "armour": 1,
+        "ms": 3,
+        "str": 1,
+        "dex": 1,
+        "int": 1,
+        "manaKill": 1,
+        "manaLeech": 1,
+        "spirit": 1
+      },
+      "stats": {
+        "level": 1,
+        "str": 0,
+        "dex": 0,
+        "int": 0,
+        "fire": 0,
+        "cold": 0,
+        "lightning": 0,
+        "chaos": 0
+      },
+      "gear": {},
+      "wallet": {
+        "ex": 0,
+        "chaos": 0,
+        "divine": 0,
+        "chaosRate": 0,
+        "divineRate": 0,
+        "gold": null,
+        "budget": 20,
+        "reserve": 30,
+        "warn": 40,
+        "rateDate": ""
+      },
+      "slotBudget": {},
+      "materials": [],
+      "notes": "",
+      "ledger": [],
+      "searches": [],
+      "history": [],
+      "recent": [],
+      "filters": null,
+      "marketRaw": "",
+      "marketSets": [],
+      "protectedStats": []
+    }
+  }
+}

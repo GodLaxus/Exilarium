@@ -1,0 +1,36 @@
+Item Class: Daggers
+Rarity: Rare
+Foe Slicer
+Cinquedea
+--------
+Quality: +6% (augmented)
+Physical Damage: 74-160 (augmented)
+Fire Damage: 29-41 (fire)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 61, 44 (augmented) Dex, 31 (augmented) Int
+--------
+Sockets: S
+--------
+Item Level: 82
+--------
+18% increased Physical Damage (rune)
+--------
+{ Implicit Modifier }
+Extracts an additional Impale on Hit
+--------
+{ Prefix Modifier "Scorching" (Tier: 5) — Damage, Elemental, Fire, Attack }
+Adds 29(25-33) to 41(38-54) Fire Damage
+{ Prefix Modifier "Tempered" (Tier: 2) — Damage, Physical, Attack }
+Adds 27(21-31) to 46(36-53) Physical Damage
+{ Prefix Modifier "Champion's" (Tier: 4) — Damage, Physical, Attack }
+48(45-54)% increased Physical Damage
++121(98-123) to Accuracy Rating
+{ Suffix Modifier "of Siphoning" (Tier: 3) — Mana }
+Gain 27(21-27) Mana per enemy killed
+{ Suffix Modifier "of Radiance" (Tier: 1) — Attack }
++51(41-60) to Accuracy Rating
+15% increased Light Radius
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements

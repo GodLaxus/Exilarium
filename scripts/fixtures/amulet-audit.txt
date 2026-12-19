@@ -1,0 +1,61 @@
+Showing 6 results
+Kraken RosaryAzure Amulet
+Amulet
+Item Level: 79
+Requires: Level 63
+27% increased Mana Regeneration Rate
++145 to maximum Life
++35% to Cold Resistance
+60% increased Mana Regeneration Rate
+~b/o 1 chaos
+Miracle RosaryBloodstone Amulet
+Amulet
+Item Level: 79
+Requires: Level 56
++34 to maximum Life
++158 to maximum Life
++31% to Cold Resistance
+58% increased Mana Regeneration Rate
+~b/o 1 chaos
+Fate CharmBloodstone Amulet
+Amulet
+Item Level: 72
+Requires: Level 48
++38 to maximum Life
++147 to maximum Life
+54% increased Mana Regeneration Rate
++33% to Cold Resistance
+~b/o 1 chaos
+Armageddon CharmLunar Amulet
+Amulet
+Item Level: 79
+Requires: Level 63
++30 to maximum Energy Shield
++31 to maximum Energy Shield
++140 to maximum Life
++37% to Cold Resistance
+62% increased Mana Regeneration Rate
+~b/o 1 chaos
+Loath CollarLament Amulet
+Amulet
+Item Level: 80
+Requires: Level 63
+Grants Skill Level 18 Iron Ward
+-1 Prefix Modifier allowed
++155 to maximum Life
++32% to Cold Resistance
+66% increased Mana Regeneration Rate
+~b/o 10 exalted
+Fate NooseAzure Amulet
+Amulet
+Item Level: 82
+Requires: Level 65
+Allocates Electrifying Nature
+26% increased Mana Regeneration Rate
++140 to maximum Life
++45% to Cold Resistance
+66% increased Mana Regeneration Rate
+Electrifying Nature
+25% increased Lightning Damage
+15% increased Shock Duration
+~b/o 10 exalted
