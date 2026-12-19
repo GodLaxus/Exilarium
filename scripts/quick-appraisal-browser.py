@@ -90,10 +90,17 @@ with sync_playwright() as pw:
         return page.evaluate("""([s,t])=>{const d=new DataTransfer();d.setData('text/plain',s);
           return document.querySelector(t).dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true,composed:true}));
         }""",[raw,selector])
-    q('#quickHeader').click()
-    expect(q('#quickHeader')).to_have_text(re.compile(r'Quick appraisal.*Ctrl\+V'))
+    expect(q('header #quickHeader')).to_have_count(0)
+    expect(q('#profileSelect')).to_be_visible()
+    expect(q('#headerWallet')).to_be_visible()
+    go('app')
+    q('#appExample').click()
+    expect(q('#appSummary')).to_contain_text('Sample')
+    go('home')
+    page.evaluate('(s)=>navigator.clipboard.writeText(s)', corrupt_ring)
+    page.keyboard.press('Shift+Insert')
     expect(q('#app')).to_be_visible()
-    expect(q('#rawApp')).to_be_focused()
+    expect(q('#appSummary')).to_contain_text('Gale Loop')
     go('gear')
     q('#gearPaste').fill(dagger);q('#equip').click()
     expect(q('#status')).to_contain_text('Equipment saved')
@@ -188,6 +195,6 @@ with sync_playwright() as pw:
     page.evaluate("()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
     assert paste_event(corrupt_ring) is False
     expect(q('#appSummary')).to_contain_text('Gale Loop')
-    print('PASS paste-first Quick Appraisal: native paste, filter text, repeat paste, item class, exact/unknown Magic bases, verified stats, one-click URL, dedicated fields and standalone without clipboard permission')
+    print('PASS browser-only Quick Appraisal: no header shortcut, tab and sample, native Ctrl+V/Shift+Insert, filter text, repeat paste, item class, exact/unknown Magic bases, verified stats, one-click URL, dedicated fields and standalone without clipboard permission')
     browser.close()
 server.shutdown()

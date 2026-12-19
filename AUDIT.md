@@ -210,7 +210,7 @@ shortcut palettes, budget handling, trade code or rollout gates.
 
 **Status.** Exilarium remains 0.4.2-alpha · Build 0042.03 · HOLD. No 0.4.3 or 0.5 launch.
 
-### Quick appraisal keyboard follow-up (HOLD)
+### Historical Quick Appraisal keyboard follow-up (superseded)
 F9 remains a focused-page shortcut; Alt+Shift+J and the header button use the
 same one-time read. Empty, invalid, unavailable and denied clipboard cases open
 the item box with an inline Ctrl+V fallback. The app checks copied text before
@@ -259,3 +259,11 @@ disclosures, or replacing the saved optimizer draft. Search selections reset on 
 different pasted item. Raw item text collapses after a successful appraisal, while
 the character line identifies the active profile, archetype and character level.
 No storage/schema, trade API, or deployment changes.
+
+### Browser-only Appraisal header cleanup (HOLD)
+Removed the redundant hero-header shortcut and its click handler. The Quick
+appraisal navigation tab, sample, normal page paste, manual edit, and Find
+comparables remain. No global game hotkey, native helper, or browser clipboard-read
+permission. Hero art, profile controls, wallet summary, navigation, storage, and
+trade-link behavior remain unchanged. The optional currency-rate relay is unrelated
+to Quick Appraisal; it is not needed for item paste.

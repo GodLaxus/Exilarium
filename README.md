@@ -11,10 +11,10 @@ Exilarium is a free, browser-based Path of Exile 2 companion by **Laxus.Dev**. A
 ## Quick start
 
 1. Open the [web app](https://godlaxus.github.io/Exilarium/), or download the repository and open `index.html` locally. No account or installation is required for the standalone app.
-2. In Path of Exile 2, hover an item and press **Ctrl+Alt+C**. Switch to Exilarium and press **Ctrl+V** or **Shift+Insert**. A valid item paste replaces the previous appraisal and runs immediately. You can also open **Quick appraisal** and pick **Try sample item**.
+2. In Path of Exile 2, hover an item and press **Ctrl+Alt+C**. Switch to the Exilarium page and press **Ctrl+V** (or **Shift+Insert** where supported). Pasting one supported English item opens **Quick appraisal** and replaces the previous result automatically. To try it without opening the game, select the **Quick appraisal** tab and choose **Try sample item**.
 3. Click **Find comparables** to open official trade in a new tab. Searches start broad within the item class when supported. Choose **Exact base** when you want to match a confirmed base. Review the search preview or adjust the included stats under **Prefixes, suffixes & tiers**.
 
-Exilarium uses the browser’s normal paste event. It does not need clipboard-read permission, use a global game hotkey, or fetch trade listings in the background. Import comparable listings manually if you want a local price estimate.
+Quick Appraisal runs entirely in the browser with no helper, global hotkey, or clipboard-read permission. Copy and paste are separate manual steps. Exilarium does not fetch trade listings in the background; import suitable comparable listings manually for a local estimate.
 
 ## What you can do
 

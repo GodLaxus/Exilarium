@@ -328,7 +328,7 @@ Build 0042.03 — Wallet-first Preferences + opt-in PoE Ninja (HOLD)
   for Conquerors of Wraeclast. These were manual compatibility checks; the
   regression suites do not make upstream market calls.
 
-Quick appraisal keyboard follow-up — 0.4.2-alpha · Build 0042.03 · HOLD
+Historical keyboard follow-up (superseded) — 0.4.2-alpha · Build 0042.03 · HOLD
 - Chromium control test: the previous F9 handler worked with a focused browser
   and granted clipboard access, so an app-wide F9 regression was not reproduced.
 - Changed build: focused F9, Alt+Shift+J, and the header action appraise copied
@@ -358,3 +358,10 @@ Broad/exact comparables — 0.4.2-alpha · Build 0042.03 · HOLD
   Magic base. Preview and character labeling are visible; raw text closes
   automatically, but remains available under Manually edit item text.
 - Verified the one-click link with a local mock, not live trade results.
+
+Browser-only Appraisal header cleanup — 0.4.2-alpha · Build 0042.03 · HOLD
+- PASS lint, build, unit regressions, and Chromium suites. No header shortcut;
+  profile selector and wallet remain visible, and all 12 nav targets remain.
+- PASS Quick appraisal tab and sample, native Ctrl+V and Shift+Insert, paste
+  from Home, and one-click comparable URL (local mock; no live trade).
+- PASS responsive views, saved profiles, wallet, optimizer, and backups.
