@@ -1,0 +1,35 @@
+.up-panel{margin:0 0 14px;min-width:0;overflow-wrap:anywhere}
+.up-panel h2,.up-panel h3,.up-panel p{margin:.28rem 0}
+.up-title,.up-actions,.up-shortlist li{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.up-title,.up-shortlist li{justify-content:space-between}
+.up-actions{margin:.65rem 0}
+.up-actions button,.up-panel button,.up-actions a{min-height:44px}
+.up-actions a{display:inline-flex;align-items:center}
+.up-kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;font-weight:700}
+.up-fields,.up-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.65rem 0}
+.up-fields label{min-width:0;margin:0}
+.up-fields label :is(input:not([type=checkbox]),select){width:100%;min-height:44px;margin:0}
+.up-fields .up-checkbox{display:flex;align-items:center;gap:.45rem;min-height:44px}
+.up-items>div,.up-panel details,.up-comparison,.up-shortlist li{border:1px solid #60482c;border-radius:7px;padding:.65rem .75rem}
+.up-panel details,.up-comparison{margin:.7rem 0}
+.up-panel summary{min-height:44px;display:list-item;padding:.65rem 0;cursor:pointer}
+.up-outcome{display:inline-block;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:.22rem .5rem}
+.up-panel .is-meet{color:var(--green)}
+.up-panel .is-unknown{color:var(--amber)}
+.up-panel .is-break{color:var(--red)}
+.up-table-scroll{overflow:auto}
+.up-table-scroll table{min-width:365px}
+.up-shortlist{list-style:none;margin:.45rem 0;padding:0;display:grid;gap:.5rem}
+.up-shortlist small{display:block}
+.up-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+@media(max-width:450px){.up-fields,.up-items{grid-template-columns:1fr}.up-panel summary{line-height:1.4}}
+.up-shortlist .up-suggestion-bound{max-width:8rem;margin:0}.up-suggestion-bound input{min-height:44px;margin:0}
+.up-shortlist-matrix{margin:.5rem 0}.up-shortlist-matrix caption{text-align:left;color:var(--ivory);font-weight:700}.up-shortlist-matrix table{table-layout:fixed}.up-shortlist-matrix :is(th,td){overflow-wrap:anywhere}@media(max-width:550px){.up-shortlist-matrix{display:none}}
+#upgradeHome [data-up-action="sample"],#upgradeHome [data-up-action="begin"]{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.up-protections{align-items:start;margin:.65rem 0}
+.up-protections input[type="checkbox"]{accent-color:var(--gold,#d6b378)}
+.up-shortlist-picker{display:none}
+@media(max-width:640px){.up-shortlist-picker{display:block;margin:.5rem 0}.up-saved-cards>li:not(.up-saved-selected){display:none}}
+#app[data-upgrade-mode] .appraisal-workspace,#app[data-upgrade-mode] > :is(.workflow,.help,#appResult,#lootQueue){display:none}
+.up-compare-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media(max-width:760px){.up-compare-grid{grid-template-columns:minmax(0,1fr)}}

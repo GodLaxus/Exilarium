@@ -56,11 +56,11 @@ test('Handoff preserves exact base, rarity and valid level while listing unsuppo
  assert.equal(f.base,'Phantom Kris');assert.equal(q.type,'Phantom Kris');assert.equal(f.rarity,'Rare');assert.equal(f.priceCurrency,'exalted');assert.equal(f.priceRate,null);assert.equal(f.level,67);assert.ok(f.manual.some(t=>t.includes('(rune)')));assert.ok(f.manual.some(t=>t.includes('57 DEX')));
  assert.equal(T.query({...f,base:''}).type,undefined);
 });
-test('Incompatible weapon/armour properties stay manual; unsupported pseudo row is rejected',()=>{
+test('Incompatible weapon/armour properties stay manual; unsupported pseudo row is never sent',()=>{
  const p=profile(),f=T.make(p,'main',{...vortex,blockChance:15,es:100});
  assert.ok(f.manual.some(t=>t.includes('Block chance')));assert.ok(f.manual.some(t=>t.includes('Energy shield')));assert.equal(T.query(f).filters.equipment_filters.filters.block,undefined);
  const off=T.make(p,'ring1',vortex);assert.equal(off.category,'Ring');assert.ok(off.manual.some(t=>t.includes('incompatible')));assert.equal(T.query(off).filters.equipment_filters,undefined);
- const invalid={...f,statRows:[{key:'dark',label:'Darkness',kind:'stat',id:'pseudo.stat_1',min:7,original:7}]};assert.throws(()=>T.query(invalid),e=>e.field==='stat_0'&&/Unsupported modifier/.test(e.message));
+ const invalid={...f,statRows:[{key:'dark',label:'Darkness',kind:'stat',id:'pseudo.stat_1',min:7,original:7}]};const planned=T.queryPlan(invalid);assert.equal(planned.query.stats[0].filters.length,0);assert.ok(planned.excluded.includes('Darkness'));
 });
 test('Preflight validates path/category/rarity and preserves zero independently of blank',()=>{
  const p=profile();p.slotBudget.main=0;p.filters={...C.filters(p),priceCurrency:'exalted'};let f=T.make(p,'main',vortex);

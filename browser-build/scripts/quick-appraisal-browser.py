@@ -78,6 +78,7 @@ with sync_playwright() as pw:
     }});""")
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(origin+'/')
+    page.evaluate("document.getElementById('tradeExperimental').click()")
     q=page.locator
     def go(tab):
         if tab=='prefs':
@@ -139,6 +140,7 @@ with sync_playwright() as pw:
     expect(q('#search')).to_be_visible()
     page.evaluate("P().filters.league='Standard';persist();renderFilters()")
     baseline=page.evaluate('JSON.stringify(P().filters)')
+    q('#filterFields [data-trade-section=type_filters] [data-trade-disclosure]').check()
     q('#fbase').fill('');q('#fbase').focus()
     paste('plain filter text')
     expect(q('#fbase')).to_have_value('plain filter text')
@@ -146,30 +148,37 @@ with sync_playwright() as pw:
     q('#fbase').fill('Phantom Kris')
     baseline=page.evaluate('JSON.stringify(P().filters)')
     paste(bow)
+    expect(q('#search')).to_be_visible()
+    expect(q('#fcategory')).to_have_value('Bow')
+    expect(q('#f_level')).to_be_visible()
+    expect(q('#f_budget')).to_be_visible()
+    baseline=page.evaluate('JSON.stringify(P().filters)')
+    go('app')
+    paste(bow)
     expect(q('#app')).to_be_visible()
     expect(q('#appSummary')).to_contain_text('Serrated Warden Bow')
     expect(q('#appSummary')).to_contain_text('28.75 physical DPS')
     expect(q('#rawApp')).to_have_value(bow.strip())
     expect(q('#rawApp')).to_be_hidden()
     expect(q('#appBuild')).to_contain_text('Character:')
-    expect(q('#appSummary')).to_contain_text('Searching: Any Bow')
+    expect(q('#appSummary')).to_contain_text('Criteria: Any Bow')
     assert not trade
     link=q('#appSearchTop')
     expect(link).to_be_visible()
-    expect(q('#app a').filter(has_text='Find comparables')).to_have_count(1)
-    href=link.get_attribute('href')
+    expect(q('#app a').filter(has_text='Open official PoE 2 Trade')).to_have_count(1)
+    href=page.evaluate('T.url(current.compare.filter)')
     q0,league=query(href)
     assert league=='Standard'
     assert 'type' not in q0 and q0['filters']['type_filters']['filters']=={'category':{'option':'weapon.bow'},'rarity':{'option':'magic'}},q0
     assert 'pdps' in q0['filters']['equipment_filters']['filters'] and q0['stats'][0]['type']=='and'
     assert 'trade_filters' not in q0['filters'] and 'req_filters' not in q0['filters']
     q('input[name=quickBaseMatch][value=exact]').check()
-    exact,_=query(link.get_attribute('href'))
+    exact,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert exact['type']=='Warden Bow' and exact['filters']['type_filters']==q0['filters']['type_filters']
     q('input[name=quickBaseMatch][value=broad]').check()
-    assert link.get_attribute('href')==href
+    assert page.evaluate('T.url(current.compare.filter)')==href
     with ctx.expect_page() as popup:
-        link.click()
+        q('[data-quick-prefilled]').click()
     tab=popup.value;tab.wait_for_load_state('domcontentloaded');assert tab.url==href
     assert trade==[href];tab.close();page.bring_to_front()
     assert page.evaluate('JSON.stringify(P().filters)')==baseline and q('#app').is_visible()
@@ -178,25 +187,25 @@ with sync_playwright() as pw:
     paste(amulet)
     expect(q('#appSummary')).to_contain_text('Skull Scarab')
     expect(q('#rawApp')).to_have_value(amulet.strip())
-    q1,_=query(q('#appSearchTop').get_attribute('href'))
+    q1,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert q1['filters']['type_filters']['filters']['category']['option']=='accessory.amulet'
     assert 'type' not in q1 and q1['stats'][0]['type']=='and'
     life='explicit.stat_3299347043'; mana='explicit.stat_789117908'; cold='explicit.stat_4220027924'
     ids=lambda v:{r['id'] for r in v['stats'][0]['filters']}
     assert ids(q1)=={life,mana},q1
-    expect(q('#appSummary')).to_contain_text('Searching: Any Amulet')
+    expect(q('#appSummary')).to_contain_text('Criteria: Any Amulet')
     expect(q('#quickAffixes')).to_be_visible()
     expect(q('#quickAffixes > summary')).to_have_count(0)
     expect(q('#quickAffixes .quick-manual-stat')).to_contain_text('No verified search filter')
     life_toggle=q(f'#quickAffixes input[data-quick-mod="{life}"]')
     q(f'#quickAffixes input[data-quick-mod="{cold}"]').check()
     life_toggle.uncheck()
-    revised,_=query(q('#appSearchTop').get_attribute('href'))
+    revised,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert ids(revised)=={cold,mana},revised
     expect(q('#quickAffixes')).to_be_visible()
     expect(q('#appSummary')).to_contain_text('Cold resistance')
     q('input[name=quickBaseMatch][value=exact]').check()
-    precise,_=query(q('#appSearchTop').get_attribute('href'))
+    precise,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert precise['type']=='Lapis Amulet' and ids(precise)=={cold,mana}
     # The user’s Rapture Choker: all three groups visible, next to the result
     # without a click, and its supported affixes individually affect the URL.
@@ -212,16 +221,47 @@ with sync_playwright() as pw:
     spell='explicit.stat_2974417149'; intelligence='explicit.stat_328541901'
     expect(pane.locator('.quick-verified-stat')).to_have_count(4)
     expect(pane.locator('.quick-manual-stat')).to_have_count(3)
-    result,_=query(q('#appSearchTop').get_attribute('href'))
+    result,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert ids(result)=={spell,intelligence},result
     expected={spell:{'min':8.25,'max':13.75},intelligence:{'min':21.75,'max':36.25}}
     assert {r['id']:r['value'] for r in result['stats'][0]['filters']}==expected
     expect(q('#appSummary')).to_contain_text('Exact base locks only the item base')
+    assert 'trade_filters' not in result['filters']
+    wallet_before_cap=page.evaluate('JSON.stringify(P().wallet)')
+    q('#quickPriceCurrency').select_option('exalted')
+    q('#quickPriceMax').fill('40')
+    capped,_=query(page.evaluate('T.url(current.compare.filter)'))
+    assert capped['filters']['trade_filters']['filters']['price']=={'option':'exalted','max':40}
+    assert capped['stats']==result['stats']
+    expect(q('#appSummary')).to_contain_text('Up to 40 Exalted Orb only')
     q('input[name=quickBaseMatch][value=exact]').check()
-    exact,_=query(q('#appSearchTop').get_attribute('href'))
+    capped_exact,_=query(page.evaluate('T.url(current.compare.filter)'))
+    assert capped_exact['type']=='Bloodstone Amulet'
+    assert capped_exact['filters']['trade_filters']==capped['filters']['trade_filters']
+    q('input[name=quickBaseMatch][value=broad]').check()
+    q('#quickPriceCurrency').select_option('chaos')
+    capped,_=query(page.evaluate('T.url(current.compare.filter)'))
+    assert capped['filters']['trade_filters']['filters']['price']=={'option':'chaos','max':40}
+    q('#quickPriceCurrency').select_option('equivalent')
+    q('#quickPriceMin').fill('15')
+    equivalent,_=query(page.evaluate('T.url(current.compare.filter)'))
+    assert equivalent['filters']['trade_filters']['filters']['price']=={'min':15,'max':40}
+    q('#quickPriceMin').fill('41')
+    expect(q('#appSearchTop')).to_be_disabled()
+    expect(q('#appSummary')).to_contain_text('Minimum price cannot exceed maximum price')
+    q('#quickPriceMin').fill('')
+    q('#quickPriceMax').fill('-1')
+    expect(q('#appSearchTop')).to_be_disabled()
+    expect(q('#quickPriceMax')).to_have_attribute('aria-invalid','true')
+    q('#quickPriceMax').fill('')
+    uncapped,_=query(page.evaluate('T.url(current.compare.filter)'))
+    assert 'trade_filters' not in uncapped['filters']
+    assert page.evaluate('JSON.stringify(P().wallet)')==wallet_before_cap
+    q('input[name=quickBaseMatch][value=exact]').check()
+    exact,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert exact['type']=='Bloodstone Amulet' and exact['stats']==result['stats']
     pane.locator(f'input[data-quick-mod="{spell}"]').uncheck()
-    changed,_=query(q('#appSearchTop').get_attribute('href'))
+    changed,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert ids(changed)=={intelligence},changed
     expect(q('#rawApp')).to_be_hidden()
     abox=pane.bounding_box(); cbox=q('#appComparePanel').bounding_box()
@@ -239,12 +279,12 @@ with sync_playwright() as pw:
     go('prefs')
     assert paste_event(corrupt_ring) is False
     expect(q('#appSummary')).to_contain_text('Gale Loop')
-    q2,_=query(q('#appSearchTop').get_attribute('href'))
+    q2,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert 'type' not in q2
     assert q2['filters']['type_filters']['filters']['category']['option']=='accessory.ring'
     assert q2['filters']['misc_filters']['filters']['corrupted']['option']=='true'
     paste_event(unknown_bow)
-    q3,_=query(q('#appSearchTop').get_attribute('href'))
+    q3,_=query(page.evaluate('T.url(current.compare.filter)'))
     assert 'type' not in q3 and q3['filters']['type_filters']['filters']['category']['option']=='weapon.bow'
     expect(q('input[name=quickBaseMatch][value=exact]')).to_be_disabled()
     expect(q('#appSummary')).to_contain_text('The copied text doesn’t confirm a base')

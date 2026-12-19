@@ -28,3 +28,7 @@ Prefer a local copy? Download the repository and open `browser-build/index.html`
 ## License and attribution
 
 An independent project by **Laxus.Dev**. The code and documentation are [source-available under ECSAL v1.0](LICENSE), not under an open-source license. See [third-party notices](NOTICE.md). This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+## Find My Next Upgrade
+
+Compare replacement rings and amulets locally without overwriting your equipped baseline. Copy active filters for manual entry on official PoE 2 Trade, or save a candidate and its filter draft in your browser shortlist. See the [Upgrade review notes](UPGRADE-REVIEW.md) for scope and limits.

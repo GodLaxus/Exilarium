@@ -6,6 +6,7 @@ const {stampPagesMetadata} = require('./pages-metadata.cjs');
 
 const assets = ['exiles-compendium-hero-ruins.webp', 'exiles-compendium-mark.svg',
   ...['chaos', 'divine', 'essence', 'exalted', 'fragment', 'gem', 'omen', 'rune'].map(x => 'market-art/' + x + '.webp')];
+const upgradeAssets = ['upgrade-core.js','upgrade-session.js','upgrade-ui.js','upgrade-ui.css'];
 function stageStatic({src, destination, revision, market, feedName, repository}) {
   if (market && !['automatic-v1.json', 'ggg-currency-v1.json'].includes(feedName)) throw Error('Invalid feed path.');
   const out = path.resolve(destination);
@@ -54,7 +55,9 @@ function stageStatic({src, destination, revision, market, feedName, repository})
     const releaseHtml = hostedHtml.replace(marker, stamped).replace(feedMarker, market ? feedMarker.replace('disabled', 'enabled') : feedMarker);
     fs.writeFileSync(path.join(temporary, 'index.html'), releaseHtml);
     fs.writeFileSync(path.join(temporary, '.nojekyll'), '');
-    for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...assets.map(x => 'assets/' + x)]) copy(file);
+    const hasUpgrade = upgradeAssets.some(name => html.includes('assets/' + name));
+    const publicAssets = hasUpgrade ? assets.concat(upgradeAssets) : assets;
+    for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...publicAssets.map(x => 'assets/' + x)]) copy(file);
     if (market) {
       fs.mkdirSync(path.join(temporary, 'market'));
       fs.writeFileSync(path.join(temporary, 'market', feedName), JSON.stringify(market) + '\n');
