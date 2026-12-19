@@ -54,6 +54,8 @@ with sync_playwright() as W:
     q(f'#nav [data-tab={tab}]').click();expect(q('#'+tab)).to_be_visible()
  def home_art(primary,override_divine=None):
     go('home')
+    # Exercise the retained artwork widgets in isolation, not the simplified Home UI.
+    q('#upgradeHomeLegacy').evaluate('(el)=>el.hidden=false')
     q('#dashHighlights').scroll_into_view_if_needed()
     for k in ref:
       card=q(f'#dashHighlights [data-currency={k}]')

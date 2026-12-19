@@ -43,10 +43,10 @@ with sync_playwright() as pw:
             p.screenshot(path=str(Path(folder)/file),full_page=True,animations='disabled')
     p.goto(origin);expect(q('#home')).to_be_visible()
     assert q('#nav .app-icon').count()==6
-    assert q('#home .dash-tile .app-icon').count()==4
+    expect(q('#upgradeHome').get_by_role('button',name='Paste an item')).to_be_visible()
+    expect(q('#upgradeHomeLegacy')).to_be_hidden()
     for tab in ['search','economy','app','gear']:
-        href=q(f'#nav [data-tab="{tab}"] use').get_attribute('href')
-        assert href==q(f'#home .dash-tile[data-go="{tab}"] use').get_attribute('href')
+        assert q(f'#nav [data-tab="{tab}"] use').get_attribute('href').startswith('#eci-')
     expect(q('#nav [data-tab=campaign]')).to_be_hidden()
     expect(q('#nav [data-tab=library]')).to_be_hidden()
     for tab in q('#nav button:visible').all():
@@ -57,8 +57,7 @@ with sync_playwright() as pw:
     assert q('#dashHighlights [data-currency=scrap]').count()==0
     assert q('#dashHighlights img[data-icon-art]').count()==3
     assert all(img.get_attribute('loading')=='lazy' for img in q('#dashHighlights img[data-icon-art]').all())
-    q('#dashHighlights').scroll_into_view_if_needed()
-    p.wait_for_function("Array.from(document.querySelectorAll('#dashHighlights img')).every(i=>i.complete&&i.naturalWidth===64&&i.classList.contains('art-ready'))")
+    # Home no longer exposes the old dashboard. Visible artwork is covered in Economy.
     screenshot('01-home-390.png')
     # Toggle tested at >= desktop breakpoint: show full text and compact planned pill.
     p.set_viewport_size({'width':1280,'height':880})
@@ -127,7 +126,7 @@ with sync_playwright() as pw:
     expect(q('#dashHighlights [data-icon-art=divine]')).to_have_class('art-ready')
     q('#dashHighlights [data-icon-art=divine]').evaluate("im=>im.dispatchEvent(new Event('error'))")
     expect(q('#dashHighlights [data-icon-art=divine]')).to_be_hidden()
-    expect(q('#dashHighlights [data-art=divine] svg')).to_be_visible()
+    expect(q('#dashHighlights [data-art=divine] svg')).to_be_attached()
     # Unknown icon renders a deterministic fragment, no broken href or network request.
     assert '#eci-fragment' in p.evaluate("Icon({name:'unknown',size:20,variant:'art'})")
     assert p.evaluate("""()=>Array.from(document.querySelectorAll('.app-icon')).every(i=>i.getAttribute('viewBox')==='0 0 24 24'&&document.getElementById(i.querySelector('use').getAttribute('href').slice(1)))""")
