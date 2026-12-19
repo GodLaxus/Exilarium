@@ -71,3 +71,23 @@ test('final weapon crit and APS are not substitutions for unsupported affixes',(
  assert.deepEqual(query.filters.equipment_filters.filters,{crit:{min:16},aps:{min:1.75}});
  assert.equal(excluded.length,3);
 });
+test('explicit Quick Appraisal cap adds a native listing filter only in comparison mode',()=>{
+ const f=trade('Amulet','[]',',budget:200,level:71');
+ assert.equal(stock(`T.query(${f}).filters.trade_filters??null`),null);
+ for(const currency of ['exalted','chaos','divine']){
+  const plan=stock(`T.queryPlan({...(${f}),listingCap:{currency:'${currency}',max:40}})`);
+  assert.deepEqual(plan.query.filters.trade_filters.filters.price,{option:currency,max:40});
+  assert.equal(plan.query.filters.req_filters,undefined);
+ }
+ assert.throws(()=>stock(`T.query({...(${f}),listingCap:{currency:'exalted',max:-1}})`),/Listing price maximum/);
+ assert.deepEqual(stock(`T.query({...(${f}),listingCap:{currency:'equivalent',min:5,max:40}}).filters.trade_filters.filters.price`),{min:5,max:40});
+});
+
+test('Trade price fields share native rules and discard old bounds when changing currency',()=>{
+ const f=trade('Ring','[]',",priceCurrency:'exalted',budgetUnit:'native',budget:40,buyoutMin:8");
+ const expr=`{...(${f}),mode:'upgrade'}`;
+ assert.deepEqual(stock(`T.priceFilter(${expr})`),{option:'exalted',min:8,max:40});
+ assert.deepEqual(stock(`T.priceFilter({...(${expr}),budget:null})`),{option:'exalted',min:8});
+ assert.equal(stock(`T.switchBudget(${expr},'chaos',true).buyoutMin`),null);
+ assert.throws(()=>stock(`T.query({...(${expr}),buyoutMin:42})`),/Minimum cannot exceed maximum/);
+});

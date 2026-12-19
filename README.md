@@ -73,3 +73,7 @@ The public staging script rejects private art paths and embedded artwork.
 Only filters with known IDs and compatible final item properties are sent to Trade. The Open filtered trade button counts the actual outbound constraints. Unsupported rolls are marked **Manual only** in **Not sent to Trade**, with a copy action. Appraisal reports eligible asking-price evidence separately from the generated link, and wallet conversions use saved profile rates rather than live Economy snapshots by default.
 
 See [Trade stat registry review](TRADE-STATS-REVIEW.md) for patch-specific evidence, coverage limits and the offline verification commands.
+
+In Appraisal, **Buyout price**, **Min** and **Max** can be set before **Find comparables**. Both bounds can be left blank. Exalted Orb Equivalent uses the Trade site’s equivalent pricing; native currency modes only match listings in that currency. These bounds do not change the wallet or valuation.
+
+The Trade tab exposes the same price bounds. The offline review currently offers Exalted Orb Equivalent and individual Exalted, Chaos, and Divine Orb modes. Other official Trade options are not yet verified for link serialization and are not presented as functional choices.

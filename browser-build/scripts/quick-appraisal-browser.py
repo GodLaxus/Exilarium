@@ -217,6 +217,37 @@ with sync_playwright() as pw:
     expected={spell:{'min':8.25,'max':13.75},intelligence:{'min':21.75,'max':36.25}}
     assert {r['id']:r['value'] for r in result['stats'][0]['filters']}==expected
     expect(q('#appSummary')).to_contain_text('Exact base locks only the item base')
+    assert 'trade_filters' not in result['filters']
+    wallet_before_cap=page.evaluate('JSON.stringify(P().wallet)')
+    q('#quickPriceCurrency').select_option('exalted')
+    q('#quickPriceMax').fill('40')
+    capped,_=query(q('#appSearchTop').get_attribute('href'))
+    assert capped['filters']['trade_filters']['filters']['price']=={'option':'exalted','max':40}
+    assert capped['stats']==result['stats']
+    expect(q('#appSummary')).to_contain_text('Up to 40 Exalted Orb only')
+    q('input[name=quickBaseMatch][value=exact]').check()
+    capped_exact,_=query(q('#appSearchTop').get_attribute('href'))
+    assert capped_exact['type']=='Bloodstone Amulet'
+    assert capped_exact['filters']['trade_filters']==capped['filters']['trade_filters']
+    q('input[name=quickBaseMatch][value=broad]').check()
+    q('#quickPriceCurrency').select_option('chaos')
+    capped,_=query(q('#appSearchTop').get_attribute('href'))
+    assert capped['filters']['trade_filters']['filters']['price']=={'option':'chaos','max':40}
+    q('#quickPriceCurrency').select_option('equivalent')
+    q('#quickPriceMin').fill('15')
+    equivalent,_=query(q('#appSearchTop').get_attribute('href'))
+    assert equivalent['filters']['trade_filters']['filters']['price']=={'min':15,'max':40}
+    q('#quickPriceMin').fill('41')
+    expect(q('#appSearchTop')).to_be_disabled()
+    expect(q('#appSummary')).to_contain_text('Minimum price cannot exceed maximum price')
+    q('#quickPriceMin').fill('')
+    q('#quickPriceMax').fill('-1')
+    expect(q('#appSearchTop')).to_be_disabled()
+    expect(q('#quickPriceMax')).to_have_attribute('aria-invalid','true')
+    q('#quickPriceMax').fill('')
+    uncapped,_=query(q('#appSearchTop').get_attribute('href'))
+    assert 'trade_filters' not in uncapped['filters']
+    assert page.evaluate('JSON.stringify(P().wallet)')==wallet_before_cap
     q('input[name=quickBaseMatch][value=exact]').check()
     exact,_=query(q('#appSearchTop').get_attribute('href'))
     assert exact['type']=='Bloodstone Amulet' and exact['stats']==result['stats']
