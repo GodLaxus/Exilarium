@@ -80,6 +80,8 @@ The Trade tab exposes the same price bounds. The offline review currently offers
 
 ### Trade builder sections
 
+In **Appraisal**, paste one copied item and click **Edit filters in Trade**, or paste directly while in **Trade**. The editor prefills supported item values and opens their sections. Its required-level maximum starts from the copied item rather than your wallet or character profile; edit or clear it for alternatives. An explicitly chosen Appraisal price carries over, or a copied listing's asking price can prefill Max. An unpriced new item does not inherit another item's cap. Price and requirement bounds are editable in Trade before opening the link.
+
 Check the section name to reveal its fields. Closing it keeps entered filters active, with an active count in the header. In **Stat Filters**, add an AND group or, for rings, load the life, mana regeneration, all elemental resistance, and cold resistance examples. The exact count beside **Open filtered trade** is the number of transmitted constraints, not the number of matches.
 
 The browser app uses small framework-free rendering components and a TypeScript query declaration, so local ZIPs still open directly without installing React, Node, or a build environment. The [Trade query contract](TRADE-QUERY-CONTRACT.md) lists tested fields, unverified fields, and the evidence required before adding new mappings.

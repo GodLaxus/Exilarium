@@ -27,3 +27,7 @@ An OR or Count group is sent only when it's enabled by reviewed metadata and eve
 ```sh
 node --test scripts/trade-query-contract.test.cjs scripts/trade-engine.test.cjs scripts/trade-stats.test.cjs
 ```
+
+## Appraisal handoff
+
+The editable Trade draft prepopulates the current item's supported properties and opens the pertinent checkbox sections. The copied required level seeds the editable maximum. Explicit Appraisal price bounds are preserved; otherwise an asking price in a known currency on the copied listing may seed the cap. No wallet cap is applied. A new unpriced paste in Trade discards the preceding item's price bounds. Unmapped modifiers have a copy action but are not serialized.

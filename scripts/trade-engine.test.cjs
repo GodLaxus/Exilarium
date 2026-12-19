@@ -77,7 +77,7 @@ test('explicit Quick Appraisal cap adds a native listing filter only in comparis
  for(const currency of ['exalted','chaos','divine']){
   const plan=stock(`T.queryPlan({...(${f}),listingCap:{currency:'${currency}',max:40}})`);
   assert.deepEqual(plan.query.filters.trade_filters.filters.price,{option:currency,max:40});
-  assert.equal(plan.query.filters.req_filters,undefined);
+  assert.deepEqual(plan.query.filters.req_filters.filters.lvl,{max:71});
  }
  assert.throws(()=>stock(`T.query({...(${f}),listingCap:{currency:'exalted',max:-1}})`),/Listing price maximum/);
  assert.deepEqual(stock(`T.query({...(${f}),listingCap:{currency:'equivalent',min:5,max:40}}).filters.trade_filters.filters.price`),{min:5,max:40});
