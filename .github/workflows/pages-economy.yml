@@ -101,7 +101,7 @@ jobs:
           path: ${{ runner.temp }}/compendium-pages
 
   deploy:
-    if: needs.decision.outputs.deploy == 'true'
+    if: ${{ always() && !cancelled() && needs.decision.result == 'success' && needs.artifact.result == 'success' && needs.decision.outputs.deploy == 'true' }}
     needs: [decision, artifact]
     runs-on: ubuntu-24.04
     environment:
