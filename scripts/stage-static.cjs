@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const {normalize: normalizeItemArt} = require('./sync-economy-item-icons.cjs');
 
 const assets = ['exiles-compendium-hero-ruins.webp', 'exiles-compendium-mark.svg',
   ...['chaos', 'divine', 'essence', 'exalted', 'fragment', 'gem', 'omen', 'rune'].map(x => 'market-art/' + x + '.webp')];
@@ -33,6 +34,10 @@ function stageStatic({src, destination, revision, market, feedName}) {
       previewData.length !== 1 || previewData[0] !== '<script type="application/json" id="compendiumEconomyReview">{}</script>')) {
     throw Error('Refusing to stage HTML with a non-empty or enabled local review fixture.');
   }
+  const itemArt=[...html.matchAll(/<script id="economyItemArt" type="application\/json">([^<]*)<\/script>/g)];
+  if (itemArt.length>1) throw Error('Refusing to stage ambiguous Economy artwork.');
+  try { if (itemArt.length) normalizeItemArt(JSON.parse(itemArt[0][1])); }
+  catch { throw Error('Refusing to publish a private or invalid item artwork cache.'); }
   const feedMarker = '<meta name="compendium-market-feed" content="disabled">';
   if (html.split(feedMarker).length !== 2) throw Error('Missing or ambiguous closed-feed marker.');
   const short = revision === 'local-unpublished' ? revision : revision.slice(0, 12);

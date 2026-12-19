@@ -33,6 +33,7 @@ const renderPrefs=()=>communityRateStatus(),wLabels=Object.fromEntries(['ex','ch
 ${block('function walletDraft()','function walletPreview()')}
 const walletPreview=()=>{};
 ${block("$('walletFields').oninput","$('weights').oninput")}
+const economyItemLabel=()=>'',economyCurrencyItem=id=>({id}),currentArtworkLeague=()=>''; // DOM artwork is covered by browser regressions.
 ${block("// Economy source preview —","$('supportCompendium').onclick")}
 `,ctx);
 const run=s=>vm.runInContext(s,ctx),plain=s=>JSON.parse(JSON.stringify(run(s)));

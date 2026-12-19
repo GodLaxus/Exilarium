@@ -23,4 +23,6 @@ jobs:
       - run: npm test
       - name: Test HOLD gates and snapshot publication
         working-directory: .
-        run: node --test scripts/pages-market.test.cjs scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs scripts/serve-hourly-local.test.cjs scripts/build-hourly-preview.test.cjs
+        run: |
+          node scripts/sync-economy-item-icons.cjs --check
+          node --test scripts/pages-market.test.cjs scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs scripts/serve-hourly-local.test.cjs scripts/build-hourly-preview.test.cjs scripts/economy-item-icons.test.cjs

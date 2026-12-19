@@ -20,3 +20,6 @@ Exilarium-build-snapshot.json
 Exilarium-ledger.json
 Exilarium-farming-sessions.json
 Exilarium-*.zip
+
+# Locally downloaded game art is not a distributed source asset.
+economy-art-offline/

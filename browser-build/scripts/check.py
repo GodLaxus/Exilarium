@@ -1,6 +1,6 @@
 from pathlib import Path
 from html.parser import HTMLParser
-import subprocess,tempfile,re
+import subprocess,tempfile,re,json
 class Check(HTMLParser):
  def __init__(self): super().__init__(); self.ids=set();self.tabs=[];self.scripts=[];self.in_script=False
  def handle_starttag(self,tag,attrs):
@@ -8,13 +8,14 @@ class Check(HTMLParser):
   if 'id' in a:
    assert a['id'] not in self.ids, 'Duplicate ID: '+a['id'];self.ids.add(a['id'])
   if 'data-tab' in a:self.tabs.append(a['data-tab'])
-  if tag=='script':self.in_script=True;self.scripts.append('')
+  if tag=='script':self.in_script=True;self.scripts.append([a.get('type',''), ''])
  def handle_endtag(self,tag):
   if tag=='script':self.in_script=False
  def handle_data(self,data):
-  if self.in_script:self.scripts[-1]+=data
+  if self.in_script:self.scripts[-1][1]+=data
 p=Check();p.feed(Path('index.html').read_text());assert len(p.tabs)==len(set(p.tabs));assert set(p.tabs)<=p.ids
-for script in p.scripts:
+for kind,script in p.scripts:
+ if kind=='application/json':json.loads(script);continue
  with tempfile.NamedTemporaryFile(suffix='.js',mode='w') as f:
   f.write(script);f.flush();subprocess.run(['node','--check',f.name],check=True)
 print(f'PASS: {len(p.ids)} unique IDs, {len(p.tabs)} navigation targets, JavaScript syntax')

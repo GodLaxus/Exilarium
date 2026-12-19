@@ -49,3 +49,21 @@ The project code and documentation are [source-available under ECSAL v1.0](LICEN
   These are completed exchanges, not open offers, and not gear valuations.
   Gear still links to official trade. PoE Ninja data is not downloaded or
   republished by this hourly path.
+
+
+### Economy item artwork review
+
+The Economy surfaces share a single exact-item artwork component. Its
+manifest is `browser-build/economy-item-icons.json`; run
+`node scripts/sync-economy-item-icons.cjs` after editing reference entries.
+The standalone HTML embeds only the references and needs Internet access for
+uncached artwork. Offline personal review can use:
+
+```powershell
+node scripts/cache-economy-art-preview.cjs --personal-cache economy-art-offline
+```
+
+Open `economy-art-offline/Economy-Offline-Review.html` and select Economy.
+This downloads only verified image references for your own local review,
+not market data. Do not commit or redistribute the resulting cache.
+The public staging script rejects private art paths and embedded artwork.

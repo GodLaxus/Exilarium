@@ -18,8 +18,10 @@ const seeds=[
  ['desert-rune','Desert Rune','Runes',0.9,3350],
  ['iron-rune','Iron Rune','Runes',1.4,4590],
  ['adaptive-catalyst','Adaptive Catalyst','Catalysts',2.7,2100],
- ['distilled-fear','Distilled Fear','Distilled Emotions',6.9,980],
+ ['concentrated-liquid-fear','Concentrated Liquid Fear','Distilled Emotions',6.9,980],
  ['breach-splinter','Breach Splinter','Fragments',0.44,23800],
+ ['soul-core-of-azcapa','Soul Core of Azcapa','Fragments',38,275],
+ ['uncut-skill-gem','Uncut Skill Gem','Gems',2.4,1750],
 ];
 function fixture(now=Date.now()) {
   const end=Math.floor(now/HOUR)*HOUR, fetchedAt=new Date(end).toISOString(), refs={exalted:1}, pairs=[], exchangeItems=[];

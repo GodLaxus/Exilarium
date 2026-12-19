@@ -14,6 +14,9 @@ unique='https://web.poecdn.com/gen/image/test/UniqueWand.webp'
 override=base+'testing-manual-alias.webp'
 mock_img=Path('assets/market-art/divine.webp').read_bytes()
 cache_key='exiles-compendium-art-references-v1'
+marker='<script id="economyItemArt" type="application/json">'
+fixture={'schema':'exiles-compendium-economy-art-v1','items':[{'id':k+'-orb','name':titles[k],'aliases':[k],'url':u} for k,u in ref.items()]}
+html=re.sub(marker+r'.*?</script>',lambda _:marker+json.dumps(fixture)+'</script>',Path('index.html').read_text(),count=1,flags=re.S)
 
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -37,6 +40,7 @@ with sync_playwright() as W:
  def route(r):
     u=r.request.url
     if u.startswith(origin):
+      if u==origin:return r.fulfill(body=html,content_type='text/html')
       if '/api/' in u:feeds.append(u)
       return r.continue_()
     if u in list(ref.values())+[unique,override]:
@@ -87,7 +91,7 @@ with sync_playwright() as W:
  assert override in requested
  go('economy');q('#dashCurrencySearch').fill('chaos')
  q('#dashEconomy summary').click()
- expect(q('#dashEconomy img[data-art-primary]')).to_have_attribute('src',ref['chaos'])
+ expect(q('#dashEconomy .dash-market-row [data-item-art=chaos-orb] img')).to_have_attribute('src',ref['chaos'])
  # The same origin cache supports appraisals without making a pricing request.
  p.evaluate("""()=>{const s='Item Class: Stackable Currency\\nRarity: Currency\\nDivine Orb\\n--------\\nStack Size: 1/10';const dt=new DataTransfer();dt.setData('text/plain',s);document.body.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));}""")
  expect(q('#appSummary')).to_contain_text('Divine Orb')
@@ -101,8 +105,9 @@ with sync_playwright() as W:
     go('economy');p.evaluate("getFilters().league='Standard';ninjaRenderLeagues('Standard')");q('#ninjaCategory').select_option('UniqueWeapons');q('#ninjaAdvanced').evaluate('el=>el.open=true');q('#ninjaRefresh').click()
     row=q('#ninjaMarketRows').get_by_text('Example Unique')
     row.scroll_into_view_if_needed()
-    expect(q('#ninjaMarketRows img[data-art-primary]')).to_have_attribute('src',unique)
-    p.wait_for_function("(u)=>Array.from(document.images).some(i=>i.src===u&&i.naturalWidth>0)",arg=unique)
+    expect(q('#ninjaMarketRows .item-art-missing')).to_be_visible()
+    expect(q('#ninjaMarketRows img')).to_have_count(0)
+    assert unique not in requested,'an unrecognized row cannot borrow item artwork'
  # Reload retains the metadata; block CDN only to exercise fallback for all three.
  block=True
  p.reload()

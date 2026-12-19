@@ -25,6 +25,11 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
     ctx.route('https://assets.poe.ninja/poe2/items/**',lambda route:route.fulfill(body=Path('assets/market-art/divine.webp').read_bytes(),content_type='image/webp'))
+    icon_url='https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp'
+    fixture={'schema':'exiles-compendium-economy-art-v1','items':[{'id':'divine-orb','name':'Divine Orb','aliases':['divine'],'url':icon_url}]}
+    marker='<script id="economyItemArt" type="application/json">'
+    html=re.sub(marker+r'.*?</script>',lambda _:marker+json.dumps(fixture)+'</script>',Path('index.html').read_text(),count=1,flags=re.S)
+    ctx.route(re.compile(re.escape(origin)+'$'),lambda route:route.fulfill(body=html,content_type='text/html'))
     p=ctx.new_page();q=p.locator
     bad=[]
     p.on('pageerror',lambda e:bad.append('page: '+str(e)))
@@ -92,7 +97,7 @@ with sync_playwright() as pw:
     q('#dashFavOnly').uncheck()
     q('#dashCurrencySearch').fill('divine')
     q('#dashEconomy summary').click()
-    expect(q('#dashEconomy [data-icon-art=divine]')).to_be_visible()
+    expect(q('#dashEconomy .dash-market-row [data-item-art=divine-orb]')).to_be_visible()
     if q('#ninjaMarket').count():
         stamp=lambda d:d.isoformat(timespec='milliseconds').replace('+00:00','Z')
         now=datetime.now(timezone.utc)
@@ -106,11 +111,9 @@ with sync_playwright() as pw:
         q('#ninjaAdvanced > summary').click()
         q('#ninjaRefresh').click()
         expect(q('#ninjaMarketRows')).to_contain_text('Review Rune')
-        badge=q('#ninjaMarketRows img[data-icon-art=rune]')
-        badge.scroll_into_view_if_needed()
-        expect(badge).to_have_class('art-ready')
-        assert badge.get_attribute('loading')=='lazy'
-        assert badge.get_attribute('src')=='./assets/market-art/rune.webp'
+        expect(q('#ninjaMarketRows .item-art-missing')).to_be_visible()
+        expect(q('#ninjaMarketRows img')).to_have_count(0)
+        expect(q('#ninjaMarketRows svg.app-icon')).to_have_count(0)
     screenshot('04-economy-390.png')
     # Each public image asset decodes and is served without errors; no remote CDN images.
     for asset in ['divine','chaos','exalted','omen','essence','rune','gem','fragment','scrap']:

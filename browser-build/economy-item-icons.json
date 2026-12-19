@@ -1,0 +1,133 @@
+{
+  "schema": "exiles-compendium-economy-art-v1",
+  "items": [
+    {
+      "id": "adaptive-catalyst",
+      "name": "Adaptive Catalyst",
+      "aliases": [
+        "adaptive-catalyst",
+        "Metadata/Items/Currency/CurrencyJewelleryQualityAttribute"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQnJlYWNoL0JyZWFjaENhdGFseXN0QXR0cmlidXRlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/015f6c9ac8/BreachCatalystAttribute.png"
+    },
+    {
+      "id": "breach-splinter",
+      "name": "Breach Splinter",
+      "aliases": [
+        "breach-splinter",
+        "Metadata/Items/Currency/CurrencyBreachShard"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQnJlYWNoL0JyZWFjaHN0b25lU3BsaW50ZXIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4abb17ea8e/BreachstoneSplinter.png"
+    },
+    {
+      "id": "chaos-orb",
+      "name": "Chaos Orb",
+      "aliases": [
+        "chaos",
+        "Metadata/Items/Currency/CurrencyRerollRare"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c0ca392a78/CurrencyRerollRare.png"
+    },
+    {
+      "id": "concentrated-liquid-fear",
+      "name": "Concentrated Liquid Fear",
+      "aliases": [
+        "concentrated-liquid-fear",
+        "Metadata/Items/Currency/DistilledEmotion8"
+      ],
+      "url": "https://assets.poe.ninja/poe2/items/stackablecurrency/concentrateddistilledfear.webp"
+    },
+    {
+      "id": "desert-rune",
+      "name": "Desert Rune",
+      "aliases": [
+        "desert-rune",
+        "Metadata/Items/SoulCores/RuneFire"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvRmlyZVJ1bmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/eeabf0e7a0/FireRune.png"
+    },
+    {
+      "id": "divine-orb",
+      "name": "Divine Orb",
+      "aliases": [
+        "divine",
+        "Metadata/Items/Currency/CurrencyModValues"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2986e220b3/CurrencyModValues.png"
+    },
+    {
+      "id": "essence-of-battle",
+      "name": "Essence of Battle",
+      "aliases": [
+        "essence-of-battle",
+        "Metadata/Items/Currency/CurrencyEssenceAttack"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9BdHRhY2tFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/3cece29e19/AttackEssence.png"
+    },
+    {
+      "id": "exalted-orb",
+      "name": "Exalted Orb",
+      "aliases": [
+        "exalted",
+        "Metadata/Items/Currency/CurrencyAddModToRare"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png"
+    },
+    {
+      "id": "iron-rune",
+      "name": "Iron Rune",
+      "aliases": [
+        "iron-rune",
+        "Metadata/Items/SoulCores/RuneEnhance"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvRW5oYW5jZVJ1bmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/cfeb426ee0/EnhanceRune.png"
+    },
+    {
+      "id": "omen-of-corruption",
+      "name": "Omen of Corruption",
+      "aliases": [
+        "omen-of-corruption",
+        "Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome"
+      ],
+      "url": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Omens/VoodooOmens3Red.webp"
+    },
+    {
+      "id": "orb-of-annulment",
+      "name": "Orb of Annulment",
+      "aliases": [
+        "annulment",
+        "annul",
+        "Metadata/Items/Currency/CurrencyRemoveMod"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5udWxsT3JiIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/2daba8ccca/AnnullOrb.png"
+    },
+    {
+      "id": "regal-orb",
+      "name": "Regal Orb",
+      "aliases": [
+        "regal",
+        "Metadata/Items/Currency/CurrencyUpgradeMagicToRare"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e8fb148e80/CurrencyUpgradeMagicToRare.png"
+    },
+    {
+      "id": "soul-core-of-azcapa",
+      "name": "Soul Core of Azcapa",
+      "aliases": [
+        "soul-core-of-azcapa",
+        "Metadata/Items/SoulCores/SoulCoreLight"
+      ],
+      "url": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU291bENvcmVzL0dyZWF0ZXJTb3VsQ29yZVdlYWx0aFJhcml0eSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6a69033a04/GreaterSoulCoreWealthRarity.png"
+    },
+    {
+      "id": "uncut-skill-gem",
+      "name": "Uncut Skill Gem",
+      "aliases": [
+        "uncut-skill-gem",
+        "Metadata/Items/Gems/SkillGemUncut",
+        "Metadata/Items/Gems/SkillGemUncutQuest"
+      ],
+      "url": "https://cdn.poe2db.tw/image/Art/2DItems/Gems/UncutSkillGem.webp"
+    }
+  ]
+}
