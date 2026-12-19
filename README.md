@@ -1,69 +1,30 @@
 # Exiles Compendium
 
-**0.4.2-alpha · Build 0042.03**
-An independent, browser-first Path of Exile 2 companion by **Laxus.Dev**.
+[**Open Exiles Compendium →**](https://godlaxus.github.io/Exiles-Compendium/)
 
-## Quick start
+Paste a Path of Exile 2 item, choose which rolls matter, and find comparable listings on official Trade. Free to use in your browser. No install or app account required.
 
-Open [browser-build/index.html](browser-build/index.html) in your browser. No install, account, launcher, or game integration is required. This directory is the only player-facing build.
+![Appraisal of a sample Solar Amulet, showing its item rolls and the Find comparables controls](appraisal-preview.webp)
 
-- **Appraisal:** Hover an item in PoE 2 and press `Ctrl+Alt+C`. Switch to the app and paste with `Ctrl+V` or `Shift+Insert`. Prefixes, suffixes, implicits, and any copied tiers appear beside the appraisal on desktop and below it on mobile. Raw text stays collapsed. The app preselects up to two relevant verified rolls; use the inline checkboxes to change them. Rolls marked **Manual** are displayed but not included in the trade query.
-- **Find comparables:** **Broad** searches the same item class. **Exact** adds a verified base without changing the selected affix filters and is disabled when the base is ambiguous. The button opens official PoE 2 trade. It does not fetch listings or promise a price; a local estimate requires at least three eligible imported asking prices.
-- **Economy:** Without an approved same-origin snapshot, try the clearly fictional sample or open PoE Ninja in a separate tab. An approved GGG Currency Exchange snapshot shows the **Last completed hour**, the league, and the UTC observation window, not live quotes. Stale data is labeled; missing history and incompatible leagues are never filled in. Advanced imports are optional. Viewing or importing market data does not change wallet rates; eligible rates require explicit confirmation before applying.
-- **Profiles and backup:** Profiles are stored in this browser, not synced. Use **More → Preferences** to export a backup before switching browser profiles, hosts, ports, or between a local file and a hosted page. A path-only rename on the same HTTPS host does not normally change storage access; verify the existing profile after cutover. Never upload your backup to the repository.
-- **About:** The footer shows the version, build, and 12-character Git revision in a Pages-staged build. The source HTML and a local stage with no CI SHA show **local (unpublished)**. A stamped test artifact alone does not mean Pages was deployed.
+*Appraisal on the public alpha build, using a sample item. No listing prices are shown.*
 
-## Development and release
+## Try it
 
-Run `node browser-build/scripts/poe-ninja-relay.cjs` from the root and open <http://127.0.0.1:48231/> if you need the optional developer relay. It serves the same `browser-build/` and uses a different browser origin than the hosted release.
+1. Open **Appraisal** and choose **Try sample item**, or hover your own item in PoE 2, press `Ctrl+Alt+C`, then paste it into the app.
+2. Check the verified rolls you want the search to include. Rolls marked **Manual** stay out of the trade query.
+3. Select **Find comparables** to open official PoE 2 Trade. **Broad** searches the same item class; **Exact** limits it to the verified base when available.
 
-Stage a sample-only Pages preview with `node scripts/stage-pages.cjs PATH-THAT-DOES-NOT-EXIST`. See [pre-deploy gates](PRE-DEPLOY.md) and [release verification](VERIFY-0042.03.md). A development branch push does not authorize or trigger the gated Pages publisher.
+The app opens a trade search; it does not fetch listings or guarantee a selling price.
 
-**Repository and Pages:** The cutover target is [GodLaxus/exiles-compendium](https://github.com/GodLaxus/exiles-compendium) at [godlaxus.github.io/exiles-compendium/](https://godlaxus.github.io/exiles-compendium/). Before the manual repository rename, use the [previous Pages address](https://godlaxus.github.io/Exilarium/). [Cutover and verification steps](PAGES-CUTOVER-0042.03.md#repository-rename-checklist) explain how to preserve the hourly GGG refresh and verify the new address. GitHub does not redirect the old Pages project URL.
+## Economy and profiles
+
+- **Economy:** See the last completed hour from the official GGG Currency Exchange when a snapshot is available. These are completed currency trades, not open offers or gear prices. Sample data and stale snapshots are labeled.
+- **Profiles:** Your data stays in this browser. Use **More → Preferences** to export a backup before switching browsers or moving between the hosted and local builds. Keep that backup private.
+
+## Development
+
+Prefer a local copy? Download the repository and open `browser-build/index.html` in your browser. See the [development guide](DEVELOPMENT.md) for local previews, release verification, deployment, and artwork tooling.
 
 ## License and attribution
 
-The project code and documentation are [source-available under ECSAL v1.0](LICENSE), not under an open-source license. See the [third-party notices](NOTICE.md) for GGG, PoE Ninja, runtime artwork references, and separately licensed fonts. No game artwork or real market capture is bundled in the default artifact. GGG does not sponsor or endorse the project.
-
-### Local hourly Economy review
-
-- Open the Economy tab to see the dashboard without a separate load click.
-  The normal source and Pages staging remain closed to market data unless the
-  existing release and reuse gates are explicitly opened. When no eligible
-  snapshot is available, the dashboard clearly labels its fictional example.
-- To produce a portable **fictional** review file with populated charts:
-  `node scripts/build-hourly-preview.cjs Economy-Review.html`, then open the
-  HTML and select **Economy**. The preview does not write wallet rates or
-  market history to your profile.
-- To review **official hourly data locally**, run
-  `node scripts/serve-hourly-local.cjs --official`, open
-  <http://127.0.0.1:48232/>, then select **Economy**. The optional server binds
-  only to loopback, stores the snapshot and history in memory for the session,
-  and uses the configured `POE2_MARKET_LEAGUE` (default: Conquerors of
-  Wraeclast). It only calls the documented GGG hourly endpoint and never
-  enables production or deploys. If no completed hour is available, the
-  labeled fictional example remains available. Stop the server with Ctrl+C.
-- A rate is the amount of quote currency traded divided by the amount of the
-  asset traded in the same directly observed pair. Treat low-volume quotes
-  as volatile. Missing pairs, volumes, spreads, or history remain missing.
-  These are completed exchanges, not open offers, and not gear valuations.
-  Gear still links to official trade. PoE Ninja data is not downloaded or
-  republished by this hourly path.
-
-
-### Economy item artwork review
-
-The Economy surfaces share a single exact-item artwork component. Its
-manifest is `browser-build/economy-item-icons.json`; run
-`node scripts/sync-economy-item-icons.cjs` after editing reference entries.
-The standalone HTML embeds only the references and needs Internet access for
-uncached artwork. Offline personal review can use:
-
-```powershell
-node scripts/cache-economy-art-preview.cjs --personal-cache economy-art-offline
-```
-
-Open `economy-art-offline/Economy-Offline-Review.html` and select Economy.
-This downloads only verified image references for your own local review,
-not market data. Do not commit or redistribute the resulting cache.
-The public staging script rejects private art paths and embedded artwork.
+An independent project by **Laxus.Dev**. The code and documentation are [source-available under ECSAL v1.0](LICENSE), not under an open-source license. See [third-party notices](NOTICE.md). This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
