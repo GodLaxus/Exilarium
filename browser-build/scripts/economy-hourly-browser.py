@@ -42,6 +42,8 @@ def open_econ(ctx,url):
     page.goto(url);q=page.locator
     q('#nav [data-tab=economy]').click()
     expect(q('#hourlyEconomy')).to_be_visible()
+    expect(q('#economyDisclaimer')).to_be_visible()
+    expect(q('#economyDisclaimer')).to_have_text("This product isn't affiliated with or endorsed by Grinding Gear Games in any way.")
     return page,q,errors
 
 with TemporaryDirectory() as out, sync_playwright() as P:

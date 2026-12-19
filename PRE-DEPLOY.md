@@ -14,18 +14,27 @@ authorization. Verify the existing Pages source before any cutover.
   not automatically redirect the old project URL. Use GitHub Actions as the
   publishing source only at the authorized cutover, and update the outbound
   links/bookmarks separately. Official guidance: https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository.
-- A default-branch workflow can fetch the documented **public GGG Currency
-  Exchange API** on a schedule (every two hours, off the hour) or manual
-  dispatch. It requests the PoE 2 hourly aggregates from CI, never the
-  visitor's browser, and keeps only the configured league's direct Exalted,
-  Chaos and Divine pairs. A failed/empty/unchanged response does not advance
-  the displayed observation. The serving format is market/ggg-currency-v1.json.
-- Separate authorizations: **PAGES_DEPLOY_AUTHORIZED=YES** enables deploy;
-  **GGG_DATA_PUBLICATION_APPROVED=YES**, **GGG_DATA_REUSE_REFERENCE**,
-  **GGG_DATA_ATTRIBUTION**, and **GGG_DATA_CONTACT** are independently
-  required before collecting/publishing data or updating the durable market
-  state branch. Confirm coverage of public display/retention as well as
-  requests. The reference is not copied into the public artifact.
+- The default-branch workflow uses the [official public GGG Currency Exchange
+  API](https://www.pathofexile.com/developer/docs/reference#currencyexchange)
+  for one configured PoE 2 league. The app reads one replaceable same-origin
+  snapshot at `market/ggg-currency-v1.json`. A failed, empty, or unchanged
+  response does not advance the displayed observation.
+- Reuse reference for the bounded cache: the [3.29.0 changelog](https://www.pathofexile.com/developer/docs/changelog)
+  directs consumers to the public cached CDN, and
+  [Developer Docs: Websites and web apps](https://www.pathofexile.com/developer/docs)
+  encourage reducing requests through caching. This is a project interpretation
+  for noncommercial display of derived hourly rates with limited rolling history,
+  not a claim of endorsement, unrestricted redistribution, or a permission
+  letter from GGG. Do not publish raw digests or accumulate a permanent public
+  archive. The Economy footer includes GGG's recommended non-affiliation notice.
+- **PAGES_DEPLOY_AUTHORIZED=YES** permits a one-time manual Pages dispatch;
+  set it back to `NO` after verification. **MARKET_SCHEDULE_ENABLED=YES**
+  separately permits the hourly scheduled snapshot refresh and Pages deploy.
+  Both paths require **GGG_DATA_PUBLICATION_APPROVED=YES**,
+  **GGG_DATA_REUSE_REFERENCE**, **GGG_DATA_ATTRIBUTION**, and **GGG_DATA_CONTACT**
+  before collecting or publishing market data. Set the reference to the two
+  Developer Docs URLs above, the attribution to Grinding Gear Games Currency
+  Exchange, and the contact to a monitored project address or HTTPS contact page.
   **POE2_MARKET_LEAGUE** selects one league (default Conquerors of Wraeclast);
   **GGG_USER_AGENT_ID** is an optional descriptive identifier.
 - With permissions unset, staging is sample-only, does not call the

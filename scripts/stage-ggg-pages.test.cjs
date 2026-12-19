@@ -100,11 +100,11 @@ test('wrong provider, league, category or attribution fails closed; empty approv
 }));
 test('Pages workflow exposes only GGG schedule/manual ingress; no retired publisher CLI',()=>{
   const yml=fs.readFileSync(path.join(__dirname,'../.github/workflows/pages-economy.yml'),'utf8');
-  assert.match(yml,/schedule:\n\s+- cron: '17 \*\/2 \* \* \*'/);
+  assert.match(yml,/schedule:\n\s+- cron: '17 \* \* \* \*'/);
   assert.match(yml,/^  workflow_dispatch:/m);
   assert.doesNotMatch(yml,/^  (?:push|pull_request):|scripts\/(?:pages-market|stage-pages|persist-market-state)|MARKET_DATA_REUSE_APPROVED/m);
   assert.match(yml,/github\.event\.repository\.default_branch/);
-  assert.match(yml,/needs\.decision\.outputs\.deploy == 'true' && needs\.decision\.outputs\.reuse == 'true'/);
+  assert.match(yml,/needs\.decision\.outputs\.collect == 'true'/);
   assert.match(yml,/node scripts\/stage-ggg-pages\.cjs/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'pages-market.cjs'),'utf8'),/require\.main|fetcher\s*=\s*fetch/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'stage-legacy-market-fixture.cjs'),'utf8'),/require\.main/);
