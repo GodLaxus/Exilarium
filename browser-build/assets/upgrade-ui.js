@@ -15,13 +15,6 @@
    const rows=(Array.isArray(items)?items:[]).map(x=>typeof x==='string'?x:x?.message||x?.detail||x?.label).filter(Boolean);
    return rows.length?'<ul>'+rows.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
  }
- function official(value){
-   try{
-     let u=new URL(value);
-     return !u.username&&!u.password&&((u.origin==='https://www.pathofexile.com'&&u.pathname.startsWith('/trade2/search/poe2/'))||
-       (u.origin==='https://pathofexile2.com'&&u.pathname.startsWith('/trade/search/poe2/')))?u.href:'';
-   }catch{return '';}
- }
  function summaryTable(rows,{before="Equipped",after="Candidate"}={}){
    if(!Array.isArray(rows)||!rows.length)return '';
    return '<div class="up-table-scroll"><table><thead><tr><th scope="col">Stat</th><th scope="col">'+esc(before)+'</th><th scope="col">'+esc(after)+'</th><th scope="col">Change</th></tr></thead><tbody>'+
@@ -64,14 +57,14 @@
  }
  function shortlist(s){
    const items=Array.isArray(s.shortlist)?s.shortlist:[];
-   if(!items.length)return '<p class="field-hint">No saved candidates for this slot. Generate a Trade link, then paste and save a candidate. The three spaces are shared across slots.</p>';
+   if(!items.length)return '<p class="field-hint">No saved candidates for this slot. Paste and save a candidate to keep it with your filters. The three spaces are shared across slots.</p>';
    const delta=(r,k)=>{const x=r.comparison?.itemChanges?.find(o=>o.key===k);return x?.delta==null?'Not checked':signed(x.delta);};
    const group=(r,keys)=>keys.map(k=>delta(r,k)).join(' / ');
    const matrix='<div class="up-table-scroll up-shortlist-matrix"><table><caption>Saved candidate comparison</caption><thead><tr><th scope="col">Check</th>'+items.map(r=>'<th scope="col">'+esc(r.name||r.candidate?.name||r.item?.name||'Candidate')+'</th>').join('')+'</tr></thead><tbody>'+
     [['Constraint check',r=>r.comparison?.outcome||r.outcome||'Not checked'],['Asking price',r=>r.price?.amount!=null?number(r.price.amount)+' '+r.price.currency:'Not checked'],['Life Δ',r=>delta(r,'life')],['Fire / Cold / Lightning Δ',r=>group(r,['fire','cold','lightning'])],['Str / Dex / Int Δ',r=>group(r,['str','dex','int'])],['Mana / Regen Δ',r=>group(r,['mana','manaRegen'])],['League',r=>r.league||'Not recorded'],['Saved date',r=>r.date||r.savedAt||'Not recorded']].map(([label,get])=>'<tr><th scope="row">'+label+'</th>'+items.map(r=>'<td>'+esc(get(r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-   return '<p class="field-hint">Compared with '+esc(s.shortlistBaseline||'the same equipped slot')+'. Saved links may stop working after a league or Trade update.</p>'+matrix+
+   return '<p class="field-hint">Compared with '+esc(s.shortlistBaseline||'the same equipped slot')+'. Saved filters can be copied for manual entry.</p>'+matrix+
     (items.length>1?'<div class="up-shortlist-picker">'+select('shortlistView','Saved candidate',items.map(r=>[r.id,r.candidate?.name||'Candidate']),s.shortlistView||items[0].id)+'</div>':'')+'<ul class="up-shortlist up-saved-cards">'+items.map(r=>{
-    const id=r.id,name=r.name||r.item?.name||r.candidate?.name||'Saved candidate',url=official(r.url||r.tradeUrl||r.officialUrl);
+    const id=r.id,name=r.name||r.item?.name||r.candidate?.name||'Saved candidate',url=s.experimentalTrade&&r.url&&validSavedPrefilled(r.url,r.league)?r.url:null;
     const amt=r.price?.amount??r.askingPrice?.amount,unit=r.price?.currency??r.askingPrice?.currency;
     const savedDate=String(r.date||r.savedAt||'');
     const statusText=r.outcome||r.status||r.comparison?.outcome;
@@ -79,7 +72,8 @@
      (amt!=null?'<small>Asking price: '+esc(number(amt))+' '+esc(unit)+'</small>':'')+
      (r.league?'<small>League: '+esc(r.league)+'</small>':'')+(savedDate?'<small>Saved: <time datetime="'+esc(savedDate)+'">'+esc(savedDate)+'</time></small>':'')+
      (typeof statusText==='string'?'<small>'+esc(statusText)+'</small>':'')+'<small>Life Δ '+esc(delta(r,'life'))+' · Mana regen Δ '+esc(delta(r,'manaRegen'))+'</small>'+'</div><div class="up-actions">'+
-     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Reopen saved Trade search <span class="up-sr">(opens in new tab)</span></a>':'')+
+     btn('copySavedFilters','Copy saved filters',{id})+
+     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Reopen experimental Trade link <span class="up-sr">(opens in new tab)</span></a>':'')+
      btn('editSaved','Edit a copy',{id})+btn('removeCandidate','Remove',{id})+'</div></li>';
    }).join('')+'</ul>';
  }
@@ -105,7 +99,12 @@
     select('priceCurrency','Buyout currency',[['exalted','Exalted Orb'],['chaos','Chaos Orb'],['divine','Divine Orb'],['equivalent','Exalted equivalent']],price)+
     select('baseMatch','Search scope',[['broad','Any matching item class'],['exact','Exact base']],o.baseMatch||'broad')+'</div></div>'+
     '<p class="field-hint">'+prepast+'</p>'+btn('focusPaste',pasteLabel)+baseline(s)+suggestions(s)+
-    '<div class="up-actions">'+btn('editTrade','Edit all filters',{primary:!!s.equipped&&!s.candidate,disabled:!s.equipped||!!s.sample})+'</div>'+
+    '<div class="up-actions">'+btn('copyFilters','Copy filters',{primary:true,disabled:!s.equipped||!!s.sample})+
+    '<a href="'+esc(s.plainTradeHref)+'" target="_blank" rel="noopener noreferrer">Open official PoE 2 Trade</a>'+
+    btn('editTrade','Edit all filters',{disabled:!s.equipped||!!s.sample})+'</div>'+
+    '<p class="field-hint">Enter copied filters on official Trade. The plain link does not apply them.</p>'+
+    (!s.sample?'<label class="up-checkbox"><input type="checkbox" data-up-experimental'+checked(s.experimentalTrade)+'>Enable experimental prefilled Trade links (unofficial, this page session only)</label>':'')+
+    (!s.sample&&s.experimentalTrade?btn('openExperimental','Open experimental prefilled Trade',{disabled:!s.equipped}):'')+
     (Number.isSafeInteger(s.tradeCount)?'<p class="field-hint">'+s.tradeCount+' filters in the outgoing Trade query.</p>':'')+
     (s.exclusions?.length?'<details data-up-details="exclusions"><summary>Not sent to Trade ('+s.exclusions.length+')</summary>'+errors(s.exclusions)+'</details>':'')+
     comparison(s)+'<details data-up-details="shortlist"><summary>Shortlist · '+(s.shortlistTotal??s.shortlist?.length??0)+' of 3</summary>'+shortlist(s)+'</details></article>';
@@ -113,7 +112,7 @@
  function mount({home:homeNode,app:appNode},{get,action}){
    if(typeof get!=='function'||typeof action!=='function')throw TypeError('UpgradeUI requires state and action functions');
    const roots=[[homeNode,home],[appNode,app]].filter(([el])=>el);
-   const selector='[data-up-action],[data-up-config],[data-up-baseline],[data-up-suggestion]';
+   const selector='[data-up-action],[data-up-config],[data-up-baseline],[data-up-suggestion],[data-up-experimental]';
    function render(){
      const s=get()||{};
      for(const [el,draw] of roots){
@@ -133,6 +132,7 @@
      });
      el.addEventListener('change',e=>{
        const i=e.target;
+       if(i.matches?.("[data-up-experimental]")){action("toggleExperimental",{value:i.checked});return;}
        if(!i.matches?.('[data-up-config],[data-up-baseline],[data-up-suggestion]')||i.validity?.badInput)return;
        const value=i.type==='checkbox'?i.checked:i.type==='number'?(i.value===''?null:i.valueAsNumber):i.value;
        if(typeof value==='number'&&!Number.isFinite(value))return;

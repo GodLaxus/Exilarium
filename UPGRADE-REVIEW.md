@@ -25,3 +25,8 @@ Offline tests assert the outbound query and saved URL. To check official Trade i
 - Enter **uncapped** resistance totals for the actual equipped setup. Missing modifier contributions, requirements, trade prices, or equivalent-price conversions are not inferred. Mana regeneration is a measurable item stat, not a guarantee of sustain.
 - Trade uses the existing verified mappings. The comparison engine cannot add IDs. No background Trade requests, account access, live market collection, or automatic equip actions.
 - The review branch builds on the prior universal Trade review patch. This branch and bundle do not merge or deploy it.
+
+## Manual handoff (follow-up review)
+- **Copy filters** exports readable active filters, grouped by Type, Equipment, Requirements, Trade / Price, Miscellaneous, and stat group. Use the plain official Trade link and enter the filters there. A cap of 40 Exalted appears as **Max 40**, never as a minimum. Disabled stat groups stay in the draft but are not copied.
+- The default is off. The experimental toggle is shared across Trade and Upgrade mode and resets on reload. The off path neither generates nor decodes unofficial URLs. Manual shortlist entries save the filter draft with no URL; existing backups still load and previously saved experimental URLs remain hidden until opt-in.
+- This experimental format is undocumented. Local testing isn't authorization from GGG; see their [developer policy](https://www.pathofexile.com/developer/docs#available-resources) and [Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy). Do not treat the review build as a public release approval.

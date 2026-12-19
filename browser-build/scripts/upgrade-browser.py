@@ -38,6 +38,15 @@ with sync_playwright() as p:
   ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
   page=ctx.new_page();page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
   page.goto(origin); q=page.locator
+  # The manual path must not touch the experimental encoder or decoder.
+  page.evaluate("""() => {
+    const encode=T.url,decode=T.decodeLink;
+    window.tradeWireCalls={encode:0,decode:0};
+    T.url=(...x)=>{tradeWireCalls.encode++;return encode(...x)};
+    T.decodeLink=(...x)=>{tradeWireCalls.decode++;return decode(...x)};
+  }""")
+  clipboard=lambda:page.evaluate('navigator.clipboard.readText()')
+  plain='https://www.pathofexile.com/trade2/search/poe2'
   cfg=lambda key:q('[data-up-config="'+key+'"]')
   click=lambda action:q('[data-up-action="'+action+'"]:visible').first.click()
   trial=lambda:page.evaluate("JSON.parse(localStorage.getItem('lootlens3'))")
@@ -51,7 +60,15 @@ with sync_playwright() as p:
   paste(page,jewel('Original Ring',133,42,34))
   expect(q('#upgradeApp')).to_contain_text('Original Ring')
   cfg('priceMax').fill('40');cfg('priceMax').press('Tab')
+  expect(q('[data-up-experimental]')).not_to_be_checked()
+  expect(q('#upgradeApp a[href="'+plain+'"]')).to_be_visible()
+  click('copyFilters');assert 'Max 40' in clipboard()
   click('editTrade')
+  expect(q('#plainTradeLink')).to_have_attribute('href',plain)
+  expect(q('#openTrade')).to_be_hidden()
+  expect(q('#copyTradeLink')).to_be_hidden()
+  expect(q('#tradeLinkLearner')).to_be_hidden()
+  q('#learnMod').evaluate('(el)=>el.click()')
   expect(q('#f_budget')).to_have_value('40')
   expect(q('#f_buyoutMin')).to_have_value('')
   q('#f_budget').fill('37');q('#f_budget').press('Tab')
@@ -60,6 +77,20 @@ with sync_playwright() as p:
   q('#tradeRingExample').click()
   q('#stat_0').fill('132'); q('#stat_0').press('Tab')
   q('#statmax_0').fill('180'); q('#statmax_0').press('Tab')
+  q('#copyFilters').click()
+  assert 'Min 132 · Max 180' in clipboard()
+  q('[data-trade-group-enabled=group1]').uncheck()
+  q('#copyFilters').click()
+  assert 'Min 132 · Max 180' not in clipboard() and 'Max 37' in clipboard()
+  assert page.evaluate('tradeWireCalls')=={'encode':0,'decode':0}
+  q('#upgradeBackTrade').click()
+  paste(page,jewel('Manual Candidate',144,36,25))
+  click('saveCandidate')
+  local_save=trial()['profiles'][old['active']]['upgradeShortlist'][-1]
+  assert local_save['url'] is None and local_save['draft']['listingCap']['max']==37
+  q('[data-up-experimental]').check()
+  click('editTrade');expect(q('#tradeExperimental')).to_be_checked()
+  q('[data-trade-group-enabled=group1]').check()
   q('#copyTradeLink').click()
   with_group=decode(q('#tradeLink').get_attribute('href'))
   assert with_group['stats'][0]['filters'][0]['value']=={'min':132,'max':180}
@@ -81,7 +112,7 @@ with sync_playwright() as p:
   expect(q('#upgradeApp')).to_contain_text('Original Ring')
   assert 'ring2' not in trial()['profiles'][old['active']]['gear']
   click('saveCandidate')
-  saved=trial()['profiles'][old['active']]['upgradeShortlist'][0]
+  saved=trial()['profiles'][old['active']]['upgradeShortlist'][-1]
   assert saved['slot']=='ring2' and saved['url']==url and saved['query']==decode(url)
   click('end');click('begin');cfg('slot').select_option('amulet')
   paste(page,jewel('Original Amulet',90,54,39,'Amulets','Solar Amulet'))
@@ -99,7 +130,15 @@ with sync_playwright() as p:
   page.reload()
   click('begin');cfg('slot').select_option('ring2')
   q('#upgradeApp summary').filter(has_text='Shortlist').click()
+  expect(q('#upgradeApp a[href="'+url+'"]')).to_have_count(0)
+  q('#upgradeApp [data-up-action=copySavedFilters]').first.click()
+  assert 'Max 37' in clipboard()
+  if width<=640:
+   cfg('shortlistView').select_option(saved['id'])
+  q('[data-up-experimental]').check()
   expect(q('#upgradeApp a[href="'+url+'"]')).to_be_visible()
+  q('[data-up-experimental]').uncheck()
+  expect(q('#upgradeApp a[href="'+url+'"]')).to_have_count(0)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert not errors,errors
   screenshot_dir=os.environ.get('UPGRADE_SCREENSHOTS')
@@ -114,12 +153,12 @@ with sync_playwright() as p:
    q('#importBackup').set_input_files({'name':'upgrade-backup.json','mimeType':'application/json','buffer':json.dumps(value).encode()})
    present='upgradeShortlist' in value['profiles'][value['active']]
    page.wait_for_function("(want)=>{let x=JSON.parse(localStorage.getItem('lootlens3'));return ('upgradeShortlist' in x.profiles[x.active])===want}",arg=present)
-  assert trial()['profiles'][old['active']]['upgradeShortlist'][0]['url']==url
+  assert trial()['profiles'][old['active']]['upgradeShortlist'][-1]['url']==url
   # Prove demo isolation after a fresh reload of a non-empty real profile.
   page.reload()
   q('#nav [data-tab=home]').click()
   before_sample=trial()['profiles']
-  assert before_sample[old['active']]['upgradeShortlist'][0]['url']==url
+  assert before_sample[old['active']]['upgradeShortlist'][-1]['url']==url
   click('sample')
   expect(q('#upgradeApp [data-up-action=saveCandidate]')).to_be_disabled()
   expect(q('#upgradeApp [data-up-action=equip]')).to_be_disabled()

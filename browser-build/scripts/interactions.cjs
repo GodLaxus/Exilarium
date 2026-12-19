@@ -19,7 +19,7 @@ ${block('function readFilters(','function filterText(')}
 let selectedSlot="main",navigated="";const navigate=tab=>{navigated=tab;if(tab==="search")renderFilters()},renderGear=()=>{},refreshSlots=()=>{};
 ${block("$('equip').onclick","$('unequip').onclick")}
 ${block("$('gearSearch').onclick","$('saveSheet').onclick")}
-let allowRestricted=false,opened=[],prompts=[],blockPopup=false,copied=null;const confirm=msg=>{prompts.push(msg);return allowRestricted},window={open:(...args)=>{if(blockPopup)throw Error('Popup blocked');opened.push(args);return null}},copy=url=>{copied=url};
+const experimentalTrade=true,requireExperimentalTrade=()=>{};let allowRestricted=false,opened=[],prompts=[],blockPopup=false,copied=null;const confirm=msg=>{prompts.push(msg);return allowRestricted},window={open:(...args)=>{if(blockPopup)throw Error('Popup blocked');opened.push(args);return null}},copy=url=>{copied=url};
 ${block('function tradeLaunchError(e)',"$('backToApp').onclick")}
 ${block("$('copyTradeLink').onclick","$('learnMod').onclick")}
 

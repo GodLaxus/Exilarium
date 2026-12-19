@@ -111,9 +111,9 @@ function activeView(){
  let plan=null;try{if(draft)plan=T.queryPlan(draft)}catch{}
  return {active:state.active,sample:state.sample,slot:state.slot,slots:slots.map(id=>({id,label:labels[id],item:real()?P().gear[id]:null})),
   equipped:equipped(),candidate:state.current,options,character:state.character,checkedOnly:state.checkedOnly,suggestions:decideSuggestions(compare??calc(null),draft),
-  comparison:compare,shortlistView:entries.some(e=>e.id===state.shortlistView)?state.shortlistView:null,shortlistBaseline:commonBaseline?.name||null,shortlist:shortlistModel,shortlistTotal:real()?shortlist().length:0,notice:state.notice,pasteTarget:state.pasteTarget,
+  comparison:compare,shortlistView:entries.some(e=>e.id===state.shortlistView)?state.shortlistView:null,shortlistBaseline:commonBaseline?.name||null,shortlist:shortlistModel,experimentalTrade,plainTradeHref,shortlistTotal:real()?shortlist().length:0,notice:state.notice,pasteTarget:state.pasteTarget,
   priceOptions:fixedPrice.map(id=>({id,label:T.priceLabels[id]})),tradeCount:plan?.count,exclusions:plan?.excluded??[],
-  canSave:real()&&!!state.current&&!!state.lastSearch&&shortlist().length<3,canEquip:real()&&!!state.current};
+  canSave:real()&&!!state.current&&!!equipped()&&shortlist().length<3,canEquip:real()&&!!state.current};
 }
 function show(text,tone=''){state.notice={text,tone};render()}
 function readyPaste(target){
@@ -166,19 +166,22 @@ function configure(key,value){
 }
 function saveCandidate(){
  if(!real()||!equipped()||!state.current)throw Error('Paste a real candidate first.');
- if(!state.lastSearch)throw Error('Generate or open the official search in Trade before saving a candidate.');
+ const saved=state.lastSearch??searchSnapshot(activeDraft()||defaultDraft(),null);
  const rows=shortlist();
  if(rows.length>=3)throw Error('Your shortlist is full. Remove one item first.');
- const raw=state.current.raw,entry={id:uid(),raw,baselineRaw:rows.find(o=>o.slot===state.slot&&o.baselineRaw)?.baselineRaw||equipped().raw||null,slot:state.slot,price:state.current.price??null,...structuredClone(state.lastSearch)};
- if(rows.some(x=>x.slot===entry.slot&&x.raw===raw&&x.url===entry.url))throw Error('This candidate is already saved for this slot and search.');
+ const raw=state.current.raw,entry={id:uid(),raw,baselineRaw:rows.find(o=>o.slot===state.slot&&o.baselineRaw)?.baselineRaw||equipped().raw||null,slot:state.slot,price:state.current.price??null,...structuredClone(saved)};
+ if(rows.some(x=>x.slot===entry.slot&&x.raw===raw&&x.url===entry.url&&JSON.stringify(x.draft)===JSON.stringify(entry.draft)))throw Error('This candidate is already saved for this slot and search.');
  P().upgradeShortlist=[...rows,entry];
  if(!persist()){P().upgradeShortlist=rows;throw Error('Could not save the shortlist.');}
- show('Candidate and its exact Trade link saved.','good');
+ show(entry.url?'Candidate and experimental Trade link saved.':'Candidate and manual Trade filters saved.','good');
 }
 function rememberSearch(f,url){
  if(!state.active||!real()||!state.tradeLinked||state.statDraft==null)return;
+ state.lastSearch=searchSnapshot(f,url);
+}
+function searchSnapshot(f,url){
  const q=T.queryPlan(f);
- state.lastSearch={query:structuredClone(q.query),draft:structuredClone(f),url,league:f.league,date:new Date().toISOString()};
+ return {query:structuredClone(q.query),draft:structuredClone(f),url,league:f.league,date:new Date().toISOString()};
 }
 function action(type,data={}){
  try{
@@ -216,6 +219,25 @@ function action(type,data={}){
      if(!state.tradeLinked){const previous=P().filters;P().filters=structuredClone(state.statDraft);if(!persist()){P().filters=previous;throw Error('Could not save the Trade draft.');}state.tradeLinked=true;}
      tradeRevealOnRender=new Set(['type_filters','trade_filters','req_filters','stats']);
      clearSuggestion();navigate('search');return;
+   }
+   case 'toggleExperimental':if(!state.sample)setExperimentalTrade(data.value);return;
+   case 'copyFilters':{
+     if(!real())return;
+     const f=activeDraft()||defaultDraft(),text=filterText(f);
+     state.lastSearch=searchSnapshot(f,null);
+     copy(text);return;
+   }
+   case 'openExperimental':{
+     if(!real())return;
+     requireExperimentalTrade();
+     const f=activeDraft()||defaultDraft(),url=T.url(f);
+     state.lastSearch=searchSnapshot(f,url);
+     window.open(url,'_blank','noopener,noreferrer');return;
+   }
+   case 'copySavedFilters':{
+     const row=shortlist().find(r=>r.id===data.id);
+     if(row)copy(filterText(row.draft));
+     return;
    }
    case 'backToUpgrade':navigate('app');return;
    case 'saveCandidate':saveCandidate();return;

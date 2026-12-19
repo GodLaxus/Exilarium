@@ -47,6 +47,7 @@ with sync_playwright() as pw:
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)))
         page.goto(origin + '/')
+        page.evaluate("document.getElementById('tradeExperimental').click()")
         q = page.locator
         paste(page, FIXTURE)
         expect(q('#appSummary')).to_contain_text('Vortex Bite')
@@ -61,7 +62,7 @@ with sync_playwright() as pw:
             currency.select_option('exalted')
         q('#quickPriceMin').fill('1')
         q('#quickPriceMax').fill('5')
-        initial, league = decode(q('#appSearchTop').get_attribute('href'))
+        initial, league = decode(page.evaluate('T.url(current.compare.filter)'))
         q('#appEditTrade').click()
         expect(q('#search')).to_be_visible()
         for key in ('type_filters', 'equipment_filters', 'req_filters', 'trade_filters', 'stats'):

@@ -212,6 +212,7 @@ with sync_playwright() as p:
     h('#fpriceCurrency').select_option('chaos')
     assert h('#f_budget').input_value()==''
     h('#f_budget').fill('3')
+    h('#tradeExperimental').check()
     h('#openTrade').click()
     assert h('#tradeLink').is_visible()
     assert handoff.evaluate('window.testTradeURL')==h('#tradeLink').get_attribute('href')

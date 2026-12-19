@@ -241,6 +241,7 @@ with sync_playwright() as playwright, TemporaryDirectory() as tmp:
     expect(q('#search')).to_contain_text('24% increased Critical Hit Chance')
     q('#filterFields [data-trade-section=trade_filters] [data-trade-disclosure]').check()
     expect(page.get_by_role('button',name='Confirm retained Equivalent budget')).to_be_visible()
+    q('#tradeExperimental').check()
     q('#copyTradeLink').click()
     expect(q('#tradeLaunchNote')).to_contain_text('Review the legacy Ex-denominated budget')
     page.once('dialog',lambda d:d.accept())
