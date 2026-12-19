@@ -1,0 +1,22 @@
+node_modules/
+__pycache__/
+.venv/
+.env*
+playwright-report/
+test-results/
+.DS_Store
+
+# Local profile exports, snapshots and generated packages
+exiles-compendium-backup.json
+exiles-compendium-recovery-*.json
+exiles-compendium-build-snapshot.json
+exiles-compendium-ledger.json
+exiles-compendium-farming-sessions.json
+exiles-compendium-*.zip
+# Keep older exports out of Git as well.
+Exilarium-*-backup.json
+Exilarium-recovery-*.json
+Exilarium-build-snapshot.json
+Exilarium-ledger.json
+Exilarium-farming-sessions.json
+Exilarium-*.zip

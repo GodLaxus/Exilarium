@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Exile's Compendium",
+  "short_name": "Compendium",
+  "description": "A free Path of Exile 2 companion for gear appraisal, build planning, and trade.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "theme_color": "#100E0C",
+  "background_color": "#100E0C",
+  "icons": [
+    {
+      "src": "./assets/exiles-compendium-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
