@@ -1,14 +1,14 @@
-# Exilarium Source-Available License (ESAL)
+# Exile's Compendium Source-Available License (ECSAL)
 
 Version 1.0 — December 2026
 
-Copyright (c) 2026 Laxus.Dev. All rights reserved except as expressly granted under this license.
+Copyright (c) 2026 Exile's Compendium. All rights reserved except as expressly granted under this license.
 
-Laxus.Dev previously published Exilarium under the name Dev_Laxus. Both names refer to the same creator and copyright holder. This name update does not change the terms of ESAL v1.0 or permissions granted under earlier licenses.
+This project was previously published as Exilarium under ESAL v1.0. Laxus.Dev (previously Dev_Laxus) remains its creator and maintainer. The rebrand does not change the license terms or revoke permissions granted under prior releases.
 
 ## 1. Purpose
 
-Exilarium is a free, community-driven Path of Exile 2 companion developed to improve gear appraisal, build optimization, market analysis, crafting, trading, and character progression.
+Exile's Compendium is a free, community-driven Path of Exile 2 companion developed to improve gear appraisal, build optimization, market analysis, crafting, trading, and character progression.
 
 This license is intended to encourage transparency, accessibility, personal use, and community collaboration while protecting the original project from unauthorized commercial exploitation.
 
@@ -22,7 +22,7 @@ Subject to the conditions of this license, permission is granted, free of charge
 - Fork the repository for non-commercial development.
 - Submit improvements, bug fixes, and feature suggestions.
 - Distribute or host unmodified or modified versions for non-commercial purposes, provided all conditions of this license are satisfied.
-- Share links to the official Exilarium application and repository.
+- Share links to the official Exile's Compendium application and repository.
 
 ## 3. Commercial Restrictions
 
@@ -35,7 +35,7 @@ Without prior written permission from the copyright holder, no person or organiz
 - Distribute the Software as part of a paid bundle or commercial offering.
 - Use the Software primarily to provide a commercial service to third parties.
 
-Independent editorial coverage, tutorials, reviews, gameplay streams, and videos featuring Exilarium are permitted, including monetized content, provided they do not involve unauthorized commercial redistribution of the Software.
+Independent editorial coverage, tutorials, reviews, gameplay streams, and videos featuring Exile's Compendium are permitted, including monetized content, provided they do not involve unauthorized commercial redistribution of the Software.
 
 Commercial permissions may be granted separately by the copyright holder.
 
@@ -45,8 +45,8 @@ All permitted copies, forks, modifications, and redistributions must:
 
 - Retain the original copyright notice.
 - Include a complete copy of this license.
-- Clearly acknowledge Laxus.Dev as the original creator of Exilarium.
-- Include a reference to the official Exilarium project repository.
+- Clearly acknowledge Laxus.Dev as the original creator of Exile's Compendium.
+- Include a reference to the official Exile's Compendium project repository.
 - Clearly identify substantial modifications.
 - Make the corresponding source code of redistributed modified versions available to their recipients under this same license.
 
@@ -54,11 +54,11 @@ No redistribution may impose additional restrictions that conflict with the perm
 
 ## 5. Branding and Identity
 
-The Exilarium name, original logo, emblem, tagline, and distinctive project branding are not licensed for unrestricted reuse.
+The Exile's Compendium name, original logo, emblem, tagline, and distinctive project branding are not licensed for unrestricted reuse.
 
-Modified or independently hosted versions must clearly identify themselves as unofficial and must not imply endorsement, authorization, or affiliation with Laxus.Dev or the official Exilarium project.
+Modified or independently hosted versions must clearly identify themselves as unofficial and must not imply endorsement, authorization, or affiliation with Laxus.Dev or the official Exile's Compendium project.
 
-Use of the Exilarium name for factual attribution, compatibility descriptions, reviews, and references to the original project is permitted.
+Use of the Exile's Compendium name for factual attribution, compatibility descriptions, reviews, and references to the original project is permitted.
 
 Nothing in this section grants ownership of or rights to third-party trademarks, artwork, or intellectual property.
 
@@ -66,23 +66,23 @@ Nothing in this section grants ownership of or rights to third-party trademarks,
 
 Community contributions are encouraged.
 
-By intentionally submitting a contribution for inclusion in Exilarium, the contributor grants the copyright holder a perpetual, worldwide, non-exclusive, royalty-free license to use, reproduce, modify, distribute, sublicense, and incorporate that contribution into Exilarium, including future versions distributed under different licensing terms.
+By intentionally submitting a contribution for inclusion in Exile's Compendium, the contributor grants the copyright holder a perpetual, worldwide, non-exclusive, royalty-free license to use, reproduce, modify, distribute, sublicense, and incorporate that contribution into Exile's Compendium, including future versions distributed under different licensing terms.
 
 Contributors retain ownership of their original contributions and represent that they have the necessary rights to submit them.
 
 ## 7. Official Project Funding
 
-The copyright holder retains the right to fund and maintain the official Exilarium project through voluntary donations, sponsorships, grants, partnerships, commercial licensing, or other lawful funding arrangements.
+The copyright holder retains the right to fund and maintain the official Exile's Compendium project through voluntary donations, sponsorships, grants, partnerships, commercial licensing, or other lawful funding arrangements.
 
 These reserved rights do not grant third parties permission to monetize redistributed or modified versions of the Software.
 
 ## 8. Third-Party Services and Compliance
 
-Exilarium is an independent community project and is not affiliated with, endorsed by, or sponsored by Grinding Gear Games.
+Exile's Compendium is an independent community project and is not affiliated with, endorsed by, or sponsored by Grinding Gear Games.
 
 Path of Exile, Path of Exile 2, and associated trademarks and intellectual property belong to their respective owners.
 
-This license does not grant permission to access, collect, redistribute, or commercially exploit third-party data or services.
+The project does not sublicense third-party artwork or data. Public availability of an API or image URL does not grant redistribution or mirroring rights. See NOTICE.md for attribution, separately licensed components, and the distinction between fictional sample data and optionally approved completed-hour currency observations. This license does not grant permission to access, collect, redistribute, or commercially exploit third-party data or services.
 
 Users and developers are responsible for complying with applicable laws, third-party licenses, game terms of service, and developer policies.
 
@@ -112,7 +112,7 @@ Termination does not affect rights independently granted under a separate valid 
 
 ## 12. Scope and Previous Versions
 
-This license applies to versions of Exilarium expressly distributed under the Exilarium Source-Available License.
+This license applies to versions of Exile's Compendium expressly distributed under the Exile's Compendium Source-Available License.
 
 It does not retroactively revoke permissions lawfully granted under previous licenses.
 
@@ -120,11 +120,11 @@ Third-party components remain subject to their respective licensing terms.
 
 ## 13. Contact and Permissions
 
-Requests for commercial licensing, branding permissions, partnerships, or other exceptions should be directed to Laxus.Dev through the official Exilarium project repository or its designated contact channels.
+Requests for commercial licensing, branding permissions, partnerships, or other exceptions should be directed to Laxus.Dev through the official Exile's Compendium project repository or its designated contact channels.
 
 ---
 
-Exilarium
+Exile's Compendium
 
 Developed by Laxus.Dev.
 

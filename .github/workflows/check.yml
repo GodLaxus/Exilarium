@@ -1,5 +1,10 @@
-name: Exilarium checks
+name: Exile's Compendium checks
 on: [push, pull_request]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: browser-build
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -16,3 +21,8 @@ jobs:
       - run: pip install playwright==1.52.0
       - run: python -m playwright install --with-deps chromium
       - run: npm test
+      - name: Test HOLD gates and snapshot publication
+        working-directory: .
+        run: |
+          node scripts/sync-economy-item-icons.cjs --check
+          node --test scripts/pages-market.test.cjs scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs scripts/serve-hourly-local.test.cjs scripts/build-hourly-preview.test.cjs scripts/economy-item-icons.test.cjs

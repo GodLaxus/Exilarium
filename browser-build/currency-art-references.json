@@ -1,0 +1,23 @@
+{
+  "schema": "exiles-compendium-art-v1",
+  "icons": [
+    {
+      "id": "divine",
+      "name": "Divine Orb",
+      "base": "",
+      "icon": "https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp"
+    },
+    {
+      "id": "exalted",
+      "name": "Exalted Orb",
+      "base": "",
+      "icon": "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp"
+    },
+    {
+      "id": "chaos",
+      "name": "Chaos Orb",
+      "base": "",
+      "icon": "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp"
+    }
+  ]
+}

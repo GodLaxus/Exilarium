@@ -1,0 +1,24 @@
+Item Class: Amulets
+Rarity: Rare
+Rapture Choker
+Bloodstone Amulet
+--------
+Requires: Level 52
+--------
+Item Level: 66
+--------
+{ Implicit Modifier — Life }
++39(30-40) to maximum Life
+--------
+{ Prefix Modifier "Pulsing" (Tier: 5) — Energy Shield }
++51(42-51) to maximum Energy Shield
+{ Prefix Modifier "Apprentice's" (Tier: 6) — Damage, Caster }
+11(9-14)% increased Spell Damage
+{ Prefix Modifier "Phantasm's" (Tier: 3) — Evasion }
+33(33-38)% increased Evasion Rating
+{ Suffix Modifier "of the Yeti" (Tier: 5) — Elemental, Cold, Resistance }
++25(21-25)% to Cold Resistance
+{ Suffix Modifier "of the Savant" (Tier: 2) — Attribute }
++29(28-30) to Intelligence
+{ Suffix Modifier "of the Furnace" (Tier: 4) — Elemental, Fire, Resistance }
++27(26-30)% to Fire Resistance

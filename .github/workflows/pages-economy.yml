@@ -1,0 +1,115 @@
+name: Periodic GGG Currency Exchange and Pages
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+# No pull_request or push trigger can fetch, publish, or deploy.
+concurrency:
+  group: compendium-pages-economy
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  PAGES_DEPLOY_AUTHORIZED: ${{ vars.PAGES_DEPLOY_AUTHORIZED }}
+  GGG_DATA_PUBLICATION_APPROVED: ${{ vars.GGG_DATA_PUBLICATION_APPROVED }}
+  GGG_DATA_REUSE_REFERENCE: ${{ vars.GGG_DATA_REUSE_REFERENCE }}
+  GGG_DATA_ATTRIBUTION: ${{ vars.GGG_DATA_ATTRIBUTION }}
+  GGG_DATA_CONTACT: ${{ vars.GGG_DATA_CONTACT }}
+  GGG_USER_AGENT_ID: ${{ vars.GGG_USER_AGENT_ID }}
+  POE2_MARKET_LEAGUE: ${{ vars.POE2_MARKET_LEAGUE }}
+
+jobs:
+  decision:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      reuse: ${{ steps.gates.outputs.reuse }}
+      deploy: ${{ steps.gates.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: gates
+        run: |
+          node --test scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs
+          node - <<'JS'
+          const {appendFileSync}=require('node:fs');
+          const {config}=require('./scripts/ggg-market.cjs');
+          const cfg=config(process.env);
+          appendFileSync(process.env.GITHUB_OUTPUT,
+            'reuse='+String(cfg.allowed)+'\ndeploy='+String(process.env.PAGES_DEPLOY_AUTHORIZED==='YES')+'\n');
+          JS
+
+  collect:
+    if: needs.decision.outputs.deploy == 'true' && needs.decision.outputs.reuse == 'true'
+    needs: decision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh the authorized last-good snapshot
+        env:
+          COMPENDIUM_DEFAULT_BRANCH_REF: ${{ format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: bash scripts/persist-ggg-state.sh
+      - name: Transfer normalized snapshot to staging
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-ggg-currency-v1
+          path: ${{ runner.temp }}/compendium-ggg-public.json
+          if-no-files-found: error
+          retention-days: 1
+
+  artifact:
+    if: |
+      always() && !cancelled() && needs.decision.result == 'success' &&
+      (needs.collect.result == 'success' || needs.collect.result == 'skipped') &&
+      (github.event_name == 'workflow_dispatch' || (needs.decision.outputs.deploy == 'true' && needs.decision.outputs.reuse == 'true'))
+    needs: [decision, collect]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: needs.collect.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: approved-ggg-currency-v1
+          path: ${{ runner.temp }}/compendium-input
+      - name: Stage exact public files
+        run: node scripts/stage-ggg-pages.cjs "$RUNNER_TEMP/compendium-pages" "$RUNNER_TEMP/compendium-input/compendium-ggg-public.json"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/compendium-pages
+
+  deploy:
+    if: needs.decision.outputs.deploy == 'true'
+    needs: [decision, artifact]
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: release
+        uses: actions/deploy-pages@v4
