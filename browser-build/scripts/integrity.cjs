@@ -15,7 +15,8 @@ test('Reject invalid finite bounds and unsafe numeric levels without silently dr
  for(let value of [NaN,Infinity,-1,'250',[],{},1e13])assert.throws(()=>T.query({...f,pdps:value}),/finite/);
  assert.throws(()=>T.query({...f,level:67.5}),/whole/);
  assert.throws(()=>T.query({...f,category:'Ring'}),/Weapon-only/);
- assert.throws(()=>T.query({...f,max:{pdps:300}}),/comparison/);
+ assert.deepEqual(plain(T.query({...f,max:{pdps:300}})).filters.equipment_filters.filters.pdps,{min:250,max:300});
+ assert.deepEqual(plain(T.query({...f,reqMin:40,level:67})).filters.req_filters.filters.lvl,{min:40,max:67});
  assert.throws(()=>T.query({...f,rarity:'Unknown'}),/rarity/);
  let q=plain(T.query({...f,pdps:null,crit:0,aps:null,level:null,budget:null}));
  assert.deepEqual(q.filters.equipment_filters.filters,{crit:{min:0}});assert.equal(q.filters.req_filters,undefined);assert.equal(q.filters.trade_filters,undefined);

@@ -97,6 +97,7 @@ with sync_playwright() as p:
     loc('#setII').click();assert loc('#gearGrid [data-slot=main2]').is_visible()
     loc('#setI').click();assert loc('#gearGrid [data-slot=main]').is_visible()
     loc('#gearSearch').click();assert loc('#search').is_visible()
+    loc('#filterFields [data-trade-section=equipment_filters] [data-trade-disclosure]').check()
     loc('#f_pdps').fill('250');loc('#f_crit').fill('15');loc('#f_aps').fill('1.75')
     loc('#lock_pdps').check();loc('#lock_crit').check();loc('#lock_aps').uncheck()
     loc('#observed').fill('0');loc('#recommend').click()
@@ -204,6 +205,8 @@ with sync_playwright() as p:
     assert h('#fbase').input_value()=='Phantom Kris'
     assert h('#f_pdps').input_value()=='154.44'
     assert h('#f_budget').input_value()=='20'
+    for group in ['req_filters','trade_filters']:
+        h(f'#filterFields [data-trade-section={group}] [data-trade-disclosure]').check()
     h('#f_level').fill('67')
     handoff.once('dialog',lambda dialog:dialog.accept())
     h('#fpriceCurrency').select_option('chaos')

@@ -15,6 +15,8 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.evaluate("""()=>{P().filters={...C.filters(P()),category:'Amulet',league:'Test',mode:'upgrade',base:'Crimson Amulet',priceCurrency:'exalted',priceRate:1,statRows:T.mods.filter(m=>['life','cold','manaRegen'].includes(m[0])).map(m=>({key:m[0],label:m[1],kind:'stat',id:'explicit.stat_'+m[2],min:65,original:65})),manual:[],max:{}};navigate('search')}""")
     loc=page.locator
+    for group in ['type_filters','req_filters','trade_filters','stats']:
+        loc(f'#filterFields [data-trade-section={group}] [data-trade-disclosure]').check()
     for key,value in [('life','140'),('cold','30'),('manaRegen','50')]:
         i=page.evaluate('(key)=>P().filters.statRows.findIndex(r=>r.key===key)',key)
         loc(f'#stat_{i}').fill(value)
@@ -27,7 +29,9 @@ with sync_playwright() as p:
     page.reload();assert loc('#search').is_visible();assert page.evaluate('JSON.stringify(P().filters)')==expected
     assert page.evaluate('P().observedSearches.map(o=>o.count)')==[3,12]
     assert loc('#fbase').input_value()=='' and loc('#f_budget').input_value()=='5'
+    loc('#filterFields [data-trade-section=trade_filters] [data-trade-disclosure]').check()
     loc('#f_budget').fill('0');page.reload();assert loc('#f_budget').input_value()=='0'
+    loc('#filterFields [data-trade-section=trade_filters] [data-trade-disclosure]').check()
     loc('#f_budget').fill('');page.reload();assert loc('#f_budget').input_value()==''
     browser.close()
 print('PASS browser reload, navigation, observation and zero/unset regression')

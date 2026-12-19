@@ -16,7 +16,7 @@ const exact = (v, keys) => v && typeof v === 'object' && !Array.isArray(v)
   && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v,k));
 const str = (s,max) => typeof s === 'string' && s.length > 0 && s.length <= max
   && s === s.trim() && !/[\x00-\x1f\x7f<>]/u.test(s);
-const id = (s,source) => typeof s === 'string' && idPattern.exec(s)?.[1] === source;
+const id = (s,source) => typeof s === 'string' && typeof source === 'string' && idPattern.exec(s)?.[1] === source;
 const category = s => typeof s === 'string' && /^[a-z][a-z0-9]*\.[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)?$/.test(s);
 const norm = s => s.normalize('NFKC').toLowerCase().replace(/[−–]/gu,'-').replace(/\s+/gu,' ').trim();
 const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
@@ -35,13 +35,26 @@ function integerTemplate(value) {
     && (value.match(/#/g)||[]).length === 1 && /\p{L}/u.test(value);
 }
 function compile(input) {
-  req(exact(input,['schema','version','patch','realm','locale','reviewedAt','reviewedAliases','officialCatalog'])
+  const inputKeys=['schema','version','patch','realm','locale','reviewedAt','reviewedAliases','officialCatalog'];
+  const hasGroupReview=Object.hasOwn(input||{},'reviewedGroupWire');
+  req(exact(input,hasGroupReview?[...inputKeys,'reviewedGroupWire']:inputKeys)
     && input.schema === INPUT && input.realm === 'poe2' && input.locale === 'en'
     && typeof input.version === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(input.version)
     && typeof input.patch === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}[a-z]?(?:-[a-z0-9.]+)?$/.test(input.patch) && input.patch.length <= 32
     && date(input.reviewedAt) && Array.isArray(input.reviewedAliases) && Array.isArray(input.officialCatalog)
     && input.reviewedAliases.length <= 1000 && input.officialCatalog.length <= 10_000,
     'Expected a versioned PoE 2 English stat review file.');
+  const reviewedGroupWire={};
+  if(hasGroupReview){
+    const records=input.reviewedGroupWire;
+    req(records&&typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).every(k=>k==='or'||k==='count'),'Invalid reviewed Trade group proof.');
+    for(const kind of ['or','count'])if(Object.hasOwn(records,kind)){
+      const proof=records[kind];
+      req(exact(proof,['provenance','reference'])&&proof.provenance==='official-trade-ui'&&str(proof.reference,500),'Group wire needs a reviewed first-party Trade UI proof.');
+      reviewedGroupWire[kind]={provenance:proof.provenance,reference:proof.reference};
+    }
+    req(!reviewedGroupWire.or||!reviewedGroupWire.count||reviewedGroupWire.or.reference!==reviewedGroupWire.count.reference,'Count range and OR need separate group wire proofs.');
+  }
   const official = new Map();
   for (const r of input.officialCatalog) {
     req(exact(r,['id','source','label','kind','options','provenance','reference']) && id(r.id,r.source)
@@ -73,7 +86,7 @@ function compile(input) {
     aliases.set(key,{id:r.id,source:r.source,category:r.category,template:norm(r.template),label:r.label,semantics:r.semantics,reference:r.reference});
   }
   return {schema:OUTPUT,version:input.version,patch:input.patch,realm:'poe2',locale:'en',reviewedAt:input.reviewedAt,
-    reviewedAliases:[...aliases].sort(by(p=>p[0])).map(p=>p[1]),officialCatalog:[...official.values()].sort(by(r=>r.id))};
+    reviewedAliases:[...aliases].sort(by(p=>p[0])).map(p=>p[1]),officialCatalog:[...official.values()].sort(by(r=>r.id)),...(hasGroupReview?{reviewedGroupWire}:{})};
 }
 
 function currentMappings(html) {

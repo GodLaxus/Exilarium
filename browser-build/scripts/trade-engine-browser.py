@@ -15,7 +15,17 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda err: errors.append(str(err)))
         page.goto(Path('index.html').resolve().as_uri())
         page.get_by_role('button', name='Trade', exact=True).click()
+        for group in ['type_filters','equipment_filters','req_filters','endgame_filters','misc_filters','trade_filters','stats']:
+            expect(page.locator(f'#trade-filter-panel-{group}')).to_be_hidden()
+        def switch(group):
+            return page.locator(f'#filterFields [data-trade-section={group}] [data-trade-disclosure]')
+        switch('type_filters').focus()
+        switch('type_filters').press('Space')
+        expect(page.locator('#fcategory')).to_be_visible()
         page.locator('#fcategory').select_option('Dagger')
+        switch('equipment_filters').check()
+        switch('trade_filters').check()
+        switch('stats').check()
         page.locator('#statSearch').fill('attack speed')
         page.locator('#statChoice').select_option('attackSpeed')
         expect(page.locator('#statExplanation')).to_contain_text('Not sent to Trade')
@@ -32,7 +42,14 @@ with sync_playwright() as pw:
             if maximum:
                 page.locator(f'#statmax_{i}').fill(maximum)
 
+        page.locator('#tradeAddStatGroup').click()
+        expect(page.locator('#tradeStatGroupKind option[value=or]')).to_have_attribute('disabled','')
+        page.locator('#statgroup_1').select_option('group1')
         page.locator('#f_aps').fill('1.8')
+        page.locator('#max_aps').fill('2.5')
+        switch('equipment_filters').uncheck()
+        expect(page.locator('#f_aps')).to_be_hidden()
+        expect(page.locator('#filterFields [data-trade-section=equipment_filters] .trade-filter-state')).to_have_text('1 active')
         if page.locator('#fpriceCurrency').input_value()!='exalted':
             page.once('dialog', lambda d: d.accept())
             page.locator('#fpriceCurrency').select_option('exalted')
@@ -45,14 +62,15 @@ with sync_playwright() as pw:
         href = page.locator('#tradeLink').get_attribute('href')
         token = href.rsplit('/',1)[1]
         wire = json.loads(gzip.decompress(base64.urlsafe_b64decode(token+'='*(-len(token)%4))))
-        expected_count = 1 + int('type' in wire) + int('name' in wire) + sum(len(g['filters']) for g in wire['filters'].values()) + len(wire['stats'][0]['filters'])
+        expected_count = 1 + int('type' in wire) + int('name' in wire) + sum(len(g['filters']) for g in wire['filters'].values()) + sum(len(g['filters']) for g in wire['stats'])
         assert expected_text == f'Open filtered trade ({expected_count} filters)'
         assert wire['filters']['trade_filters']['filters']['price'] == {'option':'exalted','min':10,'max':40}
-        assert wire['filters']['equipment_filters']['filters']['aps'] == {'min':1.8}
+        assert wire['filters']['equipment_filters']['filters']['aps'] == {'min':1.8,'max':2.5}
         assert wire['stats'][0]['filters'] == [
-            {'id':'explicit.stat_3299347043','value':{'min':90,'max':120}},
-            {'id':'explicit.stat_4220027924','value':{'min':25}}
+            {'id':'explicit.stat_3299347043','value':{'min':90,'max':120}}
         ], wire
+        assert wire['stats'][1] == {'type':'and','filters':[{'id':'explicit.stat_4220027924','value':{'min':25}}]}, wire
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors, errors
         ctx.close()
     browser.close()

@@ -77,3 +77,9 @@ See [Trade stat registry review](TRADE-STATS-REVIEW.md) for patch-specific evide
 In Appraisal, **Buyout price**, **Min** and **Max** can be set before **Find comparables**. Both bounds can be left blank. Exalted Orb Equivalent uses the Trade site’s equivalent pricing; native currency modes only match listings in that currency. These bounds do not change the wallet or valuation.
 
 The Trade tab exposes the same price bounds. The offline review currently offers Exalted Orb Equivalent and individual Exalted, Chaos, and Divine Orb modes. Other official Trade options are not yet verified for link serialization and are not presented as functional choices.
+
+### Trade builder sections
+
+Check the section name to reveal its fields. Closing it keeps entered filters active, with an active count in the header. In **Stat Filters**, add an AND group or, for rings, load the life, mana regeneration, all elemental resistance, and cold resistance examples. The exact count beside **Open filtered trade** is the number of transmitted constraints, not the number of matches.
+
+The browser app uses small framework-free rendering components and a TypeScript query declaration, so local ZIPs still open directly without installing React, Node, or a build environment. The [Trade query contract](TRADE-QUERY-CONTRACT.md) lists tested fields, unverified fields, and the evidence required before adding new mappings.
