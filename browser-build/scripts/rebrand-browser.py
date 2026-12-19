@@ -5,7 +5,7 @@ from pathlib import Path
 import os, json
 from playwright.sync_api import sync_playwright, expect
 
-name="Exile's Compendium"
+name="Exiles Compendium"
 server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
 Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}/'
@@ -24,7 +24,10 @@ with sync_playwright() as lib:
     expect(page.locator('nav.top-nav')).to_be_visible()
     expect(page.locator('meta[property="og:title"]')).to_have_attribute('content',name)
     expect(page.locator('footer.community-identity')).to_contain_text('Copyright © 2026 '+name)
-    expect(page.locator('meta[property="og:url"]')).to_have_attribute('content','https://godlaxus.github.io/Exilarium/')
+    expect(page.locator('meta[property="og:url"]')).to_have_attribute('content','./')
+    expect(page.locator('link[rel=canonical]')).to_have_attribute('href','./')
+    expect(page.locator('meta[property="og:image"]')).to_have_attribute('content','./assets/exiles-compendium-hero-ruins.webp')
+    expect(page.locator('meta[name="twitter:image"]')).to_have_attribute('content','./assets/exiles-compendium-hero-ruins.webp')
     assert page.locator('header .brand-mark svg path').get_attribute('d')==page.locator('footer svg path').get_attribute('d')
     for width in [320,360,390,760,1200,1440]:
         page.set_viewport_size({'width':width,'height':900})

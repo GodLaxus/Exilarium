@@ -1,4 +1,4 @@
-name: Exile's Compendium checks
+name: Exiles Compendium checks
 on: [push, pull_request]
 permissions:
   contents: read

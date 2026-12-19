@@ -4,7 +4,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {createEconomy,normalize,LEAGUE,EXCHANGE,STASH}=require('./poe-ninja-economy.cjs');
 function makeRelay({fetcher=globalThis.fetch,now=Date.now,port=48231,html=path.join(__dirname,'..','index.html')}={}){
  const contact=(process.env.EXILES_COMPENDIUM_CONTACT||process.env.EXILARIUM_CONTACT||'').replace(/[^\x20-\x7e]/g,'').slice(0,140);
- const agent='exiles-compendium/0.4.2-alpha (Laxus.Dev; '+(contact||'https://github.com/GodLaxus/ExilesCompendium/issues; localhost preview')+')';
+ const agent='exiles-compendium/0.4.2-alpha (Laxus.Dev; '+(contact||'https://github.com/GodLaxus; localhost preview')+')';
  const feeds=createEconomy({fetcher,now,agent});
  return http.createServer(async (req,res)=>{
   const send=(status,body,type='application/json; charset=utf-8',extra={})=>{
@@ -45,8 +45,8 @@ function makeRelay({fetcher=globalThis.fetch,now=Date.now,port=48231,html=path.j
 }
 function startRelay(options={}){
  const port=48231,server=makeRelay({port,...options});
- server.on('error',err=>{console.error("Could not start Exile's Compendium: "+err.message);process.exitCode=1;});
- server.listen(port,'127.0.0.1',()=>console.log("Exile's Compendium ready: http://127.0.0.1:"+port+'/  (Ctrl+C to stop)'));
+ server.on('error',err=>{console.error("Could not start Exiles Compendium: "+err.message);process.exitCode=1;});
+ server.listen(port,'127.0.0.1',()=>console.log("Exiles Compendium ready: http://127.0.0.1:"+port+'/  (Ctrl+C to stop)'));
 }
 if(require.main===module)startRelay();
 module.exports={makeRelay,startRelay,normalize};

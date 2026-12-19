@@ -1,31 +1,39 @@
 # Build 0042.03 · GGG release gate and Pages verification
 
-**HOLD.** An explicitly authorized push to a development branch is source
-publication only. Do not push to the Pages publishing branch, merge to the
-default branch, rename the repository, change Pages settings, set gate
-variables, dispatch a deployment, or start data collection without separate
-authorization. Verify the existing Pages source before any cutover.
+**Release gates.** A review-branch push is source publication only. It does
+not authorize a merge, repository rename, Pages settings change, or manual
+deployment. The already authorized hourly GGG schedule remains independent.
+Check the current Pages source and authorization before a cutover.
 
 ## Data and authorization
 
-- One release source: **browser-build/**. The planned Pages URL after
-  an authorized rename remains https://godlaxus.github.io/ExilesCompendium/.
+- One release source: **browser-build/**. The Pages URL after
+  the manual repository rename is https://godlaxus.github.io/exiles-compendium/.
   Keep the HTTPS browser origin and legacy storage keys. GitHub Pages does
   not automatically redirect the old project URL. Use GitHub Actions as the
   publishing source only at the authorized cutover, and update the outbound
   links/bookmarks separately. Official guidance: https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository.
-- A default-branch workflow can fetch the documented **public GGG Currency
-  Exchange API** on a schedule (every two hours, off the hour) or manual
-  dispatch. It requests the PoE 2 hourly aggregates from CI, never the
-  visitor's browser, and keeps only the configured league's direct Exalted,
-  Chaos and Divine pairs. A failed/empty/unchanged response does not advance
-  the displayed observation. The serving format is market/ggg-currency-v1.json.
-- Separate authorizations: **PAGES_DEPLOY_AUTHORIZED=YES** enables deploy;
-  **GGG_DATA_PUBLICATION_APPROVED=YES**, **GGG_DATA_REUSE_REFERENCE**,
-  **GGG_DATA_ATTRIBUTION**, and **GGG_DATA_CONTACT** are independently
-  required before collecting/publishing data or updating the durable market
-  state branch. Confirm coverage of public display/retention as well as
-  requests. The reference is not copied into the public artifact.
+- The default-branch workflow uses the [official public GGG Currency Exchange
+  API](https://www.pathofexile.com/developer/docs/reference#currencyexchange)
+  for one configured PoE 2 league. The app reads one replaceable same-origin
+  snapshot at `market/ggg-currency-v1.json`. A failed, empty, or unchanged
+  response does not advance the displayed observation.
+- Reuse reference for the bounded cache: the [3.29.0 changelog](https://www.pathofexile.com/developer/docs/changelog)
+  directs consumers to the public cached CDN, and
+  [Developer Docs: Websites and web apps](https://www.pathofexile.com/developer/docs)
+  encourage reducing requests through caching. This is a project interpretation
+  for noncommercial display of derived hourly rates with limited rolling history,
+  not a claim of endorsement, unrestricted redistribution, or a permission
+  letter from GGG. Do not publish raw digests or accumulate a permanent public
+  archive. The Economy footer includes GGG's recommended non-affiliation notice.
+- **PAGES_DEPLOY_AUTHORIZED=YES** permits a one-time manual Pages dispatch;
+  set it back to `NO` after verification. **MARKET_SCHEDULE_ENABLED=YES**
+  separately permits the hourly scheduled snapshot refresh and Pages deploy.
+  Both paths require **GGG_DATA_PUBLICATION_APPROVED=YES**,
+  **GGG_DATA_REUSE_REFERENCE**, **GGG_DATA_ATTRIBUTION**, and **GGG_DATA_CONTACT**
+  before collecting or publishing market data. Set the reference to the two
+  Developer Docs URLs above, the attribution to Grinding Gear Games Currency
+  Exchange, and the contact to a monitored project address or HTTPS contact page.
   **POE2_MARKET_LEAGUE** selects one league (default Conquerors of Wraeclast);
   **GGG_USER_AGENT_ID** is an optional descriptive identifier.
 - With permissions unset, staging is sample-only, does not call the
@@ -54,9 +62,7 @@ authorization. Verify the existing Pages source before any cutover.
 4. **Appraisal smoke:** After a permitted deployment, use an in-game
    Ctrl+Alt+C followed by Ctrl+V or Shift+Insert, then verify Broad versus
    confirmed Exact on actual official trade. No helper or background paste.
-5. **Authorized URL cutover only:** Rename the repo to ExilesCompendium, verify
-   the deployment output URL, relative paths, About SHA, same-origin saved
-   profiles, and update old bookmarks. Do not assume an old-path redirect.
+5. **Manual URL cutover only:** Follow the [repository rename checklist](https://github.com/GodLaxus/exiles-compendium/blob/main/PAGES-CUTOVER-0042.03.md#repository-rename-checklist). Keep the hourly gate and verify the new deployment without opening the one-time Pages gate.
 
 ## Tests
 From the root, run `node scripts/stage-pages.cjs PATH-THAT-DOES-NOT-EXIST`.

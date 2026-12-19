@@ -6,7 +6,7 @@ const {stageStatic} = require('./stage-static.cjs');
 const {publicView} = require('./ggg-public-view.cjs');
 const {releasePolicy} = require('./ggg-pages-policy.cjs');
 
-function stage({src, destination, revision, cfg, marketFile, requireMarket=false}) {
+function stage({src, destination, revision, cfg, marketFile, requireMarket=false, repository}) {
   let market = null;
   if (cfg.allowed && marketFile && fs.existsSync(marketFile)) {
     const stat = fs.lstatSync(marketFile);
@@ -26,7 +26,7 @@ function stage({src, destination, revision, cfg, marketFile, requireMarket=false
     }
   }
   if(requireMarket&&!market)throw Error('Validated official GGG data unavailable; the running Pages build was not replaced.');
-  return stageStatic({src,destination,revision,market,feedName:'ggg-currency-v1.json'});
+  return stageStatic({src,destination,revision,market,feedName:'ggg-currency-v1.json',repository});
 }
 function runCli() {
   try {
@@ -35,8 +35,9 @@ function runCli() {
     const policy=process.env.GITHUB_ACTIONS==='true'?releasePolicy(process.env):null;
     if(policy&&!policy.stage)throw Error('Pages staging is not authorized for this event and branch.');
     const cfg=policy?policy.cfg:config(process.env);
+    if(policy&&!process.env.GITHUB_REPOSITORY)throw Error('Missing GitHub Pages repository identity.');
     const result=stage({src:path.resolve(__dirname,'../browser-build'),destination,marketFile,
-      revision:process.env.GITHUB_SHA || 'local-unpublished',cfg,requireMarket:!!policy?.collect});
+      revision:process.env.GITHUB_SHA || 'local-unpublished',cfg,requireMarket:!!policy?.collect,repository:process.env.GITHUB_REPOSITORY});
     console.log('Prepared Pages artifact ('+result.revision+'): '+(result.market?'approved GGG Currency Exchange':'fictional sample only'));
   } catch (e) {
     console.error(e.message);process.exitCode=1;

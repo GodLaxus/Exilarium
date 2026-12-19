@@ -1,15 +1,14 @@
 # Build 0042.03 · GGG release gate and Pages verification
 
-**HOLD.** An explicitly authorized push to a development branch is source
-publication only. Do not push to the Pages publishing branch, merge to the
-default branch, rename the repository, change Pages settings, set gate
-variables, dispatch a deployment, or start data collection without separate
-authorization. Verify the existing Pages source before any cutover.
+**Release gates.** A review-branch push is source publication only. It does
+not authorize a merge, repository rename, Pages settings change, or manual
+deployment. The already authorized hourly GGG schedule remains independent.
+Check the current Pages source and authorization before a cutover.
 
 ## Data and authorization
 
-- One release source: **browser-build/**. The planned Pages URL after
-  an authorized rename remains https://godlaxus.github.io/ExilesCompendium/.
+- One release source: **browser-build/**. The Pages URL after
+  the manual repository rename is https://godlaxus.github.io/exiles-compendium/.
   Keep the HTTPS browser origin and legacy storage keys. GitHub Pages does
   not automatically redirect the old project URL. Use GitHub Actions as the
   publishing source only at the authorized cutover, and update the outbound
@@ -63,9 +62,7 @@ authorization. Verify the existing Pages source before any cutover.
 4. **Appraisal smoke:** After a permitted deployment, use an in-game
    Ctrl+Alt+C followed by Ctrl+V or Shift+Insert, then verify Broad versus
    confirmed Exact on actual official trade. No helper or background paste.
-5. **Authorized URL cutover only:** Rename the repo to ExilesCompendium, verify
-   the deployment output URL, relative paths, About SHA, same-origin saved
-   profiles, and update old bookmarks. Do not assume an old-path redirect.
+5. **Manual URL cutover only:** Follow the [repository rename checklist](PAGES-CUTOVER-0042.03.md#repository-rename-checklist). Keep the hourly gate and verify the new deployment without opening the one-time Pages gate.
 
 ## Tests
 From the root, run `node scripts/stage-pages.cjs PATH-THAT-DOES-NOT-EXIST`.

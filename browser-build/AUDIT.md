@@ -208,7 +208,7 @@ shortcut palettes, budget handling, trade code or rollout gates.
 
 **Normalization and fallback.** Uses the common primaryValue units to divide Chaos and Divine by Exalted; no assumption that Exalted is the response base. Shows PoE Ninja, the league, and when the snapshot was retrieved; no underlying market-update timestamp is promised. On 429, network/CORS blocks, malformed payload or failed local writes, retain the last saved rates and offer manual override. A refresh saves rates only; unsaved inventory or spending-limit edits are retained in the form, not committed. Mid-fetch profile, league and manual edits invalidate the result. No schema-v3 format or key changed; the wallet continues to use its existing feed provenance, while provider/league/fetch time are optional metadata in the existing local rates cache. Backups still include the numeric rates but not the separate rate cache. The launcher origin starts with its own browser storage; manually export/import before switching if the user wants to copy data. Native Exalted/Chaos/Divine trade searches still work with zero/unavailable rates; Equivalent retains its existing trade-site behavior.
 
-**Status.** Exile's Compendium remains 0.4.2-alpha · Build 0042.03 · HOLD. No 0.4.3 or 0.5 launch.
+**Status.** Exiles Compendium remains 0.4.2-alpha · Build 0042.03 · HOLD. No 0.4.3 or 0.5 launch.
 
 ### Historical Quick Appraisal keyboard follow-up (superseded)
 F9 remains a focused-page shortcut; Alt+Shift+J and the header button use the

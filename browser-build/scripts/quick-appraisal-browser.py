@@ -61,7 +61,7 @@ def query(href):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
-    ctx=browser.new_context(viewport={'width':int(os.getenv('COMPENDIUM_WIDTH','1360')),'height':950},permissions=['clipboard-write'])
+    ctx=browser.new_context(viewport={'width':int(os.getenv('EXILES_COMPENDIUM_WIDTH') or os.getenv('COMPENDIUM_WIDTH','1360')),'height':950},permissions=['clipboard-write'])
     trade=[]
     def route(r):
         if r.request.url.startswith(origin+'/') or r.request.url.startswith('file:'):

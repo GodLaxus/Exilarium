@@ -48,7 +48,7 @@ function fixture(callback) {
       'assets/market-art/scrap.webp','scripts/poe-ninja-relay.cjs','market/automatic-v1.json','private-reuse-reference.json']) put(name);
     const marketFile=path.join(tmp,'candidate.json');
     const writeFeed=payload=>fs.writeFileSync(marketFile,JSON.stringify(payload));
-    const run=(name,configOverride=cfg)=>stage({src,destination:path.join(tmp,name),revision,cfg:configOverride,marketFile});
+    const run=(name,configOverride=cfg,repository)=>stage({src,destination:path.join(tmp,name),revision,cfg:configOverride,marketFile,repository});
     const output=(name,file)=>path.join(tmp,name,file);
     callback({tmp,put,writeFeed,run,output,seed});
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
@@ -132,4 +132,61 @@ test('approved normalized broad quotes retain safe labels and unit-specific data
   view.exchangeItems[1].nameKnown=true;
   writeFeed(feed);
   assert.throws(()=>run('unsafe-name'),/invalid GGG Currency/);
+}));
+
+const {pagesBase}=require('./pages-metadata.cjs');
+const relativeHead=[
+  '<link rel="canonical" href="./">',
+  '<meta property="og:url" content="./">',
+  '<meta property="og:image" content="./assets/exiles-compendium-hero-ruins.webp">',
+  '<meta name="twitter:image" content="./assets/exiles-compendium-hero-ruins.webp">'
+].join('\n');
+function indexFixture(seed, extra=''){
+  return '<!doctype html><head>'+
+    '<meta name="compendium-revision" content="local-unpublished">'+
+    '<meta name="compendium-market-feed" content="disabled">'+relativeHead+extra+
+    '<link rel="manifest" href="./manifest.webmanifest"></head>'+
+    '<script>\nconst bundledMarket=Object.freeze('+JSON.stringify(seed)+');\n</script>';
+}
+test('Pages staging stamps canonical and social metadata for the actual pre-rename or post-rename repository',()=>fixture(({put,run,output,seed})=>{
+  put('index.html',indexFixture(seed));
+  put('manifest.webmanifest',JSON.stringify({id:'./',start_url:'./',scope:'./',icons:[{src:'./assets/exiles-compendium-mark.svg'}]}));
+  for(const [name,repository] of [['old','GodLaxus/Exilarium'],['new','GodLaxus/exiles-compendium'],['local',undefined]]){
+    const base=repository?'https://godlaxus.github.io/'+repository.split('/')[1]+'/':'./';
+    assert.deepEqual(run(name,config({}),repository),{revision:'abcdef012345',market:false});
+    const html=fs.readFileSync(output(name,'index.html'),'utf8');
+    assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
+    assert.ok(html.includes('<meta property="og:url" content="'+base+'">'));
+    assert.ok(html.includes('<meta property="og:image" content="'+base+'assets/exiles-compendium-hero-ruins.webp">'));
+    assert.ok(html.includes('<meta name="twitter:image" content="'+base+'assets/exiles-compendium-hero-ruins.webp">'));
+    assert.ok(html.includes('<link rel="manifest" href="./manifest.webmanifest">'));
+    assert.match(html,/compendium-market-feed" content="disabled"/);
+    assert.equal(fs.existsSync(output(name,'market')),false);
+    assert.deepEqual(JSON.parse(fs.readFileSync(output(name,'manifest.webmanifest'),'utf8')),
+      {id:'./',start_url:'./',scope:'./',icons:[{src:'./assets/exiles-compendium-mark.svg'}]});
+  }
+}));
+test('renamed authorized GGG artifact preserves the market relative path and normalized source contract',()=>fixture(({put,run,output,seed,writeFeed})=>{
+  put('index.html',indexFixture(seed));writeFeed(fakeFeed());
+  assert.deepEqual(run('renamed',cfg,'GodLaxus/exiles-compendium'),{revision:'abcdef012345',market:true});
+  assert.deepEqual(fs.readdirSync(output('renamed','market')),['ggg-currency-v1.json']);
+  const payload=JSON.parse(fs.readFileSync(output('renamed','market/ggg-currency-v1.json'),'utf8'));
+  assert.equal(payload.provider,PROVIDER);assert.equal(payload.schema,PUBLIC_SCHEMA);
+  assert.equal(payload.views[0].fetchedAt,stamp);
+  const html=fs.readFileSync(output('renamed','index.html'),'utf8');
+  assert.match(html,/compendium-market-feed" content="enabled"/);
+  assert.match(html,/https:\/\/godlaxus\.github\.io\/exiles-compendium\//);
+  assert.doesNotMatch(html,/godlaxus\.github\.io\/Exilarium\//);
+}));
+test('malformed Pages repository identities or conflicting metadata fail closed before publication',()=>fixture(({put,run,output,seed})=>{
+  put('index.html',indexFixture(seed));
+  for(const invalid of ['GodLaxus/..','GodLaxus/../Exilarium','GodLaxus/evil?x=1','bad.example/repo','GodLaxus/a%2f..','/Exilarium']){
+    assert.throws(()=>run('invalid',config({}),invalid),/Invalid GitHub Pages repository identity/);
+  }
+  assert.equal(fs.existsSync(output('invalid','index.html')),false);
+  assert.equal(pagesBase('User/User.github.io'),'https://user.github.io/');
+  assert.equal(pagesBase('User/COVER'),'https://user.github.io/COVER/');
+  put('index.html',indexFixture(seed,'<link href="https://unrelated.invalid/" rel="canonical">'));
+  assert.throws(()=>run('duplicate',config({}),'GodLaxus/exiles-compendium'),/ambiguous relative Pages metadata/);
+  assert.equal(fs.existsSync(output('duplicate','index.html')),false);
 }));

@@ -11,7 +11,7 @@ class Quiet(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 Thread(target=server.serve_forever,daemon=True).start()
 origin='http://127.0.0.1:'+str(server.server_port)+'/'
-folder=os.environ.get('COMPENDIUM_ICON_SCREENSHOTS')
+folder=os.environ.get('EXILES_COMPENDIUM_ICON_SCREENSHOTS') or os.environ.get('COMPENDIUM_ICON_SCREENSHOTS')
 if folder:Path(folder).mkdir(parents=True,exist_ok=True)
 def rgb(s):return tuple(int(x) for x in s.replace('rgb(','').replace(')','').split(','))
 def luminance(rgb):

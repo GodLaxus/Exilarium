@@ -2,10 +2,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {normalize: normalizeItemArt} = require('./sync-economy-item-icons.cjs');
+const {stampPagesMetadata} = require('./pages-metadata.cjs');
 
 const assets = ['exiles-compendium-hero-ruins.webp', 'exiles-compendium-mark.svg',
   ...['chaos', 'divine', 'essence', 'exalted', 'fragment', 'gem', 'omen', 'rune'].map(x => 'market-art/' + x + '.webp')];
-function stageStatic({src, destination, revision, market, feedName}) {
+function stageStatic({src, destination, revision, market, feedName, repository}) {
   if (market && !['automatic-v1.json', 'ggg-currency-v1.json'].includes(feedName)) throw Error('Invalid feed path.');
   const out = path.resolve(destination);
   if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64}|local-unpublished)$/.test(revision)) throw Error('Invalid revision.');
@@ -41,6 +42,7 @@ function stageStatic({src, destination, revision, market, feedName}) {
   const feedMarker = '<meta name="compendium-market-feed" content="disabled">';
   if (html.split(feedMarker).length !== 2) throw Error('Missing or ambiguous closed-feed marker.');
   const short = revision === 'local-unpublished' ? revision : revision.slice(0, 12);
+  const hostedHtml = stampPagesMetadata(html, repository);
   const temporary = fs.mkdtempSync(path.join(path.dirname(out), '.pages-'));
   const copy = name => {
     const from = regular(name), to = path.join(temporary, name);
@@ -49,7 +51,7 @@ function stageStatic({src, destination, revision, market, feedName}) {
   };
   try {
     const stamped = marker.replace('local-unpublished', short);
-    const releaseHtml = html.replace(marker, stamped).replace(feedMarker, market ? feedMarker.replace('disabled', 'enabled') : feedMarker);
+    const releaseHtml = hostedHtml.replace(marker, stamped).replace(feedMarker, market ? feedMarker.replace('disabled', 'enabled') : feedMarker);
     fs.writeFileSync(path.join(temporary, 'index.html'), releaseHtml);
     fs.writeFileSync(path.join(temporary, '.nojekyll'), '');
     for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...assets.map(x => 'assets/' + x)]) copy(file);
