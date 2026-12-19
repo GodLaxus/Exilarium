@@ -54,7 +54,7 @@ assert '<span class="hero-subtitle">Path of Exile 2 Companion</span>' in html
 assert '<div class="hero-controls"><select id="profileSelect"' in html
 print('PASS: background-only wide asset, separate live branding and controls')
 
-# Scoped copy/paste keycaps: F9 remains dark recessed bronze.
+# Scoped copy/paste keycaps: The Quick Appraisal paste badge stays dark recessed bronze.
 kbd=declarations('#app .workflow > div:first-child kbd, #gearPasteHelp kbd')
 assert kbd['color']=='#B5EFD0' and kbd['background']=='#14251C' and kbd['border']=='1px solid #4A7960'
 def luminance(hex_color):
@@ -62,13 +62,15 @@ def luminance(hex_color):
  return sum(w*(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4) for v,w in zip(rgb,(0.2126,0.7152,0.0722)))
 ratio=(luminance(kbd['color'])+0.05)/(luminance(kbd['background'])+0.05)
 assert ratio>=4.5
-f9=declarations('button.primary kbd')
-assert f9['color']=='#F0D4A0' and f9['background']=='rgba(19,13,7,.78)'
+app_badge=declarations('button.primary kbd')
+assert app_badge['color']=='#F0D4A0' and app_badge['background']=='rgba(19,13,7,.78)'
 html=Path('index.html').read_text()
 workflow=html.split('<div class="workflow" aria-label="How to inspect an item">',1)[1].split('</div></div>',1)[0]
 first=workflow.split('</div>',1)[0]
 assert re.findall(r'<kbd>(.*?)</kbd>',first)==['Ctrl+Alt+C']
-assert re.findall(r'<kbd>(.*?)</kbd>',workflow)==['Ctrl+Alt+C','F9']
+assert re.findall(r'<kbd>(.*?)</kbd>',workflow)==['Ctrl+Alt+C','Ctrl+V','Shift+Insert']
+assert re.findall(r'<kbd>(.*?)</kbd>',html.split('id="quickHeader"',1)[1].split('</button>',1)[0])==['Ctrl+V']
+assert 'navigator.clipboard.readText' not in html
 help=html.split('id="gearPasteHelp">',1)[1].split('</p>',1)[0]
 assert re.findall(r'<kbd>(.*?)</kbd>',help)==['Ctrl+Alt+C','Ctrl+V']
-print(f'PASS: scoped copy/paste shortcut contrast {ratio:.2f}:1; bronze F9 styles preserved')
+print(f'PASS: scoped copy/paste shortcut contrast {ratio:.2f}:1; bronze Quick Appraisal paste badge preserved')

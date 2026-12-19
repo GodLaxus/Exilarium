@@ -209,3 +209,53 @@ shortcut palettes, budget handling, trade code or rollout gates.
 **Normalization and fallback.** Uses the common primaryValue units to divide Chaos and Divine by Exalted; no assumption that Exalted is the response base. Shows PoE Ninja, the league, and when the snapshot was retrieved; no underlying market-update timestamp is promised. On 429, network/CORS blocks, malformed payload or failed local writes, retain the last saved rates and offer manual override. A refresh saves rates only; unsaved inventory or spending-limit edits are retained in the form, not committed. Mid-fetch profile, league and manual edits invalidate the result. No schema-v3 format or key changed; the wallet continues to use its existing feed provenance, while provider/league/fetch time are optional metadata in the existing local rates cache. Backups still include the numeric rates but not the separate rate cache. The launcher origin starts with its own browser storage; manually export/import before switching if the user wants to copy data. Native Exalted/Chaos/Divine trade searches still work with zero/unavailable rates; Equivalent retains its existing trade-site behavior.
 
 **Status.** Exilarium remains 0.4.2-alpha · Build 0042.03 · HOLD. No 0.4.3 or 0.5 launch.
+
+### Quick appraisal keyboard follow-up (HOLD)
+F9 remains a focused-page shortcut; Alt+Shift+J and the header button use the
+same one-time read. Empty, invalid, unavailable and denied clipboard cases open
+the item box with an inline Ctrl+V fallback. The app checks copied text before
+replacing the input and ignores stale reads after a manual edit, profile change
+or leaving the appraisal view. No clipboard polling, Windows overlay, game
+injection, market integration change, or profile schema change. Browser shortcuts
+reserved by the OS or browser cannot be overridden when they are not delivered
+to the page. The original F9 handler worked in control Chromium with a focused
+page and approved clipboard access; that does not establish the user's original
+failure mode on Windows.
+
+### Paste-first Quick Appraisal and direct comparable searches (HOLD)
+Quick Appraisal now consumes a genuine page paste event containing one parseable
+English game item. That replaces the previous item and appraises immediately,
+without calling Clipboard API read methods. Normal text, partial/non-item input
+and multi-item blocks keep the browser's usual paste behavior. Dedicated Gear
+and Crafting item inputs retain their own paste purpose. The header action opens
+the appraisal view and replaces the old shortcut label with Ctrl+V.
+
+Find comparables now opens the official trade results with a normal link and no
+intermediate optimizer click. Its query uses the pasted item's category rather
+than the chosen equipment comparison slot. It retains the independent comparison
+mode: approved stat bounds in an AND group, exact known base and rarity (and
+unique name where appropriate), with no wallet or required-level cap. A copied
+Magic display name is not automatically treated as the base; resolve a known
+same-class base when possible and omit the type constraint when unconfirmed.
+No live listing API, scraping, background autofetch, or optimizer/profile schema
+changes. Optional listing import still supplies in-app pricing estimates.
+
+### Broad and exact comparable searches (HOLD)
+Quick Appraisal defaults to the pasted item's class and omits `type`. Exact base
+includes the same category plus a confirmed `type`; exact mode is unavailable for
+unconfirmed one-line Magic names. Charms retain the verified exact-base-only
+fallback because the existing query builder has no verified broad charm class.
+Base matching does not implicitly lock a Unique item name. Neither mode inherits
+the equipment comparison slot, budget cap, or level cap.
+
+The preview beside Find comparables lists the active mode, rarity, league and
+selected verified stat filters. Each new appraisal starts with up to two relevant
+available filters, weighted by a conservative per-stat preset plus the current
+build preferences. This is not a claim about which mod has the highest market
+value. Affix-level checkboxes apply only to supported source-qualified rolls; other
+supported metrics have separate controls. Unsupported modifier IDs remain manual.
+Changes update both links immediately without leaving the page, resetting
+disclosures, or replacing the saved optimizer draft. Search selections reset on a
+different pasted item. Raw item text collapses after a successful appraisal, while
+the character line identifies the active profile, archetype and character level.
+No storage/schema, trade API, or deployment changes.

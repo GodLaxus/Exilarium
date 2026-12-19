@@ -327,3 +327,34 @@ Build 0042.03 — Wallet-first Preferences + opt-in PoE Ninja (HOLD)
   identical HTML and returned HTTP 200 with valid normalized PoE Ninja rates
   for Conquerors of Wraeclast. These were manual compatibility checks; the
   regression suites do not make upstream market calls.
+
+Quick appraisal keyboard follow-up — 0.4.2-alpha · Build 0042.03 · HOLD
+- Chromium control test: the previous F9 handler worked with a focused browser
+  and granted clipboard access, so an app-wide F9 regression was not reproduced.
+- Changed build: focused F9, Alt+Shift+J, and the header action appraise copied
+  item text. Inline fallback tested for blocked/unavailable, empty, and non-item
+  clipboard text. Native Ctrl+V recovers a blocked read. Rejected or late reads
+  do not overwrite the draft. No global Windows/game hotkey.
+
+Paste-first Appraisal — 0.4.2-alpha · Build 0042.03 · HOLD
+- Native Ctrl+V exercised in Chromium, including unrelated filter input and
+  a second copied item replacing the first. Standalone HTML tested against the
+  shared paste event with Clipboard API unavailable; Shift+Insert uses that
+  browser paste event. Partial/multiple items and regular text are not intercepted.
+- One click opens a locally decoded official-trade URL for the appraised item,
+  without overwriting an existing optimizer draft or making any live trade
+  request in tests. Covers dagger/bow class isolation, exact and unconfirmed
+  Magic bases, amulet stat IDs, and corrupted ring handling.
+- Dedicated Gear/Crafting paste destinations, known scope and checkout behavior
+  remain untouched. No new clipboard-read permission or in-game input automation.
+
+Broad/exact comparables — 0.4.2-alpha · Build 0042.03 · HOLD
+- Chromium: broad category-only link by default; exact base opt-in and toggle
+  back; decoded bow/amulet/ring query category, AND group and preserved rarity.
+- Verified Life and Mana regeneration are selected for the sample amulet; toggling
+  Life off and Cold resistance on changes both official links, retains the
+  disclosure, and leaves the optimizer draft unchanged. Unmapped crit is shown
+  as unverified, not silently added. Exact stays disabled for an unconfirmed
+  Magic base. Preview and character labeling are visible; raw text closes
+  automatically, but remains available under Manually edit item text.
+- Verified the one-click link with a local mock, not live trade results.

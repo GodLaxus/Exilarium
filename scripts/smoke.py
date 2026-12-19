@@ -103,7 +103,7 @@ with sync_playwright() as p:
     assert active()['filters']['aps']==1.9
     assert page.evaluate('pendingFilter===null')
     go('app');loc('#appExample').click();assert loc('#appSummary .community-verdict').is_visible()
-    loc('#appraise').click();assert not active()['recent']
+    loc('#appraise').evaluate("el=>el.closest('details').open=true");loc('#appraise').click();assert not active()['recent']
     go('market');loc('#marketExample').click()
     assert 'Example listings' in loc('#marketSummary').inner_text()
     assert not loc('#saveMarketSet').is_enabled()

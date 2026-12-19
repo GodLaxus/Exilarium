@@ -15,6 +15,12 @@ Open `index.html` in your browser. No install or account is needed for the stand
 - **Search Optimizer and Market intelligence:** Generate filters for the official trade site and compare manually imported listings. Record purchases and sales separately in the Trade Ledger.
 - **Preferences & backup:** Edit your wallet, switch between saved profiles, and use the converter. Budget rules, manual rates, build priorities, and backup tools are tucked away until needed.
 
+### Quick appraisal shortcut
+
+Hover the item in PoE 2 and press **Ctrl+Alt+C**. Switch to Exilarium and press **Ctrl+V** or **Shift+Insert**. A valid item paste replaces the last item and appraises it immediately; there is no clipboard-read permission or global game hotkey. Dedicated gear and crafting item boxes still accept their own input.
+
+Click **Find comparables** to open official trade. **Any [item class]** is the default; choose **Exact base** to narrow to a confirmed base when supported. The preview shows the class/base, rarity, league, and selected stats. Up to two verified stat filters start selected; toggle them under **Prefixes, suffixes & tiers**. Unknown Magic bases and unverified stat IDs are not guessed. Exilarium doesn't fetch listings in the background; importing listings is optional if you want a local estimate.
+
 ### Update without losing profiles
 
 Before switching to a new copy or the local launcher, open your old app and export all profiles from **Preferences & backup → Advanced / Backup**. Older builds may call this section **Data backup & migration**. In the new copy, use **Import backup or 2.x ledger**. A full backup replaces the profiles in the open copy after confirmation; verify your items and settings before deleting anything. Keep backups private.
