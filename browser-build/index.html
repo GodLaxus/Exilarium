@@ -3390,7 +3390,6 @@ function mountTradeGrids(){
  link.hidden=!tradePrefillEnabled;
  $('refinePrefillHelp').hidden=!tradePrefillEnabled;
  if(tradePrefillEnabled){
-  updateTradePrefill();
   link.addEventListener('click',e=>{
    if(updateTradePrefill())return;
    if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)void copyTradeCriteria({prefillUnavailable:true});
