@@ -64,7 +64,7 @@
     [['Constraint check',r=>r.comparison?.outcome||r.outcome||'Not checked'],['Asking price',r=>r.price?.amount!=null?number(r.price.amount)+' '+r.price.currency:'Not checked'],['Life Δ',r=>delta(r,'life')],['Fire / Cold / Lightning Δ',r=>group(r,['fire','cold','lightning'])],['Str / Dex / Int Δ',r=>group(r,['str','dex','int'])],['Mana / Regen Δ',r=>group(r,['mana','manaRegen'])],['League',r=>r.league||'Not recorded'],['Saved date',r=>r.date||r.savedAt||'Not recorded']].map(([label,get])=>'<tr><th scope="row">'+label+'</th>'+items.map(r=>'<td>'+esc(get(r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
    return '<p class="field-hint">Compared with '+esc(s.shortlistBaseline||'the same equipped slot')+'. Saved filters can be copied for manual entry.</p>'+matrix+
     (items.length>1?'<div class="up-shortlist-picker">'+select('shortlistView','Saved candidate',items.map(r=>[r.id,r.candidate?.name||'Candidate']),s.shortlistView||items[0].id)+'</div>':'')+'<ul class="up-shortlist up-saved-cards">'+items.map(r=>{
-    const id=r.id,name=r.name||r.item?.name||r.candidate?.name||'Saved candidate',url=s.experimentalTrade&&r.url&&validSavedPrefilled(r.url,r.league)?r.url:null;
+    const id=r.id,name=r.name||r.item?.name||r.candidate?.name||'Saved candidate';
     const amt=r.price?.amount??r.askingPrice?.amount,unit=r.price?.currency??r.askingPrice?.currency;
     const savedDate=String(r.date||r.savedAt||'');
     const statusText=r.outcome||r.status||r.comparison?.outcome;
@@ -73,7 +73,6 @@
      (r.league?'<small>League: '+esc(r.league)+'</small>':'')+(savedDate?'<small>Saved: <time datetime="'+esc(savedDate)+'">'+esc(savedDate)+'</time></small>':'')+
      (typeof statusText==='string'?'<small>'+esc(statusText)+'</small>':'')+'<small>Life Δ '+esc(delta(r,'life'))+' · Mana regen Δ '+esc(delta(r,'manaRegen'))+'</small>'+'</div><div class="up-actions">'+
      btn('copySavedFilters','Copy saved filters',{id})+
-     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Reopen experimental Trade link <span class="up-sr">(opens in new tab)</span></a>':'')+
      btn('editSaved','Edit a copy',{id})+btn('removeCandidate','Remove',{id})+'</div></li>';
    }).join('')+'</ul>';
  }
@@ -103,16 +102,14 @@
     '<a href="'+esc(s.plainTradeHref)+'" target="_blank" rel="noopener noreferrer">Open official PoE 2 Trade</a>'+
     btn('editTrade','Edit all filters',{disabled:!s.equipped||!!s.sample})+'</div>'+
     '<p class="field-hint">Enter copied filters on official Trade. The plain link does not apply them.</p>'+
-    (!s.sample?'<label class="up-checkbox"><input type="checkbox" data-up-experimental'+checked(s.experimentalTrade)+'>Enable experimental prefilled Trade links (unofficial, this page session only)</label>':'')+
-    (!s.sample&&s.experimentalTrade?btn('openExperimental','Open experimental prefilled Trade',{disabled:!s.equipped}):'')+
-    (Number.isSafeInteger(s.tradeCount)?'<p class="field-hint">'+s.tradeCount+' filters in the outgoing Trade query.</p>':'')+
+    (Number.isSafeInteger(s.tradeCount)?'<p class="field-hint">'+s.tradeCount+' filters ready for manual entry.</p>':'')+
     (s.exclusions?.length?'<details data-up-details="exclusions"><summary>Not sent to Trade ('+s.exclusions.length+')</summary>'+errors(s.exclusions)+'</details>':'')+
     comparison(s)+'<details data-up-details="shortlist"><summary>Shortlist · '+(s.shortlistTotal??s.shortlist?.length??0)+' of 3</summary>'+shortlist(s)+'</details></article>';
  }
  function mount({home:homeNode,app:appNode},{get,action}){
    if(typeof get!=='function'||typeof action!=='function')throw TypeError('UpgradeUI requires state and action functions');
    const roots=[[homeNode,home],[appNode,app]].filter(([el])=>el);
-   const selector='[data-up-action],[data-up-config],[data-up-baseline],[data-up-suggestion],[data-up-experimental]';
+   const selector='[data-up-action],[data-up-config],[data-up-baseline],[data-up-suggestion]';
    function render(){
      const s=get()||{};
      for(const [el,draw] of roots){
@@ -132,7 +129,6 @@
      });
      el.addEventListener('change',e=>{
        const i=e.target;
-       if(i.matches?.("[data-up-experimental]")){action("toggleExperimental",{value:i.checked});return;}
        if(!i.matches?.('[data-up-config],[data-up-baseline],[data-up-suggestion]')||i.validity?.badInput)return;
        const value=i.type==='checkbox'?i.checked:i.type==='number'?(i.value===''?null:i.valueAsNumber):i.value;
        if(typeof value==='number'&&!Number.isFinite(value))return;

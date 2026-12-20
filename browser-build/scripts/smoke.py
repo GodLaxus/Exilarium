@@ -212,18 +212,15 @@ with sync_playwright() as p:
     h('#fpriceCurrency').select_option('chaos')
     assert h('#f_budget').input_value()==''
     h('#f_budget').fill('3')
-    h('#tradeExperimental').check()
-    h('#openTrade').click()
-    assert h('#tradeLink').is_visible()
-    assert handoff.evaluate('window.testTradeURL')==h('#tradeLink').get_attribute('href')
-    assert handoff.evaluate('T.query(P().filters).filters.trade_filters.filters.price')=={'option':'chaos','max':3}
-    h('#fleague').fill('../bad');h('#openTrade').click()
+    h('#copyRefineFilters').click()
+    assert 'Buyout price: Chaos Orb only · Max 3' in handoff.evaluate('filterText(P().filters)')
+    h('#fleague').fill('../bad');h('#copyRefineFilters').click()
     assert h('#fleague').get_attribute('aria-invalid')=='true'
-    assert h('#tradePreflightFallback').is_visible()
-    assert h('#manualTradeLink').get_attribute('href')=='https://www.pathofexile.com/trade2'
+    assert 'Cannot copy filters' in h('#refineTradeNote').inner_text()
+    assert h('#plainRefineTradeLink').get_attribute('href')=='https://www.pathofexile.com/trade2/search/poe2'
     h('#resetHandoff').click()
-    assert h('#fbase').input_value()=='Phantom Kris' and not h('#tradePreflightFallback').is_visible()
+    assert h('#fbase').input_value()=='Phantom Kris' and not h('#refineTradeNote').inner_text()
     assert not handoff_errors,handoff_errors
-    print('PASS browser: real dagger save and handoff, exact URL, invalid-field fallback and reset')
+    print('PASS browser: real dagger save and handoff, manual filters, invalid-field feedback and reset')
     handoff.close()
     browser.close()

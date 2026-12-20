@@ -53,14 +53,24 @@ function directed(row,rawBase,rawQuote) {
   return {id,...nameFor(id),quoteId,quoteName:quote.name,quoteNameKnown:quote.nameKnown,
     price,low,high,baseVolume:amounts[0],quoteVolume:amounts[1]};
 }
+function marketPair(row) {
+  if(!Array.isArray(row?.market_pair)||row.market_pair.length!==2)return null;
+  const [a,b]=row.market_pair;
+  if(!metadata(a)||!metadata(b)||a===b||typeof row.market_id!=='string')return null;
+  return row.market_id===a+'|'+b||row.market_id===b+'|'+a?[a,b]:null;
+}
+function hasTradeVolume(row) {
+  const pair=marketPair(row);
+  const volumes=pair&&quantity(row,'volume_traded',...pair);
+  return !!volumes&&rate(volumes[1]/volumes[0])&&rate(volumes[0]/volumes[1]);
+}
 function pickItems(markets,league) {
   const trusted=new Map(), seen=new Set(), invalid=new Set();
   for(const row of markets){
-    if(row?.league!==league||!Array.isArray(row.market_pair)||row.market_pair.length!==2)continue;
-    const [a,b]=row.market_pair;
-    if(!metadata(a)||!metadata(b)||a===b)continue;
-    const ids=typeof row.market_id==='string'?row.market_id.split('|'):[];
-    if(ids.length!==2||!ids.includes(a)||!ids.includes(b))continue;
+    if(row?.league!==league)continue;
+    const pair=marketPair(row);
+    if(!pair)continue;
+    const [a,b]=pair;
     const key=[a,b].sort().join('|');
     if(seen.has(key)){trusted.delete(key);invalid.add(key);continue;}
     seen.add(key);
@@ -199,4 +209,4 @@ function stageItems(items) {
   return items.map(r=>({...select(r,['id','name','nameKnown','quoteId','quoteName','quoteNameKnown','price','low','high','baseVolume','quoteVolume','observedAt']),
     history:r.history.map(p=>select(p,['time','value','low','high','baseVolume','quoteVolume']))}));
 }
-module.exports={pickItems,validItems,validSeries,nextSeries,addItems,edgeKey,rangeOk,validHistory,stageItems};
+module.exports={hasTradeVolume,pickItems,validItems,validSeries,nextSeries,addItems,edgeKey,rangeOk,validHistory,stageItems};

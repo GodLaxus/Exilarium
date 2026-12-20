@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const {config, isView, PUBLIC_SCHEMA, PROVIDER} = require('./ggg-market.cjs');
+const {config, isView, validTradeLeagues, PUBLIC_SCHEMA, PROVIDER} = require('./ggg-market.cjs');
 const {stageStatic} = require('./stage-static.cjs');
 const {publicView} = require('./ggg-public-view.cjs');
 const {releasePolicy} = require('./ggg-pages-policy.cjs');
@@ -11,7 +11,7 @@ function stage({src, destination, revision, cfg, marketFile, requireMarket=false
   if (cfg.allowed && marketFile && fs.existsSync(marketFile)) {
     const stat = fs.lstatSync(marketFile);
     if (!stat.isFile() || stat.size > 1_000_000) throw Error('Invalid public snapshot file.');
-    const {schema, provider, league, attribution, views, status} = JSON.parse(fs.readFileSync(marketFile,'utf8'));
+    const {schema, provider, league, attribution, views, status, tradeLeagues, tradeLeaguesObservedAt} = JSON.parse(fs.readFileSync(marketFile,'utf8'));
     if (schema !== PUBLIC_SCHEMA || provider !== PROVIDER || league !== cfg.league || attribution !== cfg.attribution ||
       !Array.isArray(views) || views.length > 1 ||
       views.some(v=>v?.category !== 'Currency' || !isView(v, league))) {
@@ -22,7 +22,11 @@ function stage({src, destination, revision, cfg, marketFile, requireMarket=false
       // such as ETags, retry timers, source responses or the approval reference.
       const view=publicView(views[0]);
       const observed=status?.lastAttemptAt;
-      market={schema,provider,league,attribution,views:[view],...(typeof observed==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(observed)?{status:{lastAttemptAt:observed}}:{})};
+      // League discovery is optional metadata; keep serving a valid price
+      // snapshot if the independent activity hint is missing or invalid.
+      market={schema,provider,league,attribution,views:[view],
+        ...(validTradeLeagues(tradeLeagues,tradeLeaguesObservedAt)?{tradeLeagues,tradeLeaguesObservedAt}:{}),
+        ...(typeof observed==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(observed)?{status:{lastAttemptAt:observed}}:{})};
     }
   }
   if(requireMarket&&!market)throw Error('Validated official GGG data unavailable; the running Pages build was not replaced.');

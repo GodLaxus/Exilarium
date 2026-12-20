@@ -181,3 +181,42 @@ test('item 24-hour and 7-day anchors and a 30-day core pair anchor survive stage
  assert.ok(M.isView(ready.view,cfg.league));
  assert.ok(Buffer.byteLength(JSON.stringify(M.publicSnapshot(ready,cfg.attribution)))<1_000_000);
 });
+
+test('Trade league activity comes from validated completed-hour PoE2 markets independently of the Economy view',async()=>{
+ const a='The Next Dawn',b='Hardcore The Next Dawn';
+ const hits=[...pairs(),row('chaos','exalted',1,55,a),row('divine','exalted',1,77,b),
+   row('chaos','exalted',1,2,'Hardcore SSF '+a),row('chaos','exalted',1,2,'HCSSF '+a),row('chaos','exalted',1,2,'Solo Self-Found '+a),
+   row('chaos','exalted',0,77,'No Volume'),
+   {...row('chaos','exalted',1,2,'Bad Pair'),market_id:'bad'},
+   row('chaos','exalted',1,2,'<script>bad</script>')];
+ const first=await run(latest(cursor,hits));
+ const firstDoc=M.publicSnapshot(first,cfg.attribution);
+ assert.deepEqual(firstDoc.tradeLeagues,[b,'Standard',a]);
+ assert.equal(firstDoc.tradeLeaguesObservedAt,firstDoc.views[0].fetchedAt);
+ assert.equal(firstDoc.views[0].league,'Standard');
+ const j=first.cursor, now=stamp+2*H;
+ const second=await run(latest(j,[row('chaos','exalted',1,4,'Later Dawn')]),first,now);
+ const doc=M.publicSnapshot(second,cfg.attribution);
+ assert.equal(doc.views[0].fetchedAt,firstDoc.views[0].fetchedAt);
+ assert.equal(doc.views[0].stale,true);
+ assert.deepEqual(doc.tradeLeagues,['Later Dawn',b,'Standard',a]);
+ assert.equal(doc.tradeLeaguesObservedAt,iso((j+3600)*1000));
+ const n=second.cursor;
+ for(const fetcher of [()=>response(n+3600,[]),()=>new Response(null,{status:503}),()=>response(n+7200,hits)]){
+   const interrupted=M.publicSnapshot(await run(fetcher,second,now+H),cfg.attribution);
+   assert.deepEqual(interrupted.tradeLeagues,doc.tradeLeagues);
+   assert.equal(interrupted.tradeLeaguesObservedAt,doc.tradeLeaguesObservedAt);
+ }
+ const laterCursor=n+48*3600;
+ const next=await run(latest(laterCursor,[row('chaos','exalted',1,4,'Later Dawn')]),{...second,cursor:laterCursor},now+49*H);
+ assert.deepEqual(M.publicSnapshot(next,cfg.attribution).tradeLeagues,['Later Dawn']);
+});
+test('unsupported or duplicated Trade names and invalid timestamps are rejected',()=>{
+ const names=['Standard','Hardcore The Next Dawn'], at=iso((cursor+3600)*1000);
+ assert.ok(M.validTradeLeagues(names,at,(cursor+3600)*1000));
+ for(const bad of [[],['HCSSF'],['SSF The Next Dawn'],['Standard','standard'],['<unsafe>'],['Standard '],Array.from({length:33},(_,i)=>'League '+i)]){
+   assert.ok(!M.validTradeLeagues(bad,at,(cursor+3600)*1000), JSON.stringify(bad));
+ }
+ assert.ok(!M.validTradeLeagues(names,at,cursor*1000));
+ assert.ok(!M.validTradeLeagues(names,iso((cursor+1800)*1000),(cursor+3600)*1000));
+});

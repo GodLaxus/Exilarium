@@ -1,0 +1,31 @@
+Item Class: Daggers
+Rarity: Rare
+Demon Slicer
+Charged Dirk
+--------
+Quality: +15% (augmented)
+Physical Damage: 72-208 (augmented)
+Lightning Damage: 3-21 (lightning)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.79 (augmented)
+--------
+Requires: Level 58, 66 Dex, 47 Int
+--------
+Item Level: 78
+--------
+18% increased Physical Damage (rune)
+--------
+{ Prefix Modifier "Wicked" — Damage, Physical, Attack }
+92% increased Physical Damage
+{ Prefix Modifier "Tempered" — Damage, Physical, Attack }
+Adds 21 to 37 Physical Damage
+{ Prefix Modifier "Hunter's" — Attack }
++128 to Accuracy Rating
+{ Suffix Modifier "of Destruction" — Critical }
++16% to Critical Damage Bonus
+{ Suffix Modifier "of Renown" — Attack, Speed }
+5% increased Attack Speed
+{ Suffix Modifier "of the Phantom" — Attribute }
++17 to Dexterity
+--------
+Impales inflicted with this Weapon are Electrified (enchant)

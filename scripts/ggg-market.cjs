@@ -8,6 +8,7 @@ const VIEW_SCHEMA = 'exilarium-poe-ninja-market-v1'; // Existing renderer envelo
 const PROVIDER = 'ggg-currency-exchange';
 const HOUR = 3_600_000, SECONDS = 3600, MAX = 24 * 1024 * 1024, MAX_TOTAL = 48 * 1024 * 1024, LIMIT = 4;
 const CORE_PAIR_POINTS = 744;
+const TRADE_LEAGUE_LIMIT = 32, TRADE_LEAGUE_WINDOW = 48 * HOUR;
 const ORIENT = [['chaos','exalted'],['divine','exalted'],['divine','chaos']];
 const NAMES = {chaos:'Chaos Orb', divine:'Divine Orb'};
 const iso = ms=>new Date(ms).toISOString(), floor = ms=>Math.floor(ms/HOUR)*SECONDS;
@@ -37,6 +38,39 @@ function validPairs(pairs) {
 function windowTime(s) {
   const n=typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:00:00\.000Z$/.test(s)?Date.parse(s):NaN;
   return tick(n/1000)&&iso(n)===s?n:NaN;
+}
+const tradeLeagueOk=s=>leagueOk(s)&&s===s.trim()&&!/\b(?:hcssf|ssf|solo[ -]+self[ -]+found)\b/i.test(s);
+const leagueKey=s=>s.toLowerCase();
+const leagueOrder=(a,b)=>a===b?0:a<b?-1:1;
+function validTradeLeagues(names,observedAt,max=Date.now()) {
+  return Array.isArray(names)&&names.length>0&&names.length<=TRADE_LEAGUE_LIMIT&&
+    names.every(tradeLeagueOk)&&new Set(names.map(leagueKey)).size===names.length&&windowTime(observedAt)<=max;
+}
+function validTradeLeagueState(state) {
+  const {tradeLeagueSeen,tradeLeaguesObservedAt,cursor}=state;
+  if(tradeLeagueSeen===undefined&&tradeLeaguesObservedAt===undefined)return true; // pre-extension cache
+  if(!Array.isArray(tradeLeagueSeen)||
+     !tradeLeagueSeen.every(row=>row&&Object.keys(row).length===2&&tradeLeagueOk(row.name)))return false;
+  if(!validTradeLeagues(tradeLeagueSeen.map(r=>r.name),tradeLeaguesObservedAt,cursor*1000))return false;
+  const end=windowTime(tradeLeaguesObservedAt);
+  return tradeLeagueSeen.every(r=>windowTime(r.observedAt)>end-TRADE_LEAGUE_WINDOW&&windowTime(r.observedAt)<=end);
+}
+// Currency Exchange proves recent trade activity only, not league eligibility.
+// Use the existing PoE2 digest across leagues, even when the selected Economy
+// league has no eligible pair in this hour. Retain sparse variants for 48 hours.
+function updateTradeLeagueActivity(state,markets,end) {
+  if(end<windowTime(state.tradeLeaguesObservedAt))return;
+  const observedAt=iso(end), found=new Map();
+  for(const row of markets){
+    const name=row?.league;
+    if(!tradeLeagueOk(name)||!X.hasTradeVolume(row))continue;
+    const key=leagueKey(name), previous=found.get(key);
+    if(!previous||leagueOrder(name,previous.name)<0)found.set(key,{name,observedAt});
+  }
+  if(!found.size)return; // Failed, empty, SSF-only or otherwise untrusted observations do not advance activity.
+  for(const row of state.tradeLeagueSeen||[])if(windowTime(row.observedAt)>end-TRADE_LEAGUE_WINDOW&&!found.has(leagueKey(row.name)))found.set(leagueKey(row.name),row);
+  state.tradeLeagueSeen=[...found.values()].sort((a,b)=>leagueOrder(b.observedAt,a.observedAt)||leagueOrder(a.name,b.name)).slice(0,TRADE_LEAGUE_LIMIT);
+  state.tradeLeaguesObservedAt=observedAt;
 }
 const volumeFor=(pairs,id)=>pairs.find(p=>p.base===id&&p.quote==='exalted');
 function isView(v, league) {
@@ -86,7 +120,7 @@ function blank(league, now) {
 }
 function stateFrom(prior, league, now) {
   if(!prior)return blank(league,now);
-  if(!(prior.schema===STATE_SCHEMA&&leagueOk(prior.league)&&tick(prior.cursor)&&
+  if(!(prior.schema===STATE_SCHEMA&&leagueOk(prior.league)&&tick(prior.cursor)&&validTradeLeagueState(prior)&&
     (prior.etag===null||etag(prior.etag))&&Number.isSafeInteger(prior.failures)&&prior.failures>=0&&prior.failures<=12&&
     Number.isSafeInteger(prior.backoffUntil)&&prior.backoffUntil>=0&&
     [null,'string'].includes(prior.lastAttemptAt===null?null:typeof prior.lastAttemptAt)&&
@@ -166,8 +200,10 @@ async function readJson(response,budget) {
   return raw;
 }
 function publicSnapshot(state,attribution) {
+  const tradeLeagues=(state.tradeLeagueSeen||[]).map(r=>r.name);
   return {schema:PUBLIC_SCHEMA,provider:PROVIDER,league:state.league,attribution,views:state.view?[state.view]:[],
-    status:{lastAttemptAt:state.lastAttemptAt}};
+    status:{lastAttemptAt:state.lastAttemptAt},
+    ...(validTradeLeagues(tradeLeagues,state.tradeLeaguesObservedAt,state.cursor*1000)?{tradeLeagues,tradeLeaguesObservedAt:state.tradeLeaguesObservedAt}:{})};
 }
 async function collect({cfg,prior,startAtLatest=false,fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms))}) {
   if(!cfg.allowed)throw Error('Deployment and GGG publication approval are required.');
@@ -206,6 +242,7 @@ async function collect({cfg,prior,startAtLatest=false,fetcher=fetch,clock=Date.n
       const items=X.pickItems(raw.markets,cfg.league);
       if(items.length)state.view=createView(state,items,requested*1000,raw.next_change_id*1000);
       else mark('No eligible exchange items traded in the latest checked hour; showing the previous observation.');
+      updateTradeLeagueActivity(state,raw.markets,raw.next_change_id*1000);
       // The official next cursor confirms this nonempty hour was read, even if no tracked pair traded.
       state.cursor=raw.next_change_id;state.etag=null;state.failures=0;
       if(advertised)break;
@@ -223,4 +260,4 @@ async function main(){
   console.log(state.view?'Prepared one normalized GGG currency observation.':'No current GGG currency observation to publish.');
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={config,collect,publicSnapshot,isView,pickPairs,rateDelay,PUBLIC_SCHEMA,PROVIDER,RATE_SCHEMA};
+module.exports={config,collect,publicSnapshot,isView,validTradeLeagues,pickPairs,rateDelay,PUBLIC_SCHEMA,PROVIDER,RATE_SCHEMA};

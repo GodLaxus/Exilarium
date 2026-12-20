@@ -13,7 +13,8 @@ function cacheState(state) {
   // The cache is readable by repo readers/PR workflows on GitHub. Store only
   // allowed public facts, cursor/ETag/backoff and chart history. No private
   // config, request/response records, raw GGG payloads, or credentials.
-  return {...select(state,['schema','league','cursor','etag','backoffUntil','failures']),
+  return {...select(state,['schema','league','cursor','etag','backoffUntil','failures','tradeLeaguesObservedAt']),
+    ...(state.tradeLeagueSeen?{tradeLeagueSeen:state.tradeLeagueSeen.map(r=>select(r,['name','observedAt']))}:{}),
     lastAttemptAt:ms(state.lastAttemptAt),view:state.view?publicView(state.view):null,
     series:projection(state.series,series=>series.map(p=>select(p,['time','value']))),
     pairSeries:projection(state.pairSeries||{},points),exchangeSeries:projection(state.exchangeSeries||{},points)};

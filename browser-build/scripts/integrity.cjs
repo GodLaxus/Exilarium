@@ -1,6 +1,6 @@
 'use strict';
 // Direct tests of production query / storage modules, no live trade API calls.
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),zlib=require('node:zlib');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8'),scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),ui=scripts.at(-1);
 const ctx=vm.createContext({console,TextEncoder,TextDecoder,Blob,DecompressionStream,atob,btoa,structuredClone,URL});
 for(const code of scripts.slice(0,-1))vm.runInContext(code,ctx);
@@ -27,7 +27,6 @@ test('Duplicate, pseudo and malformed stat rows fail closed; min/max comparison 
  assert.throws(()=>T.query({...f,statRows:[{...row,min:-1}]}),/finite/);
  assert.throws(()=>T.query({...f,mode:'compare',statRows:[{...row,max:99}]}),/Minimum/);
  assert.deepEqual(plain(T.query({...f,mode:'compare',statRows:[{...row,min:null,max:120}]})).stats[0].filters[0].value,{max:120});
- assert.throws(()=>T.mapFromQuery({stats:[{type:'and',filters:[{id:'pseudo.pseudo_total_life'}]}]},'+100 to maximum Life'),/exactly one/);
 });
 test('Native currency caps are explicit, conservative, and require known rate',()=>{
  for(let [cur,rate,cap] of [['exalted',null,40],['chaos',12,3.333333],['divine',250,.16]]){
@@ -38,8 +37,7 @@ test('Native currency caps are explicit, conservative, and require known rate',(
  assert.throws(()=>T.query({...f,priceCurrency:'chaos',priceRate:0}),/exchange rate/);
  assert.throws(()=>T.query({...f,priceCurrency:'gold'}),/Unsupported/);
  assert.equal(T.query({...f,mode:'compare',priceCurrency:'divine'}).filters.trade_filters,undefined);
- const gen=T.url({...f,priceCurrency:'divine',priceRate:250});assert.deepEqual(JSON.parse(zlib.gunzipSync(Buffer.from(new URL(gen).pathname.split('/').at(-1),'base64url'))),plain(T.query({...f,priceCurrency:'divine',priceRate:250})));
- for(let league of ['..','.','Test/league','Test\\league'])assert.throws(()=>T.url({...f,league}),/league/);
+ for(let league of ['..','.','Test/league','Test\\league'])assert.throws(()=>T.leaguePath(league),/league/);
 });
 test('Unknown modifier sources and unverified implicit IDs remain manual; legacy learned mapping waits for review',()=>{
  const p=base().profiles.old;p.protectedStats=['life','dark'];

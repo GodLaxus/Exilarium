@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),{test}=require('node:test');
-const fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib'),path=require('node:path');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../browser-build/index.html'),'utf8');
 const c=vm.createContext({console,URL,TextEncoder,TextDecoder,atob,btoa,structuredClone});
 for(const m of [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].slice(0,-1))vm.runInContext(m[1],c);
@@ -14,13 +14,12 @@ test('fresh appraisal ignores profile budget/level and parsed item level / paste
  assert.deepEqual([f.reqMin,f.level,f.buyoutMin,f.budget,f.listingCap],[null,null,null,null,null]);
  assert.equal(q.filters.req_filters,undefined); assert.equal(q.filters.trade_filters,undefined);
 });
-test('explicit comparison required-level minimum/maximum and selected native buyout bounds survive gzip URL',()=>{
+test('explicit comparison required-level minimum/maximum and selected native buyout bounds survive local validation',()=>{
  const f=`{...${compare},reqMin:40,level:70,budget:200,buyoutMin:1,listingCap:{currency:'chaos',min:0,max:5}}`;
- const plan=run(`T.queryPlan(${f})`),url=run(`T.url(${f})`);
+ const plan=run(`T.queryPlan(${f})`);
  assert.deepEqual(plan.query.filters.req_filters.filters.lvl,{min:40,max:70});
  assert.deepEqual(plan.query.filters.trade_filters.filters.price,{option:'chaos',min:0,max:5});
  assert.equal(plan.count,4);
- assert.deepEqual(JSON.parse(zlib.gunzipSync(Buffer.from(url.split('/').at(-1),'base64url'))),plan.query);
 });
 test('omit unset bounds, retain explicit zero, and keep stock wallet fields out of compare',()=>{
  assert.deepEqual(run(`T.query({...(${compare}),level:0,listingCap:{currency:'equivalent',min:0}}).filters`),{

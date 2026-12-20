@@ -111,7 +111,7 @@ function activeView(){
  let plan=null;try{if(draft)plan=T.queryPlan(draft)}catch{}
  return {active:state.active,sample:state.sample,slot:state.slot,slots:slots.map(id=>({id,label:labels[id],item:real()?P().gear[id]:null})),
   equipped:equipped(),candidate:state.current,options,character:state.character,checkedOnly:state.checkedOnly,suggestions:decideSuggestions(compare??calc(null),draft),
-  comparison:compare,shortlistView:entries.some(e=>e.id===state.shortlistView)?state.shortlistView:null,shortlistBaseline:commonBaseline?.name||null,shortlist:shortlistModel,experimentalTrade,plainTradeHref,shortlistTotal:real()?shortlist().length:0,notice:state.notice,pasteTarget:state.pasteTarget,
+  comparison:compare,shortlistView:entries.some(e=>e.id===state.shortlistView)?state.shortlistView:null,shortlistBaseline:commonBaseline?.name||null,shortlist:shortlistModel,plainTradeHref,shortlistTotal:real()?shortlist().length:0,notice:state.notice,pasteTarget:state.pasteTarget,
   priceOptions:fixedPrice.map(id=>({id,label:T.priceLabels[id]})),tradeCount:plan?.count,exclusions:plan?.excluded??[],
   canSave:real()&&!!state.current&&!!equipped()&&shortlist().length<3,canEquip:real()&&!!state.current};
 }
@@ -166,22 +166,22 @@ function configure(key,value){
 }
 function saveCandidate(){
  if(!real()||!equipped()||!state.current)throw Error('Paste a real candidate first.');
- const saved=state.lastSearch??searchSnapshot(activeDraft()||defaultDraft(),null);
+ const saved=state.lastSearch??searchSnapshot(activeDraft()||defaultDraft());
  const rows=shortlist();
  if(rows.length>=3)throw Error('Your shortlist is full. Remove one item first.');
  const raw=state.current.raw,entry={id:uid(),raw,baselineRaw:rows.find(o=>o.slot===state.slot&&o.baselineRaw)?.baselineRaw||equipped().raw||null,slot:state.slot,price:state.current.price??null,...structuredClone(saved)};
- if(rows.some(x=>x.slot===entry.slot&&x.raw===raw&&x.url===entry.url&&JSON.stringify(x.draft)===JSON.stringify(entry.draft)))throw Error('This candidate is already saved for this slot and search.');
+ if(rows.some(x=>x.slot===entry.slot&&x.raw===raw&&JSON.stringify(x.draft)===JSON.stringify(entry.draft)))throw Error('This candidate is already saved for this slot and search.');
  P().upgradeShortlist=[...rows,entry];
  if(!persist()){P().upgradeShortlist=rows;throw Error('Could not save the shortlist.');}
- show(entry.url?'Candidate and experimental Trade link saved.':'Candidate and manual Trade filters saved.','good');
+ show('Candidate and manual Trade filters saved.','good');
 }
-function rememberSearch(f,url){
+function rememberSearch(f){
  if(!state.active||!real()||!state.tradeLinked||state.statDraft==null)return;
- state.lastSearch=searchSnapshot(f,url);
+ state.lastSearch=searchSnapshot(f);
 }
-function searchSnapshot(f,url){
+function searchSnapshot(f){
  const q=T.queryPlan(f);
- return {query:structuredClone(q.query),draft:structuredClone(f),url,league:f.league,date:new Date().toISOString()};
+ return {query:structuredClone(q.query),draft:structuredClone(f),league:f.league,date:new Date().toISOString()};
 }
 function action(type,data={}){
  try{
@@ -195,7 +195,7 @@ function action(type,data={}){
      state.options={...state.options,priceMax:40,protectRes:true,protectMana:true,manaFloor:42};
      state.character.resistances={fire:86,cold:92,lightning:82};navigate('app');show('Practice example. No profile or shortlist changes.');return;
    }
-   case 'focusPaste':if(state.active&&tab==='app'){readyPaste(state.pasteTarget||'candidate');return;}reset();navigate('app');$('app').querySelector('h1')?.setAttribute('tabindex','-1');$('app').querySelector('h1')?.focus();status('Copy an item in game, then press Ctrl+V here.');return;
+   case 'focusPaste':if(state.active&&(tab==='app'||globalThis.CompendiumWorkspace?.isAppraising())){readyPaste(state.pasteTarget||'candidate');return;}reset();navigate('app');$('app').querySelector('h1')?.setAttribute('tabindex','-1');$('app').querySelector('h1')?.focus();status('Copy an item in game, then press Ctrl+V here.');return;
    case 'setEquipped':readyPaste('equipped');return;
    case 'setCandidate':readyPaste('candidate');return;
    case 'configure':configure(data.key,data.value);break;
@@ -220,19 +220,11 @@ function action(type,data={}){
      tradeRevealOnRender=new Set(['type_filters','trade_filters','req_filters','stats']);
      clearSuggestion();navigate('search');return;
    }
-   case 'toggleExperimental':if(!state.sample)setExperimentalTrade(data.value);return;
    case 'copyFilters':{
      if(!real())return;
      const f=activeDraft()||defaultDraft(),text=filterText(f);
-     state.lastSearch=searchSnapshot(f,null);
+     state.lastSearch=searchSnapshot(f);
      copy(text);return;
-   }
-   case 'openExperimental':{
-     if(!real())return;
-     requireExperimentalTrade();
-     const f=activeDraft()||defaultDraft(),url=T.url(f);
-     state.lastSearch=searchSnapshot(f,url);
-     window.open(url,'_blank','noopener,noreferrer');return;
    }
    case 'copySavedFilters':{
      const row=shortlist().find(r=>r.id===data.id);
@@ -272,7 +264,7 @@ function action(type,data={}){
 controller=ui.mount({home,app:mount},{get:activeView,action});
 const back=document.getElementById('upgradeBackTrade');
 if(back)back.onclick=()=>action('backToUpgrade');
-window.UpgradeSession={routePaste,rememberSearch,reset,render:()=>{if(back)back.hidden=!(state.active&&state.tradeLinked);render()},onDirectTradePaste:reset};
+window.UpgradeSession={routePaste,rememberSearch,reset,isActive:()=>state.active,hasTradeDraft:()=>state.active&&state.tradeLinked,render:()=>{if(back)back.hidden=!(state.active&&state.tradeLinked);render()},onDirectTradePaste:reset};
 document.getElementById('upgradeHomeLegacy').hidden=true;
 window.UpgradeSession.render();
 })();

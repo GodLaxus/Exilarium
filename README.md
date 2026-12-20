@@ -10,11 +10,11 @@ Paste a Path of Exile 2 item, choose which rolls matter, and find comparable lis
 
 ## Try it
 
-1. Open **Appraisal** and choose **Try sample item**, or hover your own item in PoE 2, press `Ctrl+Alt+C`, then paste it into the app.
-2. Check the verified rolls you want the search to include. Rolls marked **Manual** stay out of the trade query.
-3. Select **Find comparables** to open official PoE 2 Trade. **Broad** searches the same item class; **Exact** limits it to the verified base when available.
+1. Open **Trade & Appraisal** and choose **Try sample item**, or hover your own item in PoE 2, press `Ctrl+Alt+C`, then paste it into the app.
+2. Check the verified rolls you want to compare. Rolls marked **Manual** stay out of the copied filters.
+3. Choose **Broad** for the item class or **Exact** for the verified base. Select **Copy filters**, then open official PoE 2 Trade and enter the copied criteria.
 
-The app opens a trade search; it does not fetch listings or guarantee a selling price.
+The official link does not apply filters. The app does not fetch listings or guarantee a selling price.
 
 ## Economy and profiles
 

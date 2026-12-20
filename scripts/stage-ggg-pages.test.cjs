@@ -190,3 +190,23 @@ test('malformed Pages repository identities or conflicting metadata fail closed 
   assert.throws(()=>run('duplicate',config({}),'GodLaxus/exiles-compendium'),/ambiguous relative Pages metadata/);
   assert.equal(fs.existsSync(output('duplicate','index.html')),false);
 }));
+
+test('Pages keeps only validated Trade discovery alongside a stale but valid Economy view',()=>fixture(({run,writeFeed,output})=>{
+ const data={...fakeFeed(),tradeLeagues:['Standard','Hardcore The Next Dawn','The Next Dawn'],tradeLeaguesObservedAt:observed,
+   tradeLeagueSeen:[{name:'test',observedAt:observed}],untrusted:{token:'secret'}};
+ writeFeed(data);
+ assert.equal(run('trade-leagues').market,true);
+ const raw=fs.readFileSync(output('trade-leagues','market/ggg-currency-v1.json'),'utf8');
+ const pub=JSON.parse(raw);
+ assert.deepEqual(pub.tradeLeagues,data.tradeLeagues);
+ assert.equal(pub.tradeLeaguesObservedAt,observed);
+ assert.equal(pub.views[0].fetchedAt,stamp);
+ assert.equal(pub.views[0].stale,true);
+ assert.doesNotMatch(raw,/tradeLeagueSeen|token|secret/);
+ writeFeed({...data,tradeLeagues:['Standard','HCSSF The Next Dawn']});
+ assert.equal(run('bad-trade-leagues').market,true);
+ const without=JSON.parse(fs.readFileSync(output('bad-trade-leagues','market/ggg-currency-v1.json'),'utf8'));
+ assert.equal(without.tradeLeagues,undefined);
+ assert.equal(without.tradeLeaguesObservedAt,undefined);
+ assert.equal(without.views[0].fetchedAt,stamp);
+}));

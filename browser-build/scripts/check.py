@@ -74,7 +74,7 @@ assert 'id="quickHeader"' not in html
 assert 'app' in p.tabs and 'app' in p.ids, 'Quick Appraisal tab must remain'
 assert 'navigator.clipboard.readText' not in html
 help=html.split('id="gearPasteHelp">',1)[1].split('</p>',1)[0]
-assert re.findall(r'<kbd>(.*?)</kbd>',help)==['Ctrl+Alt+C','Ctrl+V']
+assert re.findall(r'<kbd>(.*?)</kbd>',help)==['Ctrl+Alt+C','Ctrl+V','Enter','Shift+Enter']
 print(f'PASS: scoped copy/paste shortcut contrast {ratio:.2f}:1; bronze keycap style and Appraisal tab preserved; header shortcut removed')
 
 # Rebrand guard: browser title, signed-in-independent logo, metadata, and manifest agree.

@@ -26,19 +26,27 @@ with sync_playwright() as pw:
             P().protectedStats = [];
             P().filters = {...C.filters(P()), mode:'upgrade', category:'Dagger',
                 league:'Conquerors of Wraeclast', pdps:154.44, crit:16.8, aps:1.98,
-                budget:null, level:null, statRows:[], manual:['+7 to Maximum Darkness'],
+                budget:null, level:null, statRows:[], manual:['+7 to Maximum Darkness','Item requirements not verified'], unmappedManual:[0],
                 max:{}, locks:{level:true,budget:true}};
             renderFilters();
-            T.url = T.decodeLink = () => { throw new Error('Unexpected unofficial operation'); };
+            if ('url' in T || 'decodeLink' in T) throw Error('Unexpected unofficial operation');
         }""")
         q = page.locator
-        expect(q('#tradeExperimental')).not_to_be_checked()
-        for selector in ('#plainTradeLink', '#plainRefineTradeLink'):
-            expect(q(selector)).to_be_visible()
-            expect(q(selector)).to_have_attribute('href', TRADE)
-        assert q('#plainTradeLink').bounding_box()['y'] < q('#filterFields').bounding_box()['y']
-
-        q('#copyFilters').click()
+        expect(q('#tradeExperimental')).to_have_count(0)
+        expect(q('#plainRefineTradeLink')).to_have_attribute('href', TRADE)
+        expect(q('#tradeExcludedSummary')).to_have_text('1 unmapped · 1 manual-only')
+        expect(q('#refineOtherExcluded')).to_be_hidden()
+        expect(q('#tradeNotSent')).to_contain_text('Item requirements not verified')
+        assert q('#plainRefineTradeLink').evaluate("(a) => a === a.parentElement.firstElementChild")
+        expect(q('#filterPaste')).to_be_hidden()
+        expect(q('#tradeDisclosure')).to_be_hidden()
+        q('.about-legal summary').click()
+        expect(q('#tradeDisclosure')).to_be_visible()
+        q('.about-legal summary').click()
+        if width <= 700:
+            q('.refine-handoff-jump').click()
+            assert q('#refineSearch').bounding_box()['y'] >= 0
+        q('#copyRefineFilters').click()
         first = page.evaluate('navigator.clipboard.readText()')
         assert '154.44' in first and 'Maximum Darkness' not in first
 
@@ -49,16 +57,30 @@ with sync_playwright() as pw:
         assert page.evaluate('navigator.clipboard.readText()') == first
 
         q('#applyFilter').click()
-        expect(q('#advice')).to_contain_text('One filter updated')
-        expect(q('#reopenRefinedTrade')).to_be_hidden()
+        expect(q('#refineTradeNote')).to_have_text('Updated — copy & re-check.')
         q('#copyRefineFilters').click()
         updated = page.evaluate('navigator.clipboard.readText()')
         assert '200' in updated and '154.44' not in updated and 'Maximum Darkness' not in updated
-        q('#copyFilters').click()
-        assert page.evaluate('navigator.clipboard.readText()') == updated
         q('#undoFilter').click()
         q('#copyRefineFilters').click()
         assert page.evaluate('navigator.clipboard.readText()') == first
+        q('#tradeExcludedSummary').click()
+        expect(q('#tradeNotSent')).to_be_focused()
+        omission = q('#tradeNotSent li').filter(has_text='Maximum Darkness')
+        omission.get_by_role('button',name='Copy stat').click()
+        assert page.evaluate('navigator.clipboard.readText()') == '+7 to Maximum Darkness'
+        omission.get_by_role('button',name='Remove note').click()
+        expect(q('#tradeExcludedSummary')).to_have_text('1 manual-only')
+        expect(q('#tradeNotSent')).not_to_contain_text('Maximum Darkness')
+
+        with ctx.expect_page() as pop:
+            q('#plainRefineTradeLink').click()
+        remote=pop.value
+        try:
+            remote.wait_for_load_state('domcontentloaded',timeout=3000)
+        except Exception:
+            pass  # Route intentionally blocks the external network.
+        remote.close()
         assert not errors, errors
         ctx.close()
         print(f'PASS {width}px: early actions, proposal, apply, copy updated filters, undo')

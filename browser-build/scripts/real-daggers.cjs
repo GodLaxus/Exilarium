@@ -1,6 +1,6 @@
 'use strict';
 // Real manually copied user items, no server access or invented listing data.
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),zlib=require('node:zlib');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8'),scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const ctx=vm.createContext({console,TextEncoder,TextDecoder,Blob,DecompressionStream,atob,btoa,structuredClone,URL});
 for(const script of scripts.slice(0,-1))vm.runInContext(script,ctx);
@@ -17,7 +17,7 @@ test('Real Foe Slicer advanced copy: physical/elemental DPS, augmented attribute
  for(const mode of ['upgrade','compare']){const f=T.make(profile(),'off',foe,mode);assert.ok(f.manual.some(t=>/Extracts an additional Impale/.test(t)));assert.ok(f.manual.some(t=>/Gain 27 Mana per enemy killed/.test(t)));assert.ok(T.query(f).filters.equipment_filters.filters.edps);}
 });
 test('Real daggers: URL roundtrip with synthetic currency caps and protected swap losses',()=>{
- for(const x of [vortex,foe])for(const [cur,rate,expected] of [['exalted',null,40],['chaos',12,40],['divine',240,40]]){const f={...T.make(profile(),'main',x),priceCurrency:cur,priceRate:rate},url=new URL(T.url(f)),q=JSON.parse(zlib.gunzipSync(Buffer.from(url.pathname.split('/').at(-1),'base64url')));assert.deepEqual(q,plain(T.query(f)));assert.deepEqual(q.filters.trade_filters.filters.price,{option:cur,max:expected});}
+ for(const x of [vortex,foe])for(const [cur,rate,expected] of [['exalted',null,40],['chaos',12,40],['divine',240,40]]){const f={...T.make(profile(),'main',x),priceCurrency:cur,priceRate:rate},q=plain(T.query(f));assert.deepEqual(q,plain(T.query(f)));assert.deepEqual(q.filters.trade_filters.filters.price,{option:cur,max:expected});}
  let p=profile();p.gear.main=vortex;assert.ok(B.swap(foe,p,'main').risks.some(r=>r.severity==='block'&&r.title.includes('Maximum Darkness')));
  p.gear.main=foe;assert.ok(B.swap(vortex,p,'main').risks.some(r=>r.severity==='block'&&r.title.includes('Mana on kill')));assert.ok(B.swap(vortex,p,'main').risks.some(r=>r.title.includes('Impale')));
 });
@@ -67,7 +67,7 @@ test('Preflight validates path/category/rarity and preserves zero independently 
  assert.equal(f.budget,0);assert.equal(f.priceRate,null);assert.equal(T.query(f).filters.trade_filters.filters.price.max,0);
  assert.equal(T.query({...f,budget:null}).filters.trade_filters,undefined);
  assert.equal(T.query({...f,level:0}).filters.req_filters.filters.lvl.max,0);
- for(const league of ['','../bad','a/b','%2e%2e','..'])assert.throws(()=>T.url({...f,league}),e=>e.field==='fleague');
+ for(const league of ['','../bad','a/b','%2e%2e','..'])assert.throws(()=>T.leaguePath(league),e=>e.field==='fleague');
  assert.throws(()=>T.query({...f,category:'invalid'}),e=>e.field==='fcategory');
  assert.throws(()=>T.query({...f,rarity:'invalid'}),e=>e.field==='frarity');
 });

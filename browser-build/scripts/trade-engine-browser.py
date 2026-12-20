@@ -1,5 +1,3 @@
-import base64
-import gzip
 import json
 import os
 import re
@@ -55,16 +53,12 @@ with sync_playwright() as pw:
             page.locator('#fpriceCurrency').select_option('exalted')
         page.locator('#f_budget').fill('40')
         page.locator('#f_buyoutMin').fill('10')
-        page.locator('#tradeExperimental').check()
-        expected_text = page.locator('#openTrade').inner_text()
-        assert re.match(r'Open experimental prefilled Trade \(\d+ filters\)', expected_text)
-        page.evaluate("window.open=()=>null")
-        page.locator('#openTrade').click()
-        href = page.locator('#tradeLink').get_attribute('href')
-        token = href.rsplit('/',1)[1]
-        wire = json.loads(gzip.decompress(base64.urlsafe_b64decode(token+'='*(-len(token)%4))))
-        expected_count = 1 + int('type' in wire) + int('name' in wire) + sum(len(g['filters']) for g in wire['filters'].values()) + sum(len(g['filters']) for g in wire['stats'])
-        assert expected_text == f'Open experimental prefilled Trade ({expected_count} filters)'
+        page.locator('#copyRefineFilters').click()
+        expect(page.locator('#refineTradeNote')).to_contain_text('Copied')
+        text = page.evaluate('filterText(readFilters({commit:false}))')
+        assert 'Buyout price: Exalted Orb only · Min 10 · Max 40' in text
+        assert 'Attacks per second: Min 1.8 · Max 2.5' in text
+        wire = page.evaluate('T.query(readFilters({commit:false}))')
         assert wire['filters']['trade_filters']['filters']['price'] == {'option':'exalted','min':10,'max':40}
         assert wire['filters']['equipment_filters']['filters']['aps'] == {'min':1.8,'max':2.5}
         assert wire['stats'][0]['filters'] == [
@@ -75,4 +69,4 @@ with sync_playwright() as pw:
         assert not errors, errors
         ctx.close()
     browser.close()
-print('PASS Trade browser, desktop and 390px: unsupported modifier never added; final APS; two affixes, bounds and outbound count')
+print('PASS Trade browser, desktop and 390px: unsupported modifier never added; final APS; two affixes, bounds and manual copy')

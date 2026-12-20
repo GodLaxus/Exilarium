@@ -1,7 +1,6 @@
 """Paste-first Quick Appraisal and the single-click official trade link."""
-import base64, gzip, json, os, re
+import json, os, re
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
@@ -54,11 +53,6 @@ Item Level: 70
 --------
 Corrupted
 '''
-def query(href):
-    path=urlsplit(href).path
-    token=path.rsplit('/',1)[-1];token+='='*((-len(token))%4)
-    return json.loads(gzip.decompress(base64.urlsafe_b64decode(token))),unquote(path.split('/')[-2])
-
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     ctx=browser.new_context(viewport={'width':int(os.getenv('EXILES_COMPENDIUM_WIDTH') or os.getenv('COMPENDIUM_WIDTH','1360')),'height':950},permissions=['clipboard-write'])
@@ -66,7 +60,7 @@ with sync_playwright() as pw:
     def route(r):
         if r.request.url.startswith(origin+'/') or r.request.url.startswith('file:'):
             return r.continue_()
-        if r.request.url.startswith('https://www.pathofexile.com/trade2/search/poe2/'):
+        if r.request.url == 'https://www.pathofexile.com/trade2/search/poe2':
             trade.append(r.request.url)
             return r.fulfill(status=200,body='Official trade results placeholder (no live request)')
         return r.abort()
@@ -78,7 +72,6 @@ with sync_playwright() as pw:
     }});""")
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(origin+'/')
-    page.evaluate("document.getElementById('tradeExperimental').click()")
     q=page.locator
     def go(tab):
         if tab=='prefs':
@@ -166,19 +159,19 @@ with sync_playwright() as pw:
     link=q('#appSearchTop')
     expect(link).to_be_visible()
     expect(q('#app a').filter(has_text='Open official PoE 2 Trade')).to_have_count(1)
-    href=page.evaluate('T.url(current.compare.filter)')
-    q0,league=query(href)
+    href='https://www.pathofexile.com/trade2/search/poe2'
+    q0,league=page.evaluate('[T.query(current.compare.filter),current.compare.filter.league]')
     assert league=='Standard'
     assert 'type' not in q0 and q0['filters']['type_filters']['filters']=={'category':{'option':'weapon.bow'},'rarity':{'option':'magic'}},q0
     assert 'pdps' in q0['filters']['equipment_filters']['filters'] and q0['stats'][0]['type']=='and'
     assert 'trade_filters' not in q0['filters'] and 'req_filters' not in q0['filters']
     q('input[name=quickBaseMatch][value=exact]').check()
-    exact,_=query(page.evaluate('T.url(current.compare.filter)'))
+    exact=page.evaluate('T.query(current.compare.filter)')
     assert exact['type']=='Warden Bow' and exact['filters']['type_filters']==q0['filters']['type_filters']
     q('input[name=quickBaseMatch][value=broad]').check()
-    assert page.evaluate('T.url(current.compare.filter)')==href
+    assert page.evaluate('T.query(current.compare.filter)')==q0
     with ctx.expect_page() as popup:
-        q('[data-quick-prefilled]').click()
+        q('#appSearchTop a.quick-trade-link').click()
     tab=popup.value;tab.wait_for_load_state('domcontentloaded');assert tab.url==href
     assert trade==[href];tab.close();page.bring_to_front()
     assert page.evaluate('JSON.stringify(P().filters)')==baseline and q('#app').is_visible()
@@ -187,7 +180,7 @@ with sync_playwright() as pw:
     paste(amulet)
     expect(q('#appSummary')).to_contain_text('Skull Scarab')
     expect(q('#rawApp')).to_have_value(amulet.strip())
-    q1,_=query(page.evaluate('T.url(current.compare.filter)'))
+    q1=page.evaluate('T.query(current.compare.filter)')
     assert q1['filters']['type_filters']['filters']['category']['option']=='accessory.amulet'
     assert 'type' not in q1 and q1['stats'][0]['type']=='and'
     life='explicit.stat_3299347043'; mana='explicit.stat_789117908'; cold='explicit.stat_4220027924'
@@ -200,12 +193,12 @@ with sync_playwright() as pw:
     life_toggle=q(f'#quickAffixes input[data-quick-mod="{life}"]')
     q(f'#quickAffixes input[data-quick-mod="{cold}"]').check()
     life_toggle.uncheck()
-    revised,_=query(page.evaluate('T.url(current.compare.filter)'))
+    revised=page.evaluate('T.query(current.compare.filter)')
     assert ids(revised)=={cold,mana},revised
     expect(q('#quickAffixes')).to_be_visible()
     expect(q('#appSummary')).to_contain_text('Cold resistance')
     q('input[name=quickBaseMatch][value=exact]').check()
-    precise,_=query(page.evaluate('T.url(current.compare.filter)'))
+    precise=page.evaluate('T.query(current.compare.filter)')
     assert precise['type']=='Lapis Amulet' and ids(precise)=={cold,mana}
     # The user’s Rapture Choker: all three groups visible, next to the result
     # without a click, and its supported affixes individually affect the URL.
@@ -221,7 +214,7 @@ with sync_playwright() as pw:
     spell='explicit.stat_2974417149'; intelligence='explicit.stat_328541901'
     expect(pane.locator('.quick-verified-stat')).to_have_count(4)
     expect(pane.locator('.quick-manual-stat')).to_have_count(3)
-    result,_=query(page.evaluate('T.url(current.compare.filter)'))
+    result=page.evaluate('T.query(current.compare.filter)')
     assert ids(result)=={spell,intelligence},result
     expected={spell:{'min':8.25,'max':13.75},intelligence:{'min':21.75,'max':36.25}}
     assert {r['id']:r['value'] for r in result['stats'][0]['filters']}==expected
@@ -230,21 +223,21 @@ with sync_playwright() as pw:
     wallet_before_cap=page.evaluate('JSON.stringify(P().wallet)')
     q('#quickPriceCurrency').select_option('exalted')
     q('#quickPriceMax').fill('40')
-    capped,_=query(page.evaluate('T.url(current.compare.filter)'))
+    capped=page.evaluate('T.query(current.compare.filter)')
     assert capped['filters']['trade_filters']['filters']['price']=={'option':'exalted','max':40}
     assert capped['stats']==result['stats']
     expect(q('#appSummary')).to_contain_text('Up to 40 Exalted Orb only')
     q('input[name=quickBaseMatch][value=exact]').check()
-    capped_exact,_=query(page.evaluate('T.url(current.compare.filter)'))
+    capped_exact=page.evaluate('T.query(current.compare.filter)')
     assert capped_exact['type']=='Bloodstone Amulet'
     assert capped_exact['filters']['trade_filters']==capped['filters']['trade_filters']
     q('input[name=quickBaseMatch][value=broad]').check()
     q('#quickPriceCurrency').select_option('chaos')
-    capped,_=query(page.evaluate('T.url(current.compare.filter)'))
+    capped=page.evaluate('T.query(current.compare.filter)')
     assert capped['filters']['trade_filters']['filters']['price']=={'option':'chaos','max':40}
     q('#quickPriceCurrency').select_option('equivalent')
     q('#quickPriceMin').fill('15')
-    equivalent,_=query(page.evaluate('T.url(current.compare.filter)'))
+    equivalent=page.evaluate('T.query(current.compare.filter)')
     assert equivalent['filters']['trade_filters']['filters']['price']=={'min':15,'max':40}
     q('#quickPriceMin').fill('41')
     expect(q('#appSearchTop')).to_be_disabled()
@@ -254,14 +247,14 @@ with sync_playwright() as pw:
     expect(q('#appSearchTop')).to_be_disabled()
     expect(q('#quickPriceMax')).to_have_attribute('aria-invalid','true')
     q('#quickPriceMax').fill('')
-    uncapped,_=query(page.evaluate('T.url(current.compare.filter)'))
+    uncapped=page.evaluate('T.query(current.compare.filter)')
     assert 'trade_filters' not in uncapped['filters']
     assert page.evaluate('JSON.stringify(P().wallet)')==wallet_before_cap
     q('input[name=quickBaseMatch][value=exact]').check()
-    exact,_=query(page.evaluate('T.url(current.compare.filter)'))
+    exact=page.evaluate('T.query(current.compare.filter)')
     assert exact['type']=='Bloodstone Amulet' and exact['stats']==result['stats']
     pane.locator(f'input[data-quick-mod="{spell}"]').uncheck()
-    changed,_=query(page.evaluate('T.url(current.compare.filter)'))
+    changed=page.evaluate('T.query(current.compare.filter)')
     assert ids(changed)=={intelligence},changed
     expect(q('#rawApp')).to_be_hidden()
     abox=pane.bounding_box(); cbox=q('#appComparePanel').bounding_box()
@@ -279,12 +272,12 @@ with sync_playwright() as pw:
     go('prefs')
     assert paste_event(corrupt_ring) is False
     expect(q('#appSummary')).to_contain_text('Gale Loop')
-    q2,_=query(page.evaluate('T.url(current.compare.filter)'))
+    q2=page.evaluate('T.query(current.compare.filter)')
     assert 'type' not in q2
     assert q2['filters']['type_filters']['filters']['category']['option']=='accessory.ring'
     assert q2['filters']['misc_filters']['filters']['corrupted']['option']=='true'
     paste_event(unknown_bow)
-    q3,_=query(page.evaluate('T.url(current.compare.filter)'))
+    q3=page.evaluate('T.query(current.compare.filter)')
     assert 'type' not in q3 and q3['filters']['type_filters']['filters']['category']['option']=='weapon.bow'
     expect(q('input[name=quickBaseMatch][value=exact]')).to_be_disabled()
     expect(q('#appSummary')).to_contain_text('The copied text doesn’t confirm a base')
@@ -304,6 +297,6 @@ with sync_playwright() as pw:
     page.evaluate("()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
     assert paste_event(corrupt_ring) is False
     expect(q('#appSummary')).to_contain_text('Gale Loop')
-    print('PASS browser-only Quick Appraisal: no header shortcut, tab and sample, native Ctrl+V/Shift+Insert, filter text, repeat paste, item class, exact/unknown Magic bases, verified stats, one-click URL, dedicated fields and standalone without clipboard permission')
+    print('PASS browser-only Quick Appraisal: no header shortcut, tab and sample, native Ctrl+V/Shift+Insert, filter text, repeat paste, item class, exact/unknown Magic bases, verified stats, plain official Trade link, dedicated fields and standalone without clipboard permission')
     browser.close()
 server.shutdown()

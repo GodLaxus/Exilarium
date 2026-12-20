@@ -8,7 +8,7 @@ const INPUT = 'compendium-trade-stat-review-v1';
 const OUTPUT = 'compendium-trade-stat-registry-v1';
 const MAX = 2_000_000;
 const idPattern = /^(explicit|implicit|fractured|crafted|desecrated|enchant|rune|pseudo|sanctum|skill|crucible|scourge|monster|veiled|delve|ultimatum|unique)\.stat_[0-9]{1,10}$/;
-const aliasSources = new Set(['explicit','implicit','fractured']);
+const aliasSources = new Set(['explicit','implicit','fractured','crafted']);
 const semantics = new Set(['local','global','not-applicable']);
 const kinds = new Set(['numeric','option','presence','unknown']);
 const memberships = new Set(['official-trade-ui','authorized-ggg-export']);
@@ -30,9 +30,9 @@ function date(s) {
 function optId(value) {
   return Number.isSafeInteger(value) && value >= 0 || str(value,100) && /^[\w.:-]+$/.test(value);
 }
-function integerTemplate(value) {
+function numericTemplate(value, valueIndex) {
   return str(value,180) && value.normalize('NFC') === value && !/[0-9()]/.test(norm(value))
-    && (value.match(/#/g)||[]).length === 1 && /\p{L}/u.test(value);
+    && /\p{L}/u.test(value) && (valueIndex===undefined?(value.match(/#/g)||[]).length===1:(value.match(/#/g)||[]).length===2&&[0,1].includes(valueIndex));
 }
 function compile(input) {
   const inputKeys=['schema','version','patch','realm','locale','reviewedAt','reviewedAliases','officialCatalog'];
@@ -74,16 +74,16 @@ function compile(input) {
   }
   const aliases = new Map();
   for (const r of input.reviewedAliases) {
-    req(exact(r,['id','source','category','template','label','semantics','reference'])
-      && id(r.id,r.source) && aliasSources.has(r.source) && category(r.category) && integerTemplate(r.template)
+    req(exact(r,['id','source','category','template','label','semantics','reference',...(Object.hasOwn(r||{},'valueIndex')?['valueIndex']:[])])
+      && id(r.id,r.source) && aliasSources.has(r.source) && category(r.category) && numericTemplate(r.template,r.valueIndex)
       && str(r.label,200) && semantics.has(r.semantics) && str(r.reference,500),
-      'Invalid reviewed alias (exact category, source, one numeric template, scope semantics and independent review evidence required).');
+      'Invalid reviewed alias (exact category, source, numeric template, scope semantics and independent review evidence required).');
     const entry = official.get(r.id);
     req(entry?.kind === 'numeric','Reviewed aliases require an independently identified official numeric catalog row: '+r.id);
     req(r.reference !== entry.reference,'Reviewed alias needs separate semantic verification evidence: '+r.id);
     const key = [r.source,r.category,norm(r.template)].join('\x00');
     req(!aliases.has(key),'Duplicate or ambiguous category/source/template alias: '+r.template);
-    aliases.set(key,{id:r.id,source:r.source,category:r.category,template:norm(r.template),label:r.label,semantics:r.semantics,reference:r.reference});
+    aliases.set(key,{id:r.id,source:r.source,category:r.category,template:norm(r.template),label:r.label,semantics:r.semantics,reference:r.reference,...(r.valueIndex===undefined?{}:{valueIndex:r.valueIndex})});
   }
   return {schema:OUTPUT,version:input.version,patch:input.patch,realm:'poe2',locale:'en',reviewedAt:input.reviewedAt,
     reviewedAliases:[...aliases].sort(by(p=>p[0])).map(p=>p[1]),officialCatalog:[...official.values()].sort(by(r=>r.id)),...(hasGroupReview?{reviewedGroupWire}:{})};

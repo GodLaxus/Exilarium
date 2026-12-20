@@ -6,6 +6,8 @@ const {stampPagesMetadata} = require('./pages-metadata.cjs');
 
 const assets = ['exiles-compendium-hero-ruins.webp', 'exiles-compendium-mark.svg',
   ...['chaos', 'divine', 'essence', 'exalted', 'fragment', 'gem', 'omen', 'rune'].map(x => 'market-art/' + x + '.webp')];
+const workspaceAssets = ['trade-workspace.css','trade-workspace.js'];
+const workspaceMarker = '<!-- OPTIONAL_TRADE_WORKSPACE_REVIEW -->';
 const upgradeAssets = ['upgrade-core.js','upgrade-session.js','upgrade-ui.js','upgrade-ui.css'];
 function stageStatic({src, destination, revision, market, feedName, repository}) {
   if (market && !['automatic-v1.json', 'ggg-currency-v1.json'].includes(feedName)) throw Error('Invalid feed path.');
@@ -43,7 +45,13 @@ function stageStatic({src, destination, revision, market, feedName, repository})
   const feedMarker = '<meta name="compendium-market-feed" content="disabled">';
   if (html.split(feedMarker).length !== 2) throw Error('Missing or ambiguous closed-feed marker.');
   const short = revision === 'local-unpublished' ? revision : revision.slice(0, 12);
-  const hostedHtml = stampPagesMetadata(html, repository);
+  const relayDeclaration = /^const prefOnRelay=.*;$/m;
+  if (html.includes('/api/poe-ninja/') && !relayDeclaration.test(html)) throw Error('Missing Pages relay gate.');
+  const mountWorkspace = html.includes(workspaceMarker) && workspaceAssets.every(name => fs.existsSync(path.join(src, 'assets', name)));
+  const workspaceMarkup = '<link rel="stylesheet" href="assets/trade-workspace.css"><script src="assets/trade-workspace.js"></script>';
+  const hostedHtml = stampPagesMetadata(html.replace(relayDeclaration, 'const prefOnRelay=()=>false;')
+    .replace(workspaceMarker, mountWorkspace ? workspaceMarkup : '')
+    .replace('<!-- OPTIONAL_TRADE_LINK_REVIEW -->', ''), repository);
   const temporary = fs.mkdtempSync(path.join(path.dirname(out), '.pages-'));
   const copy = name => {
     const from = regular(name), to = path.join(temporary, name);
@@ -56,7 +64,7 @@ function stageStatic({src, destination, revision, market, feedName, repository})
     fs.writeFileSync(path.join(temporary, 'index.html'), releaseHtml);
     fs.writeFileSync(path.join(temporary, '.nojekyll'), '');
     const hasUpgrade = upgradeAssets.some(name => html.includes('assets/' + name));
-    const publicAssets = hasUpgrade ? assets.concat(upgradeAssets) : assets;
+    const publicAssets = [...assets, ...(hasUpgrade ? upgradeAssets : []), ...(mountWorkspace ? workspaceAssets : [])];
     for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...publicAssets.map(x => 'assets/' + x)]) copy(file);
     if (market) {
       fs.mkdirSync(path.join(temporary, 'market'));

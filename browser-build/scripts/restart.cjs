@@ -6,7 +6,7 @@ const block=(a,b)=>{let i=ui.indexOf(a),j=ui.indexOf(b,i);assert(i>=0&&j>i);retu
 const fixture=JSON.parse(fs.readFileSync('scripts/fixtures/legacy-profile.json','utf8'));
 let raw=JSON.stringify(fixture);const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v}};
 function boot(){const ctx=vm.createContext({console,TextEncoder,TextDecoder,Blob,DecompressionStream,atob,btoa,structuredClone,URL,storage});for(const code of scripts.slice(0,-1))vm.runInContext(code,ctx);vm.runInContext(`
-const storageSession=StateIntegrity.session(storage,'lootlens3',()=>({schema:3,active:'new',profiles:{new:C.profile('Recovery',false)}}));let state=storageSession.state,tab='home',pendingFilter=null;
+const storageSession=StateIntegrity.session(storage,'lootlens3',()=>({schema:3,active:'new',profiles:{new:C.profile('Recovery',false)}}));let state=storageSession.state,tab='home',pendingFilter=null,refineTradeGrid;
 const P=()=>state.profiles[state.active],F=x=>String(x),E=F,R=C.round,S=F;
 const elements={},$=id=>elements[id]||(elements[id]={value:'',checked:false,disabled:false,hidden:false,textContent:'',classList:{toggle(){},add(){},remove(){}},querySelectorAll(){return []},querySelector(){return null},setAttribute(){},removeAttribute(){}});
 const document={querySelectorAll:()=>['home','search','gear'].map(t=>Object.assign($(t+'button'),{dataset:{tab:t}}))},window={scrollTo(){}};

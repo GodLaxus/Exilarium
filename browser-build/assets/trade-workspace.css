@@ -1,0 +1,65 @@
+.tw-shell{--tw-ink:#e8e1d5;--tw-border:#594530;color:var(--tw-ink)}
+.tw-shell[hidden]{display:none}
+.tw-shell .tw-top,.tw-shell .tw-tip{border:1px solid var(--tw-border);background:#181511;border-radius:8px;padding:9px 12px;margin:0 0 10px}
+.tw-top h1{font-family:Georgia,serif;margin:0 .4rem 0 0;font-size:1.25rem}
+.tw-top label{display:flex;align-items:center;gap:6px;margin:0}
+.tw-top :is(input,select){min-width:0;max-width:100%;margin:0}
+.tw-top select{flex:1 1 auto}
+.tw-top button[aria-pressed=true]{border-color:var(--gold);background:#33261a;color:#f2dcad}
+.tw-top [role=status]{min-height:1.3em;margin:4px 0 0}
+.tw-top .tw-control-row,.tw-tip{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+.tw-tip button{margin-left:auto}
+.tw-tip[hidden]{display:none}
+.tw-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"inspect inspect" "handoff handoff" "affixes compare" "criteria tuner" "secondary saved" "loot loot";gap:10px 16px;align-items:start}
+.tw-layout[data-mode=appraise]{grid-template-areas:"inspect inspect" "handoff handoff" "affixes compare" "secondary secondary" "loot loot"}
+.tw-layout[data-mode=trade]{grid-template-areas:"inspect inspect" "handoff handoff" "criteria tuner" "saved saved"}
+.tw-layout>#app,.tw-layout>#search,.tw-layout>#app>.appraisal-workspace,.tw-layout>#search>.two{display:contents}
+.tw-layout>#app>:is(h1,.workflow,.help),.tw-layout>#search>:is(h1,.nav-context,.guide,.refine-handoff-jump){display:none}
+.tw-layout #appInspectPanel{grid-area:inspect;margin:0;padding:8px 12px}
+.tw-layout #appInspectPanel> :is(h2,hr,.field-hint){display:none}
+.tw-layout #appInspectPanel h3{font-size:.85rem;margin:4px 0}
+.tw-layout #recent{display:flex;gap:6px;overflow-x:auto}
+.tw-layout #recent button{flex:none}
+.tw-layout #quickAffixes{grid-area:affixes;margin:0}
+.tw-layout #appComparePanel{grid-area:compare;margin:0}
+.tw-layout #appResult{grid-area:secondary;min-width:0}
+.tw-layout #lootQueue{grid-area:loot}
+.tw-layout #appSummary :is(#appSearchTop,[data-comparable-section]){display:none}
+.tw-layout .tw-criteria{grid-area:criteria;min-width:0;margin:0}
+.tw-layout .tw-tuner{grid-area:tuner;min-width:0;margin:0}
+.tw-layout .tw-tuner > summary{padding:8px;cursor:pointer}
+.tw-layout .tw-tuner #refineSearch{margin:0}
+.tw-layout .tw-saved{grid-area:saved;min-width:0}
+.tw-layout .tw-criteria #fleague,.tw-layout .tw-criteria label:has(>#fleague){display:none}
+.tw-layout .refine-handoff{grid-area:handoff;position:sticky;top:0;z-index:3;background:#17130f;padding:7px 10px;gap:6px 10px}
+.tw-layout .refine-handoff .refine-base-switch{flex:0 1 auto}
+.tw-layout .refine-handoff .refine-handoff-meta{width:100%}
+.tw-buyout{display:grid;grid-template-columns:minmax(8.5rem,1.25fr) repeat(2,minmax(3.1rem,.6fr));gap:4px 6px;align-items:end;flex:1 1 18rem;min-width:0;margin:0;border:1px solid var(--tw-border);border-radius:7px;padding:4px 6px}
+.tw-buyout :is(label,input,select){min-width:0;width:100%;margin:0}
+.tw-buyout label{font-size:.8rem}
+.tw-buyout input{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+.tw-layout[data-mode=appraise] :is(.tw-criteria,.tw-tuner,.tw-saved),.tw-layout[data-mode=trade] :is(#quickAffixes,#appComparePanel,#appResult,#lootQueue){display:none}
+@media(max-width:850px){
+ .tw-layout,.tw-layout[data-mode=appraise],.tw-layout[data-mode=trade]{grid-template-columns:minmax(0,1fr)}
+ .tw-layout{grid-template-areas:"inspect" "handoff" "compare" "affixes" "criteria" "tuner" "secondary" "saved" "loot"}
+ .tw-layout[data-mode=appraise]{grid-template-areas:"inspect" "handoff" "compare" "affixes" "secondary" "loot"}
+ .tw-layout[data-mode=trade]{grid-template-areas:"inspect" "handoff" "criteria" "tuner" "saved"}
+ .tw-layout .refine-handoff{position:static}
+ .tw-top label{width:100%}
+}
+
+#nav [data-tw-retired][hidden]{display:none!important}
+#nav .tw-entry{white-space:normal}
+.tw-options{position:relative;margin:0;border:0}
+.tw-options summary{cursor:pointer}
+.tw-options[open]>button{margin-top:4px}
+.tw-provenance{display:flex;align-items:center;flex:1 0 100%;gap:5px 12px;flex-wrap:wrap;min-width:0}
+.tw-provenance span{color:var(--tw-ink);font-weight:650;overflow-wrap:anywhere}
+.tw-provenance label{display:flex;align-items:center;gap:6px;margin:0;flex-wrap:wrap}
+.tw-provenance select{margin:0;width:auto;max-width:100%}
+.tw-layout .refine-handoff[data-tw-source-ready=false]>:not(.tw-provenance){display:none}
+.tw-layout .tw-criteria[data-tw-dormant],.tw-layout:has(.tw-criteria[data-tw-dormant]) .tw-tuner{display:none}
+
+.tw-layout>#app[data-upgrade-mode] > #upgradeApp{grid-column:1/-1;min-width:0}
+.tw-layout[data-mode=trade]>#app[data-upgrade-mode] > #upgradeApp{display:none}
+.tw-layout:has(>#app[data-upgrade-mode]) #appInspectPanel{display:none}

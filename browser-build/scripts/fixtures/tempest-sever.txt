@@ -1,0 +1,31 @@
+Item Class: Daggers
+Rarity: Rare
+Tempest Sever
+Hexed Blade
+--------
+Quality: +2% (augmented)
+Physical Damage: 89-151 (augmented)
+Cold Damage: 6-14 (cold)
+Critical Hit Chance: 17.50%
+Attacks per Second: 2.09 (augmented)
+--------
+Requires: Level 67, 78 Dex, 57 Int
+--------
+Sockets: S
+--------
+Item Level: 78
+--------
+18% increased Physical Damage (rune)
+--------
+{ Prefix Modifier "Tempered" (Tier: 2) — Damage, Physical, Attack }
+Adds 27(21-31) to 38(36-53) Physical Damage
+{ Desecrated Prefix Modifier "Kurgal's" (Tier: 1) — Damage }
+74(60-79)% increased damage with Shades
+{ Prefix Modifier "Wicked" (Tier: 6) — Damage, Physical, Attack }
+67(65-84)% increased Physical Damage
+{ Suffix Modifier "of the Remora" (Tier: 3) — Life, Physical, Attack }
+Leeches 7.52(7-7.9)% of Physical Damage as Life
+{ Suffix Modifier "of the Desperate" (Tier: 1) — Mana, Physical, Attack }
+Leeches 8.78(8-8.9)% of Physical Damage as Mana
+{ Suffix Modifier "of Renown" (Tier: 5) — Attack, Speed }
+16(14-16)% increased Attack Speed

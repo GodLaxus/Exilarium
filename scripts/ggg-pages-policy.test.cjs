@@ -80,6 +80,9 @@ test('bounded cache contains approved normalized GGG only; unchanged revalidatio
   assert.doesNotMatch(original,/private|test@example|GGG mock fixture/);
   assert.equal(originalPub.views[0].fetchedAt,actual.view.fetchedAt);
   assert.equal(originalPub.provider,'ggg-currency-exchange');
+  assert.deepEqual(originalPub.tradeLeagues,['Standard']);
+  assert.equal(originalPub.tradeLeaguesObservedAt,actual.view.fetchedAt);
+  assert.deepEqual(JSON.parse(original).tradeLeagueSeen,[{name:'Standard',observedAt:actual.view.fetchedAt}]);
   assert.doesNotMatch(JSON.stringify(originalPub),/secret|ETag|backoffUntil|cursor|private/i);
   const later=await refresh({env:approved,cacheFile,publicFile,run:async({prior})=>({...prior,lastAttemptAt:'2026-12-18T19:02:00.000Z'})});
   assert.deepEqual(later,{available:true,cacheChanged:false});

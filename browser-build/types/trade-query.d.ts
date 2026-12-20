@@ -1,5 +1,12 @@
 /** Type contracts for the browser's offline Trade build. Pending fields have no outbound wire IDs. */
-export type TradeCurrency = 'equivalent' | 'exalted' | 'chaos' | 'divine';
+export type PrefillTradeCurrency = 'equivalent' | 'exalted' | 'chaos' | 'divine';
+/** Draft-only currencies are never passed as wire IDs by a prefilled link. */
+export type TradeCurrency = PrefillTradeCurrency | 'exalted-or-divine' | 'augmentation' | 'transmutation' | 'regal' | 'vaal' | 'alchemy';
+export type TradeRollSource = 'explicit' | 'implicit' | 'fractured' | 'crafted';
+export interface NormalizedTradeRoll {
+  label: string; values: number[]; template: string; source: TradeRollSource | null; socketed: boolean;
+}
+export interface TradeBuyoutChoice { key: TradeCurrency; label: string; prefill: boolean }
 export type TradeMode = 'upgrade' | 'compare';
 export type TradeRarity = 'Any' | 'Rare' | 'Magic' | 'Normal' | 'Unique';
 export type TradeSection = 'Item' | 'Equipment' | 'Requirements' | 'Trade' | 'Miscellaneous' | 'Endgame' | 'Types';
@@ -18,8 +25,8 @@ export interface EquipmentRow extends TradeRow { kind: 'equipment'; id: 'edps' |
 export interface StatRow extends TradeRow { kind: 'stat'; id: TradeStatId; group?: string | null; option?: TradeOption | null }
 export type TradeStatRow = EquipmentRow | StatRow;
 export interface TradeDraft {
-  league: string; category: string; mode?: TradeMode; base?: string; uniqueName?: string;
-  rarity?: TradeRarity; corrupt?: 'Any' | 'No' | 'Yes'; level?: number | null; reqMin?: number | null;
+  league: string; category: string; mode?: TradeMode; base?: string; referenceBase?: string; uniqueName?: string;
+  availability?: 'available' | 'securable'; rarity?: TradeRarity; corrupt?: 'Any' | 'No' | 'Yes'; level?: number | null; reqMin?: number | null;
   budget?: number | null; buyoutMin?: number | null; budgetUnit?: 'native'; priceCurrency?: TradeCurrency;
   priceRate?: number | null; legacyReview?: boolean;
   listingCap?: (Bounds & { currency: TradeCurrency }) | null;
@@ -27,6 +34,8 @@ export interface TradeDraft {
   max?: { pdps?: number | null; crit?: number | null; aps?: number | null };
   statRows?: TradeStatRow[]; statGroups?: StatGroup[]; extraBounds?: Record<string, Bounds> | null;
   manual?: string[];
+  /** Indices of confirmed unmapped item rolls within manual. */
+  unmappedManual?: number[];
 }
 export interface TradeFieldDescriptor {
   key: string; label: string; section: TradeSection; kind: 'select' | 'text' | 'number' | 'range';
@@ -50,9 +59,13 @@ export interface QueryPlan {
   /** Actual serialized constraints: status/name/base, one per property or bound pair, and one per included stat. */
   count: number;
   excluded: string[]; omitted: string[];
+  unmappedRolls: string[]; otherExcluded: string[];
   groupIssues: { id: string; type: TradeGroupType; reason: string }[];
 }
 export interface TradeCore {
+  readonly buyoutCatalog: readonly Readonly<TradeBuyoutChoice>[];
+  canPrefillPrice(key: TradeCurrency): key is PrefillTradeCurrency;
+  normalizeTradeRoll(line: string, source?: TradeRollSource | null): NormalizedTradeRoll;
   readonly tradeFields: readonly Readonly<TradeFieldDescriptor>[];
   readonly statGroupKinds: readonly Readonly<TradeGroupDescriptor>[];
   extraFieldAvailable(field: TradeFieldDescriptor | undefined, category: string): boolean;
@@ -60,5 +73,4 @@ export interface TradeCore {
   validate(f: TradeDraft, options?: { draft?: boolean }): TradeDraft;
   queryPlan(f: TradeDraft): QueryPlan;
   query(f: TradeDraft): TradeWireQuery;
-  url(f: TradeDraft): string;
 }

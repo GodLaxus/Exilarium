@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),zlib=require('node:zlib');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {compile,stamp}=require('./trade-stats.cjs');
 const html=fs.readFileSync(path.join(__dirname,'../browser-build/index.html'),'utf8');
 const proof={or:{provenance:'official-trade-ui',reference:'SYNTHETIC fixture: OR wire'},count:{provenance:'official-trade-ui',reference:'SYNTHETIC fixture: Count range wire'}};
@@ -17,12 +17,11 @@ const plan=(f={},run=stock)=>run('T.queryPlan('+edit(f)+')');
 
 test('legacy AND plus named AND groups serialize only reviewed rows and count the actual outbound leaves',()=>{
  const f={statRows:[life,{...cold,group:'later'},{...unknown,group:'later'},{...life,group:'later',min:45}],statGroups:[{id:'later',type:'and'}]};
- const p=plan(f),url=stock('T.url('+edit(f)+')');
+ const p=plan(f);
  assert.deepEqual(p.query.stats.map(g=>g.filters.map(r=>r.id)),[[life.id],[cold.id,life.id]]);
  assert.deepEqual(p.excluded,['Unverified stat']);
  assert.equal(p.count,5);
  assert.equal(p.groupIssues.length,0);
- assert.deepEqual(JSON.parse(zlib.gunzipSync(Buffer.from(url.split('/').at(-1),'base64url'))),p.query);
 });
 test('unreviewed OR and Count groups are disclosed, never serialized as guesses or as AND',()=>{
  const f={statRows:[life,{...cold,group:'choice'},{...cold,group:'counted'}],statGroups:[{id:'choice',type:'or'},{id:'counted',type:'count',max:1}]};
@@ -71,4 +70,16 @@ test('registry accepts only separately reviewed first-party proof to turn on gro
  assert.throws(()=>compile({...fixture,reviewedGroupWire:{count:{...proof.count,provenance:'authorized-ggg-export'}}}),/first-party/);
  assert.throws(()=>compile({...fixture,reviewedGroupWire:{or:proof.or,count:proof.or}}),/separate/);
  assert.deepEqual(compile(fixture).reviewedGroupWire,proof);
+});
+
+test('confirmed unmapped rolls do not absorb omitted equipment, requirement, trade, or misc bounds',()=>{
+ const result=plan({manual:['+7 to Maximum Darkness','Legacy note','+7 to Maximum Darkness'],unmappedManual:[0,2],
+  extraBounds:{reqStr:{min:55},goldFee:{max:100},identified:{max:1}}, statRows:[life]});
+ assert.deepEqual(result.unmappedRolls,['+7 to Maximum Darkness','+7 to Maximum Darkness']);
+ assert.match(result.otherExcluded.join(';'),/Legacy note.*Strength requirement.*Gold fee.*Identified/);
+ assert.equal(result.query.stats[0].filters.length,1);
+ assert.equal(result.query.filters.req_filters,undefined);
+ assert.equal(result.query.filters.trade_filters,undefined);
+ assert.equal(result.query.filters.misc_filters,undefined);
+ assert.throws(()=>plan({manual:['One note'],unmappedManual:[1]}),/Invalid unmapped roll/);
 });

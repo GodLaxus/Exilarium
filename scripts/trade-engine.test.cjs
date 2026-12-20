@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'), assert=require('node:assert/strict');
-const fs=require('node:fs'), vm=require('node:vm'), zlib=require('node:zlib');
+const fs=require('node:fs'), vm=require('node:vm');
 const {compile,stamp}=require('./trade-stats.cjs');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../browser-build/index.html'),'utf8');
@@ -45,7 +45,7 @@ test('armor, legacy jewelry and implicit offhand stay source-aware',()=>{
  assert.equal(run("T.recognizeRoll('+12% to Cold Resistance','explicit','Ring')").id,'explicit.stat_4220027924');
  assert.equal(run("T.recognizeRoll('+2 to Shade Limit','explicit','Dagger')").state,'unmapped');
 });
-test('combined numeric, signed and option bounds round-trip; removed and ambiguous mappings excluded',()=>{
+test('combined numeric, signed and option bounds are retained locally; removed and ambiguous mappings excluded',()=>{
  const f=trade('Body Armour',JSON.stringify([
   {id:'explicit.stat_105',key:'explicit.stat_105',min:-10,max:-5,label:'Penalty',kind:'stat'},
   {id:'explicit.stat_3299347043',key:'life',min:95,label:'Life',kind:'stat'},
@@ -54,15 +54,14 @@ test('combined numeric, signed and option bounds round-trip; removed and ambiguo
   {id:'pseudo.stat_106',key:'pseudo.stat_106',min:1,label:'Unknown mechanic',kind:'stat'},
   {id:'explicit.stat_102',key:'explicit.stat_102',label:'No bounds yet',kind:'stat'},
  ]),",base:'Ritual Robe',rarity:'Rare',corrupt:'No'");
- const plan=run(`T.queryPlan(${f})`), url=run(`T.url(${f})`), q=plan.query;
+ const plan=run(`T.queryPlan(${f})`), q=plan.query;
  assert.deepEqual(q.stats[0].filters,[
   {id:'explicit.stat_105',value:{min:-10,max:-5}},
   {id:'explicit.stat_3299347043',value:{min:95}},
   {id:'enchant.stat_104',value:{option:2}},
  ]);
  assert.deepEqual(plan.excluded,['Old mapping','Unknown mechanic']);assert.deepEqual(plan.omitted,['No bounds yet']);
- assert.equal(plan.count,8);assert.match(url,/Test%20League/);
- assert.deepEqual(JSON.parse(zlib.gunzipSync(Buffer.from(url.split('/').at(-1),'base64url'))),q);
+ assert.equal(plan.count,8);assert.equal(run("T.leaguePath('Test League')"),'Test%20League');
 });
 test('final weapon crit and APS are not substitutions for unsupported affixes',()=>{
  const f=trade('Bow','[]',",crit:16,aps:1.75,manual:['20% increased Attack Speed','27% increased Critical Hit Chance','Shade Limit']");
