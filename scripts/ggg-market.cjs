@@ -79,10 +79,7 @@ function hourlyChange(history, end) {
   const prior=history.at(-2), current=history.at(-1);
   if(windowTime(prior?.time)!==end-HOUR||windowTime(current?.time)!==end||
     !boundedRate(prior.value)||!boundedRate(current.value))return null;
-  const percent=(current.value-prior.value)/prior.value*100;
-  // Stay inside the browser's normalized provider-change contract. Extreme
-  // rates remain usable; only hide the suspect comparison percentage.
-  return Number.isFinite(percent)&&percent>=-100&&percent<=1e7?percent:null;
+  return X.hourlyPercent(current.value,prior.value);
 }
 function isView(v, league) {
   if (!(v?.schema===VIEW_SCHEMA&&v.league===league&&v.category==='Currency'&&v.kind==='exchange'&&v.primary==='exalted'&&

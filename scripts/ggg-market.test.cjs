@@ -179,6 +179,34 @@ test('exchange item history is keyed by its fixed quote basis and preserves miss
  assert.equal(next.view.exchangeItems.some(x=>x.id===unknown&&x.quoteId==='chaos'),false);
  assert.ok(M.isView(next.view,cfg.league));
 });
+test('all published directional quotes emit their own adjacent-hour changes, without crossing gaps or units',async()=>{
+ const {cacheState}=require('./ggg-pages-run.cjs');
+ const first=await run(latest(cursor,[
+  row('divine','chaos',3,120),rawPair(unknown,ids.exalted,4,8),rawPair(unknown,ids.chaos,2,10),
+  rawPair(other,unknown,2,16)
+ ]));
+ assert.ok(first.view.exchangeItems.every(r=>r.change===null&&r.previousRate===undefined));
+ const n=first.cursor, now=stamp+2*H, calls=[];
+ const second=await run(u=>{
+  calls.push(Number(u.pathname.split('/').at(-1)));
+  return latest(n,[row('divine','chaos',3,150), rawPair(unknown,ids.chaos,2,10),rawPair(other,unknown,2,20)])(u);
+ },cacheState(first),now);
+ assert.deepEqual(calls,[n,n+3600]);
+ const get=(state,id,quote)=>state.view.exchangeItems.find(r=>r.id===id&&r.quoteId===quote);
+ for(const [id,quote,previousRate,change] of [
+  ['divine','chaos',40,25],['chaos','divine',1/40,(1/50-1/40)/(1/40)*100],
+  [unknown,'chaos',5,0],[other,unknown,8,25]
+ ]) {
+  const r=get(second,id,quote);
+  assert.deepEqual([r.previousRate,r.change],[previousRate,change]);
+  const saved=get(cacheState(second),id,quote);
+  assert.deepEqual([saved.previousRate,saved.change],[previousRate,change]);
+ }
+ const third=await run(latest(second.cursor,[rawPair(unknown,ids.exalted,4,12)]),cacheState(second),now+H);
+ assert.equal(get(third,unknown,'exalted').change,null);
+ assert.equal(get(third,unknown,'exalted').previousRate,undefined);
+ assert.ok(M.isView(third.view,cfg.league));
+});
 test('full breadth of synthetic liquid markets stays under browser byte cap without dropping current rows',async()=>{
  const markets=[];
  for(let i=0;i<700;i++) {
@@ -192,6 +220,7 @@ test('full breadth of synthetic liquid markets stays under browser byte cap with
  const n=initial.cursor;
  const result=await run(latest(n,markets),initial,stamp+2*H);
  assert.equal(result.view.exchangeItems.length,2103);
+ assert.ok(result.view.exchangeItems.every(r=>r.change===0&&r.previousRate===r.price));
  assert.ok(Buffer.byteLength(JSON.stringify(M.publicSnapshot(result,cfg.attribution)))<1_000_000);
  assert.ok(M.isView(result.view,cfg.league));
 });

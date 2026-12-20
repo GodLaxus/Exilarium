@@ -145,6 +145,25 @@ test('approved normalized broad quotes retain safe labels and unit-specific data
   assert.throws(()=>run('unsafe-name'),/invalid GGG Currency/);
 }));
 
+test('broad staged deltas retain only their normalized baseline and reject inconsistent history',()=>fixture(({writeFeed,run,output})=>{
+ const feed=fakeFeed(), view=feed.views[0];
+ const known={id:'chaos',name:'Chaos Orb',nameKnown:true,quoteId:'exalted',quoteName:'Exalted Orb',quoteNameKnown:true,
+   price:2,low:null,high:null,baseVolume:10,quoteVolume:20,observedAt:stamp,change:100,previousRate:1,
+   history:[{time:'2026-12-18T17:00:00.000Z',value:1,low:null,high:null,baseVolume:10,quoteVolume:10},
+     {time:stamp,value:2,low:null,high:null,baseVolume:10,quoteVolume:20}],raw:'private'};
+ const unknown={...known,id:'Metadata/Items/MapFragments/MockLabToken',name:'Mock Lab Token',nameKnown:false,history:[]};
+ view.exchangeItems=[known,unknown];
+ Object.assign(view.pairs[0],{low:null,high:null,history:known.history});
+ writeFeed(feed);assert.equal(run('broad-deltas').market,true);
+ const raw=fs.readFileSync(output('broad-deltas','market/ggg-currency-v1.json'),'utf8');
+ const staged=JSON.parse(raw).views[0].exchangeItems;
+ assert.deepEqual(staged.map(r=>[r.id,r.change,r.previousRate]),[['chaos',100,1],[unknown.id,100,1]]);
+ assert.doesNotMatch(raw,/private/);
+ // The formula matches the replacement rate, but the actual previous point does not.
+ known.change=0;known.previousRate=2;writeFeed(feed);
+ assert.throws(()=>run('forged-broad-baseline'),/invalid GGG Currency/);
+}));
+
 const {pagesBase}=require('./pages-metadata.cjs');
 const relativeHead=[
   '<link rel="canonical" href="./">',

@@ -22,6 +22,12 @@ const measure = obj=>Buffer.byteLength(JSON.stringify(obj),'utf8');
 const timestamp=n=>typeof n==='string'&&/^\d{4}-\d\d-\d\dT\d\d:00:00\.000Z$/.test(n)&&
   Number.isFinite(Date.parse(n))&&new Date(n).toISOString()===n?Date.parse(n):NaN;
 const edgeKey=(a,b)=>a+'|'+b;
+function hourlyPercent(current, prior) {
+  if(!rate(current)||!rate(prior))return null;
+  const percent=(current-prior)/prior*100;
+  // The browser rejects provider deltas outside its normalized bounds.
+  return Number.isFinite(percent)&&percent>=-100&&percent<=1e7?percent:null;
+}
 
 function nameFor(id) {
   if(KNOWN.has(id))return {name:KNOWN.get(id),nameKnown:true};
@@ -107,7 +113,14 @@ function validRow(r,end) {
   const names=nameFor(r.id), q=nameFor(r.quoteId);
   return r.name===names.name&&r.nameKnown===names.nameKnown&&r.quoteName===q.name&&r.quoteNameKnown===q.nameKnown&&
     validHistory(r.history,end)&&r.history.every(p=>timestamp(p.time)>end-MAX_POINTS*HOUR)&&
-    (!r.history.length||Object.entries(asPoint(r,r.observedAt)).every(([key,value])=>r.history.at(-1)[key]===value));
+    (!r.history.length||Object.entries(asPoint(r,r.observedAt)).every(([key,value])=>r.history.at(-1)[key]===value))&&
+    validHourlyChange(r,end);
+}
+function validHourlyChange(r,end) {
+  // Older public/cache rows omitted both fields; existing history remains valid.
+  if(r.change===null||r.change===undefined)return r.previousRate===undefined;
+  const previous=r.history.find(p=>timestamp(p.time)===end-HOUR);
+  return r.change===hourlyPercent(r.price,r.previousRate)&&(!previous||previous.value===r.previousRate);
 }
 function validItems(items,end) {
   return Array.isArray(items)&&items.length<=MAX_ITEMS&&new Set(items.map(r=>edgeKey(r?.id,r?.quoteId))).size===items.length&&
@@ -144,7 +157,10 @@ function nextSeries(prior, rows, end) {
   for(const r of rows) result[edgeKey(r.id,r.quoteId)]=[asPoint(r,observedAt)];
   const {top}=rankPerQuote(rows), limit=end-MAX_POINTS*HOUR;
   const older=Object.entries(prior||{}).flatMap(([key,points])=>points.filter(p=>timestamp(p.time)>limit&&timestamp(p.time)<end).map(p=>[key,p]));
-  older.sort((a,b)=>Number(top.has(b[0]))-Number(top.has(a[0]))||
+  // Keep the immediately preceding observation for every currently active
+  // directed pair before distributing the rest of the bounded chart history.
+  const adjacent=([key,p])=>Object.hasOwn(result,key)&&timestamp(p.time)===end-HOUR;
+  older.sort((a,b)=>Number(adjacent(b))-Number(adjacent(a))||Number(top.has(b[0]))-Number(top.has(a[0]))||
     timestamp(b[1].time)-timestamp(a[1].time)||a[0].localeCompare(b[0]));
   let remaining=STATE_POINTS-rows.length, edges=Object.keys(result).length;
   for(const [key,p] of older) {
@@ -157,13 +173,19 @@ function nextSeries(prior, rows, end) {
   return result;
 }
 function addItems(view, rows, series) {
-  const entries=rows.map(r=>({...r,observedAt:view.fetchedAt,history:[]}));
+  const end=timestamp(view.fetchedAt);
+  const entries=rows.map(r=>{
+    const history=series[edgeKey(r.id,r.quoteId)]||[];
+    const prior=history.at(-2);
+    const change=timestamp(prior?.time)===end-HOUR?hourlyPercent(r.price,prior.value):null;
+    // Carry a compact numeric baseline independently of thinned chart history.
+    return {...r,observedAt:view.fetchedAt,history:[],change,...(change===null?{}:{previousRate:prior.value})};
+  });
   view.exchangeItems=entries;
   // Full 31-day canonical histories live in durable state. If a busy
   // digest needs space, thin only public older pair points while retaining
   // exact comparison anchors, current points and the recent 24-hour plot.
   if(measure(view)>MAX_VIEW_BYTES-45000&&Array.isArray(view.pairs)) {
-    const end=timestamp(view.fetchedAt);
     for(const p of view.pairs)if(Array.isArray(p.history))p.history=p.history.filter(x=>{
       const hours=(end-timestamp(x.time))/HOUR;
       return hours<=24||hours===168||hours===720||hours%24===0;
@@ -171,7 +193,7 @@ function addItems(view, rows, series) {
   }
   let remaining=MAX_VIEW_BYTES-measure(view);
   if(remaining<0)throw Error('Current GGG exchange rows exceed the safe public byte budget.');
-  const end=timestamp(view.fetchedAt), {priority,other}=rankPerQuote(entries);
+  const {priority,other}=rankPerQuote(entries);
   const data=r=>series[edgeKey(r.id,r.quoteId)]||[];
   const included=new Map(entries.map(r=>[r,new Set()]));
   function add(r,p) {
@@ -206,7 +228,7 @@ function addItems(view, rows, series) {
 
 function stageItems(items) {
   const select=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
-  return items.map(r=>({...select(r,['id','name','nameKnown','quoteId','quoteName','quoteNameKnown','price','low','high','baseVolume','quoteVolume','observedAt']),
+  return items.map(r=>({...select(r,['id','name','nameKnown','quoteId','quoteName','quoteNameKnown','price','low','high','baseVolume','quoteVolume','observedAt','change','previousRate']),
     history:r.history.map(p=>select(p,['time','value','low','high','baseVolume','quoteVolume']))}));
 }
-module.exports={hasTradeVolume,pickItems,validItems,validSeries,nextSeries,addItems,edgeKey,rangeOk,validHistory,stageItems};
+module.exports={hasTradeVolume,pickItems,validItems,validSeries,nextSeries,addItems,edgeKey,rangeOk,validHistory,stageItems,hourlyPercent};

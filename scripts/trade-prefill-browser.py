@@ -51,6 +51,13 @@ with sync_playwright() as p:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(origin)
+        page.wait_for_function('window.dashboardReady && document.documentElement.dataset.buildWorkspace === "true"')
+        # A clean load must not create or persist a Trade draft in any switch mode.
+        assert page.evaluate("P().filters == null")
+        assert page.evaluate("""() => {
+          const raw = JSON.parse(localStorage.getItem('lootlens3') || 'null');
+          return !raw || Object.values(raw.profiles).every(p => p.filters == null);
+        }""")
         q = page.locator
         q("#twEntry").click()
         q("[data-tw-mode=appraise]").click()
