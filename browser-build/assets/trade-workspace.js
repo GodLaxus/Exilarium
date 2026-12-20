@@ -17,7 +17,9 @@
     '<label>League <select id="twLeague"></select></label>'+
     '<details class="tw-options"><summary>Workspace options</summary><button type="button" id="twExit">Use separate tabs</button></details>'+
     '</div><p id="twStatus" role="status"></p></div>'+
-    '<aside id="twTip" class="tw-tip"><span><b>Did you know?</b> You can paste items directly here with Ctrl+V or Shift+Insert.</span>'+
+    '<aside id="twTip" class="tw-tip" aria-label="Item copy and paste shortcuts">'+
+    '<div class="tw-tip-steps"><span class="tw-tip-step tw-tip-copy"><b>Copy</b> Hover an item in PoE 2 and press <kbd>Ctrl+Alt+C</kbd>.</span>'+
+    '<span class="tw-tip-step tw-tip-paste"><b>Paste</b> Back here, press <kbd>Ctrl+V</kbd> or <kbd>Shift+Insert</kbd>.</span></div>'+
     '<button type="button" id="twDismissTip">Dismiss tip</button></aside><div class="tw-layout"></div>';
   app.before(shell);
   const layout=shell.querySelector('.tw-layout');

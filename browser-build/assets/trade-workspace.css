@@ -7,9 +7,20 @@
 .tw-top select{flex:1 1 auto}
 .tw-top button[aria-pressed=true]{border-color:var(--gold);background:#33261a;color:#f2dcad}
 .tw-top [role=status]{min-height:1.3em;margin:4px 0 0}
-.tw-top .tw-control-row,.tw-tip{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
-.tw-tip button{margin-left:auto}
+.tw-top .tw-control-row,.tw-tip{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.tw-tip .tw-tip-steps{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:6px 18px;min-width:0}
+.tw-tip .tw-tip-step{line-height:1.8}
+.tw-tip .tw-tip-step b{margin-right:.32rem}
+.tw-tip .tw-tip-copy{--tw-tip-accent:#f2cc88;--tw-tip-key-bg:#342719;--tw-tip-key-border:#806039}
+.tw-tip .tw-tip-paste{--tw-tip-accent:#acdcca;--tw-tip-key-bg:#142823;--tw-tip-key-border:#437862}
+.tw-tip .tw-tip-step :is(b,kbd){color:var(--tw-tip-accent)}
+.tw-tip kbd{display:inline-block;white-space:nowrap;line-height:1.35;padding:2px 5px;border:1px solid var(--tw-tip-key-border);border-radius:5px;background:var(--tw-tip-key-bg)}
+.tw-tip button{margin-left:auto;min-height:36px}
 .tw-tip[hidden]{display:none}
+@media(max-width:650px){
+ .tw-tip .tw-tip-steps{flex:1 0 100%;order:1}
+ .tw-tip button{min-height:44px}
+}
 .tw-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"inspect inspect" "handoff handoff" "affixes compare" "criteria tuner" "secondary saved" "loot loot";gap:10px 16px;align-items:start}
 .tw-layout[data-mode=appraise]{grid-template-areas:"inspect inspect" "handoff handoff" "affixes compare" "secondary secondary" "loot loot"}
 .tw-layout[data-mode=trade]{grid-template-areas:"inspect inspect" "handoff handoff" "criteria tuner" "saved saved"}
