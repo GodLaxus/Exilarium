@@ -8,7 +8,7 @@ const fixture=JSON.parse(fs.readFileSync('scripts/fixtures/legacy-profile.json',
 const run=s=>vm.runInContext(s,ctx),plain=x=>JSON.parse(JSON.stringify(x));let n=0;
 const test=(name,cb)=>{cb();n++;console.log('PASS '+name)};
 const I=run('StateIntegrity'),T=run('T'),R=run('RatePreview'),C=run('C');
-const f={...plain(C.filters(fixture.profiles.old)),category:'Dagger',league:'Test league',mode:'upgrade',statRows:[],max:{},pdps:250,crit:15,aps:1.75};
+const f={...plain(C.filters(I.validate(fixture).profiles.old)),category:'Dagger',league:'Test league',mode:'upgrade',statRows:[],max:{},pdps:250,crit:15,aps:1.75};
 const base=()=>structuredClone(fixture);
 const row={key:'life',label:'Life',kind:'stat',id:'explicit.stat_3299347043',min:100,original:100};
 test('Reject invalid finite bounds and unsafe numeric levels without silently dropping',()=>{
@@ -40,7 +40,7 @@ test('Native currency caps are explicit, conservative, and require known rate',(
  for(let league of ['..','.','Test/league','Test\\league'])assert.throws(()=>T.leaguePath(league),/league/);
 });
 test('Unknown modifier sources and unverified implicit IDs remain manual; legacy learned mapping waits for review',()=>{
- const p=base().profiles.old;p.protectedStats=['life','dark'];
+ const p=I.validate(base()).profiles.old;p.protectedStats=['life','dark'];
  const raw='Item Class: Helmets\nRarity: Rare\nAudit Helm\nIron Hat\n--------\n+100 to maximum Life (implicit)\n+7 to Maximum Darkness';
  const item=C.parseItem(raw);let q=T.make(p,'helmet',item);
  assert.equal(q.statRows.length,0);assert.ok(q.manual.some(v=>v.includes('Protected: Maximum life')));assert.ok(q.manual.some(v=>v.includes('Protected: Maximum Darkness')));
@@ -53,9 +53,15 @@ test('Unknown modifier sources and unverified implicit IDs remain manual; legacy
  assert.ok(shield.statRows.some(x=>x.id==='block'&&x.min===25));
 });
 test('Schema 3 legacy fixture roundtrip lossless; generated new and parsed equipment profiles accepted',()=>{
- assert.deepEqual(plain(I.validate(base())),fixture);
+ const migrated=plain(I.validate(base())), old=fixture.profiles.old, next=migrated.profiles.old;
+ assert.equal(migrated.schemaVersion,4);assert.equal(migrated.schema,undefined);assert.equal(next.schemaVersion,4);
+ assert.deepEqual(next.wallet.budgetAmounts,{exalted:old.wallet.budget,chaos:0,divine:0,mirror:0});
+ assert.equal(next.wallet.budget,undefined);assert.equal(next.wallet.rateLeague,'');
+ for(const key of ['name','stats','weights','ledger','slotBudget','notes'])assert.deepEqual(next[key],old[key]);
+ for(const [key,item] of Object.entries(old.gear))assert.deepEqual(next.gear[key],{...item,source:'manual'});
+ assert.deepEqual(plain(I.validate(migrated)),migrated);
  let s=base();s.profiles.old.gear.main=C.parseItem('Item Class: Daggers\nRarity: Rare\nNew Dagger\nPhantom Kris\n--------\nPhysical Damage: 80-100\nAttacks per Second: 2\n{ Prefix Modifier "Test" (Tier: 1) }\n+100 to maximum Life');
- s.profiles.old.filters=T.make(s.profiles.old,'main',s.profiles.old.gear.main);
+ s.profiles.old.filters=T.make(I.validate(s).profiles.old,'main',s.profiles.old.gear.main);
  assert.ok(I.validate(s).profiles.old.gear.main.raw);let fresh=C.profile('New character',false);assert.equal(I.validate({schema:3,active:'new',profiles:{new:fresh}}).profiles.new.name,'New character');
  let missing=base();delete missing.profiles.old.recent;assert.deepEqual(plain(I.validate(missing).profiles.old.recent),[]);
 });
@@ -83,7 +89,7 @@ test('Corrupt primary storage is preserved, session default cannot overwrite, co
 });
 test('Concurrent writes, unavailable storage, quota failures and invalid mutations cannot overwrite data',()=>{
  const raw=JSON.stringify(base()),st=store(raw),session=I.session(st,'lootlens3',fallback);
- assert.deepEqual(plain(session.state),fixture);let bad=base();bad.profiles.old.wallet.ex=-1;assert.throws(()=>session.commit(bad));assert.equal(st.raw,raw);
+ assert.deepEqual(plain(session.state),plain(I.validate(fixture)));let bad=base();bad.profiles.old.wallet.ex=-1;assert.throws(()=>session.commit(bad));assert.equal(st.raw,raw);
  st.raw='newer';assert.throws(()=>session.commit(base()),/another tab/);assert.equal(st.raw,'newer');
  let denied=I.session({getItem(){throw Error('denied')},setItem(){throw Error('should not write')}},'lootlens3',fallback);assert.ok(denied.blocked);assert.throws(()=>denied.commit(base()));
  let full=store(raw);full.setItem=()=>{throw Error('quota')};let ss=I.session(full,'lootlens3',fallback);assert.throws(()=>ss.commit(base()),/quota/);assert.equal(full.raw,raw);

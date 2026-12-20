@@ -40,6 +40,7 @@ with sync_playwright() as p:
   cfg=lambda key:q('[data-up-config="'+key+'"]')
   click=lambda action:q('[data-up-action="'+action+'"]:visible').first.click()
   trial=lambda:page.evaluate("JSON.parse(localStorage.getItem('lootlens3'))")
+  page.wait_for_function("JSON.parse(localStorage.getItem('lootlens3'))?.schemaVersion===4")
   old=trial()
   expect(q('#upgradeHome')).to_be_visible()
   click('sample')
