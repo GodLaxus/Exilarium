@@ -115,8 +115,8 @@ jobs:
           path: ${{ runner.temp }}/compendium-input
       - name: Stage exact public files
         run: node scripts/stage-ggg-pages.cjs "$RUNNER_TEMP/compendium-pages" "$RUNNER_TEMP/compendium-input/compendium-ggg-public.json"
-      - name: Guard the manual-only Pages artifact
-        run: TRADE_PREFILL_REVIEW=NO bash scripts/check-manual-pages.sh "$RUNNER_TEMP/compendium-pages"
+      - name: Guard the Pages handoff artifact
+        run: bash scripts/check-manual-pages.sh "$RUNNER_TEMP/compendium-pages"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/compendium-pages
