@@ -64,6 +64,8 @@ with sync_playwright() as pw:
     scope = q('#hourlyScope').inner_text()
     failed = True
     page.reload()
+    if not q('#economy').is_visible():
+        q('#nav [data-tab=economy]').click()
     expect(q('#hourlyStaleBanner')).to_be_visible()
     expect(q('#hourlyStaleBanner')).to_contain_text('Refresh was unavailable')
     expect(q('#hourlyBadge')).to_have_text('Last good · Stale')

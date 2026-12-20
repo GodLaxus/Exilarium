@@ -7,6 +7,9 @@ const {stampPagesMetadata} = require('./pages-metadata.cjs');
 const assets = ['exiles-compendium-hero-ruins.webp', 'exiles-compendium-mark.svg',
   ...['chaos', 'divine', 'essence', 'exalted', 'fragment', 'gem', 'omen', 'rune'].map(x => 'market-art/' + x + '.webp')];
 const workspaceAssets = ['trade-workspace.css','trade-workspace.js'];
+const buildWorkspaceAssets = ['build-workspace.css','build-workspace.js','exiles-compendium-logo.png'];
+const slotAssets = ['slot-artwork.css','slot-artwork.js',
+  ...['main-hand','off-hand','helmet','body-armour','gloves','boots','amulet','ring-1','ring-2','belt','life-flask','mana-flask','charm-1','charm-2','charm-3'].map(name=>'slots/'+name+'.webp')];
 const workspaceMarker = '<!-- OPTIONAL_TRADE_WORKSPACE_REVIEW -->';
 const upgradeAssets = ['upgrade-core.js','upgrade-session.js','upgrade-ui.js','upgrade-ui.css'];
 function stageStatic({src, destination, revision, market, feedName, repository}) {
@@ -49,8 +52,14 @@ function stageStatic({src, destination, revision, market, feedName, repository})
   if (html.includes('/api/poe-ninja/') && !relayDeclaration.test(html)) throw Error('Missing Pages relay gate.');
   const mountWorkspace = html.includes(workspaceMarker) && workspaceAssets.every(name => fs.existsSync(path.join(src, 'assets', name)));
   const workspaceMarkup = '<link rel="stylesheet" href="assets/trade-workspace.css"><script src="assets/trade-workspace.js"></script>';
+  const mountBuild = mountWorkspace && buildWorkspaceAssets.every(name => fs.existsSync(path.join(src, 'assets', name)));
+  const mountSlotArt = mountBuild && slotAssets.every(name => fs.existsSync(path.join(src,'assets',name)));
+  const slotMarkup = '<link rel="stylesheet" href="assets/slot-artwork.css"><script src="assets/slot-artwork.js"></script>';
+  const buildMarkup = (mountSlotArt ? slotMarkup : '') +
+    '<link rel="stylesheet" href="assets/build-workspace.css"><script src="assets/build-workspace.js"></script>';
   const hostedHtml = stampPagesMetadata(html.replace(relayDeclaration, 'const prefOnRelay=()=>false;')
-    .replace(workspaceMarker, mountWorkspace ? workspaceMarkup : '')
+    .replace('<html lang="en">', mountBuild ? '<html lang="en" data-build-workspace="true">' : '<html lang="en">')
+    .replace(workspaceMarker, mountWorkspace ? workspaceMarkup + (mountBuild ? buildMarkup : '') : '')
     .replace('<!-- OPTIONAL_TRADE_LINK_REVIEW -->', ''), repository);
   const temporary = fs.mkdtempSync(path.join(path.dirname(out), '.pages-'));
   const copy = name => {
@@ -64,7 +73,7 @@ function stageStatic({src, destination, revision, market, feedName, repository})
     fs.writeFileSync(path.join(temporary, 'index.html'), releaseHtml);
     fs.writeFileSync(path.join(temporary, '.nojekyll'), '');
     const hasUpgrade = upgradeAssets.some(name => html.includes('assets/' + name));
-    const publicAssets = [...assets, ...(hasUpgrade ? upgradeAssets : []), ...(mountWorkspace ? workspaceAssets : [])];
+    const publicAssets = [...assets, ...(hasUpgrade ? upgradeAssets : []), ...(mountWorkspace ? workspaceAssets : []), ...(mountBuild ? buildWorkspaceAssets : []), ...(mountSlotArt ? slotAssets : [])];
     for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...publicAssets.map(x => 'assets/' + x)]) copy(file);
     if (market) {
       fs.mkdirSync(path.join(temporary, 'market'));

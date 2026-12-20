@@ -16,6 +16,7 @@ with sync_playwright() as p:
  page.goto((stage/'index.html').as_uri())
  q=page.locator
  q('#twEntry').click()
+ q('[data-tw-mode=appraise]').click()
  page.evaluate('txt=>CompendiumWorkspace.acceptItem(C.parseItem(txt))',item)
  original=page.evaluate('structuredClone(P().recent)')
  assert len(original)==1
@@ -60,9 +61,60 @@ with sync_playwright() as p:
  page.reload()
  assert not errors,errors
  q('#twEntry').click()
+ q('[data-tw-mode=appraise]').click()
  expect(q('#queueCount')).to_have_text('1 saved')
  assert not q('#lootQueue').evaluate('d=>d.open')
  q('#lootQueue > summary').click()
  expect(q('#queueRows')).to_contain_text('Hexed Blade')
  print('PASS: collapsed secondary panels, preserved drawer actions, distinct-roll recent indices, long omission/action layout, queue reload.')
+ ctx.close();browser.close()
+
+# Use real Appraise mode and confirm the decision card follows the affixes,
+# independently of the height of Comparison settings.
+charm="""Item Class: Charms
+Rarity: Normal
+Stone Charm
+--------
+Item Level: 68
+--------
+{ Implicit Modifier }
+Used when you become Stunned"""
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+ ctx=browser.new_context(viewport={'width':1440,'height':1000})
+ ctx.route('https://**/*',lambda r:r.abort())
+ page=ctx.new_page();page.set_default_timeout(5000)
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.goto((stage/'index.html').as_uri())
+ q=page.locator
+ q('#twEntry').click()
+ def appraise(raw):
+  page.evaluate('txt=>CompendiumWorkspace.acceptItem(C.parseItem(txt))',raw)
+  expect(q('#appDecision')).to_be_visible()
+  affixes=q('#quickAffixes').bounding_box()
+  decision=q('#appDecision').bounding_box()
+  compare=q('#appComparePanel').bounding_box()
+  assert abs(affixes['y']-compare['y'])<=1
+  assert abs(affixes['x']-decision['x'])<=1
+  assert 0<=decision['y']-(affixes['y']+affixes['height'])<=12
+  return decision,compare
+ short,compare=appraise(charm)
+ assert short['y']<compare['y']+compare['height']
+ if os.environ.get('APPRAISAL_SCREENSHOT'):
+  page.screenshot(path=os.environ['APPRAISAL_SCREENSHOT'],animations='disabled')
+ long,_=appraise(item)
+ assert long['y']>short['y']
+ q('[data-tw-mode=trade]').click()
+ expect(q('#appDecision')).to_be_hidden()
+ q('[data-tw-mode=split]').click()
+ expect(q('#appDecision')).to_be_visible()
+ q('[data-tw-mode=appraise]').click()
+ page.set_viewport_size({'width':390,'height':900})
+ assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ assert q('#appDecision').bounding_box()['y']>q('#quickAffixes').bounding_box()['y']
+ q('#appClear').click()
+ expect(q('#appDecision')).to_be_empty()
+ expect(q('#appDecision')).to_be_hidden()
+ assert not errors,errors
+ print('PASS: short and long affix lists reflow decisions independently; mode switching, mobile and clear.')
  ctx.close();browser.close()

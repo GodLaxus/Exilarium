@@ -45,4 +45,7 @@ jobs:
           NODE
           bash scripts/check-manual-pages.sh "$RUNNER_TEMP/manual-pages"
           python scripts/trade-provenance-browser.py "$RUNNER_TEMP/manual-pages"
+          python scripts/gear-upgrade-workspace-browser.py "$RUNNER_TEMP/manual-pages"
+          python scripts/compact-build-browser.py "$RUNNER_TEMP/manual-pages"
+          python scripts/slot-artwork-browser.py "$RUNNER_TEMP/manual-pages"
           python scripts/trade-disclosures-browser.py "$RUNNER_TEMP/manual-pages"

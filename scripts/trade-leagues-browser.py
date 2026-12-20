@@ -31,6 +31,7 @@ with sync_playwright() as p:
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(origin);q=page.locator
   q('#twEntry').click()
+  q('[data-tw-mode=appraise]').click()
   expect(q('#twLeague option')).to_have_count(4)
   assert q('#twLeague option').all_text_contents()==using
   q('#twLeague').select_option('Hardcore')

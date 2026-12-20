@@ -21,8 +21,8 @@
  .tw-tip .tw-tip-steps{flex:1 0 100%;order:1}
  .tw-tip button{min-height:44px}
 }
-.tw-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"inspect inspect" "handoff handoff" "affixes compare" "criteria tuner" "secondary saved" "loot loot";gap:10px 16px;align-items:start}
-.tw-layout[data-mode=appraise]{grid-template-areas:"inspect inspect" "handoff handoff" "affixes compare" "secondary secondary" "loot loot"}
+.tw-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"inspect inspect" "handoff handoff" "findings compare" "criteria tuner" "secondary saved" "loot loot";gap:10px 16px;align-items:start}
+.tw-layout[data-mode=appraise]{grid-template-areas:"inspect inspect" "handoff handoff" "findings compare" "secondary secondary" "loot loot"}
 .tw-layout[data-mode=trade]{grid-template-areas:"inspect inspect" "handoff handoff" "criteria tuner" "saved saved"}
 .tw-layout>#app,.tw-layout>#search,.tw-layout>#app>.appraisal-workspace,.tw-layout>#search>.two{display:contents}
 .tw-layout>#app>:is(h1,.workflow,.help),.tw-layout>#search>:is(h1,.nav-context,.guide,.refine-handoff-jump){display:none}
@@ -31,7 +31,11 @@
 .tw-layout #appInspectPanel h3{font-size:.85rem;margin:4px 0}
 .tw-layout #recent{display:flex;gap:6px;overflow-x:auto}
 .tw-layout #recent button{flex:none}
-.tw-layout #quickAffixes{grid-area:affixes;margin:0}
+/* Keep decisions directly after the affixes rather than below the taller column. */
+.tw-layout #app .appraisal-workspace .appraisal-findings{display:flex;grid-area:findings;flex-direction:column;gap:10px;min-width:0}
+.tw-layout #app .appraisal-workspace .appraisal-findings:not(:has(> :not([hidden]))){display:none}
+.tw-layout #appDecision .four{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.tw-layout #quickAffixes{margin:0}
 .tw-layout #appComparePanel{grid-area:compare;margin:0}
 .tw-layout #appResult{grid-area:secondary;min-width:0}
 .tw-layout #lootQueue{grid-area:loot}
@@ -49,11 +53,12 @@
 .tw-buyout :is(label,input,select){min-width:0;width:100%;margin:0}
 .tw-buyout label{font-size:.8rem}
 .tw-buyout input{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
-.tw-layout[data-mode=appraise] :is(.tw-criteria,.tw-tuner,.tw-saved),.tw-layout[data-mode=trade] :is(#quickAffixes,#appComparePanel,#appResult,#lootQueue){display:none}
+.tw-layout[data-mode=appraise] :is(.tw-criteria,.tw-tuner,.tw-saved),.tw-layout[data-mode=trade] :is(.appraisal-workspace .appraisal-findings,#appComparePanel,#appResult,#lootQueue){display:none}
+.tw-layout[data-mode=trade] #app .appraisal-workspace .appraisal-findings{display:none}
 @media(max-width:850px){
  .tw-layout,.tw-layout[data-mode=appraise],.tw-layout[data-mode=trade]{grid-template-columns:minmax(0,1fr)}
- .tw-layout{grid-template-areas:"inspect" "handoff" "compare" "affixes" "criteria" "tuner" "secondary" "saved" "loot"}
- .tw-layout[data-mode=appraise]{grid-template-areas:"inspect" "handoff" "compare" "affixes" "secondary" "loot"}
+ .tw-layout{grid-template-areas:"inspect" "handoff" "compare" "findings" "criteria" "tuner" "secondary" "saved" "loot"}
+ .tw-layout[data-mode=appraise]{grid-template-areas:"inspect" "handoff" "compare" "findings" "secondary" "loot"}
  .tw-layout[data-mode=trade]{grid-template-areas:"inspect" "handoff" "criteria" "tuner" "saved"}
  .tw-layout .refine-handoff{position:static}
  .tw-top label{width:100%}
@@ -74,3 +79,5 @@
 .tw-layout>#app[data-upgrade-mode] > #upgradeApp{grid-column:1/-1;min-width:0}
 .tw-layout[data-mode=trade]>#app[data-upgrade-mode] > #upgradeApp{display:none}
 .tw-layout:has(>#app[data-upgrade-mode]) #appInspectPanel{display:none}
+
+.tw-layout .refine-handoff #twEquippedHelp{flex:0 0 100%;margin:0}

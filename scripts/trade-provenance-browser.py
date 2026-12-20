@@ -34,6 +34,7 @@ with sync_playwright() as p:
       window.ids=Object.fromEntries(['app','search','appSlot','filterFields','quickAffixes','refineSearch','observed'].map(k=>[k,document.getElementById(k)]));
   }""",tempest)
   q('#twEntry').click()
+  q('[data-tw-mode=appraise]').click()
   expect(q('#nav [aria-current=page]')).to_have_count(1)
   expect(q('#twEntry')).to_have_attribute('aria-current','page')
   expect(q('#nav [data-tab=app]')).to_be_hidden()
@@ -88,6 +89,7 @@ with sync_playwright() as p:
   expect(q('#nav [data-tab=app]')).to_be_visible()
   expect(q('#nav [data-tab=search]')).to_be_visible()
   q('#twEntry').click()
+  q('[data-tw-mode=appraise]').click()
   expect(q('#twSource')).to_have_text('Pasted item · Demon Slicer')
   expect(q('#refineBaseExact')).to_have_text('Exact base (Charged Dirk)')
   expect(q('#nav [aria-current=page]')).to_have_count(1)

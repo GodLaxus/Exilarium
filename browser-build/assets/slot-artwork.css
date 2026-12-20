@@ -1,0 +1,22 @@
+/* Equipment Overview only. The slot button, label, and keyboard behavior stay intact. */
+.build-workspace #gearGrid{grid-auto-rows:100px}
+.build-workspace #gearGrid .slot{
+ grid-template-rows:38px 15px minmax(0,1fr);
+ min-height:0;padding:6px 5px;gap:3px;align-content:start;
+}
+.build-workspace #gearGrid .slot-name{align-self:start}
+.build-workspace #gearGrid .slot .slot-art-frame{
+ width:38px;height:38px;border-radius:6px;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 35%,rgba(201,169,106,.16),rgba(18,14,11,.92));
+ border:1px solid rgba(201,169,106,.2);flex-shrink:0;
+ box-shadow:0 2px 4px #0006;
+}
+.build-workspace #gearGrid .slot .slot-art-frame img{
+ display:block;grid-area:1/1;width:28px;height:28px;object-fit:contain;
+ border-radius:3px;filter:drop-shadow(0 2px 4px #000a);
+}
+.build-workspace #gearGrid .slot .slot-art-frame .slot-glyph{
+ grid-area:1/1;filter:drop-shadow(0 2px 3px #000a);
+}
+.build-workspace #gearGrid .slot .slot-art-frame [hidden]{display:none}
+.build-workspace #gearGrid .slot .slot-name{background:none;padding:0}

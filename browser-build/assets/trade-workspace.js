@@ -57,6 +57,9 @@
   const provenance=document.createElement('div');
   provenance.className='tw-provenance';
   provenance.innerHTML='<span id="twSource" role="status"></span><label for="twSourceChoice">Criteria source <select id="twSourceChoice"><option value="pasted">Use pasted only</option><option value="equipped">Allow equipped fallback</option></select></label>';
+  const equippedHelp=document.createElement('p');
+  equippedHelp.className='field-hint';equippedHelp.id='twEquippedHelp';equippedHelp.hidden=true;
+  equippedHelp.textContent='Review the suggested filters below. Copy filters, then open official PoE 2 Trade and enter them there. No listings are searched in this app.';
   const fallbackNote=document.createElement('p');
   fallbackNote.className='field-hint';fallbackNote.hidden=true;
   fallbackNote.setAttribute('role','status');
@@ -68,8 +71,9 @@
   const equippedMatch=f=>sameDraft(f,linked)&&linked.kind==='equipped'&&allowEquipped;
   const explicitUpgrade=f=>!!slotHandoff&&slotHandoff.profile===P()&&f?.mode==='upgrade'&&f.context===slotHandoff.initial?.context;
   function showSource(draft){
-    const upgradeActive=window.UpgradeSession?.isActive?.(),linkedUpgrade=window.UpgradeSession?.hasTradeDraft?.();
-    const pasted=!upgradeActive&&owns(draft),fallback=!upgradeActive&&equippedMatch(draft),upgrade=mode==='trade'&&explicitUpgrade(draft);
+    const upgrade=mode==='trade'&&explicitUpgrade(draft);
+    const upgradeActive=!upgrade&&window.UpgradeSession?.isActive?.(),linkedUpgrade=window.UpgradeSession?.hasTradeDraft?.();
+    const pasted=!upgradeActive&&owns(draft),fallback=!upgradeActive&&equippedMatch(draft);
     const savedFallback=typeof draft?.context==='string'&&draft.context.startsWith('Equipped fallback · ');
     const modeManual=mode==='trade'&&!blockedReason&&!savedFallback;
     const ready=upgradeActive?mode==='trade'&&linkedUpgrade:pasted||fallback||upgrade||modeManual;
@@ -78,6 +82,7 @@
       blockedReason||(savedFallback?'Saved equipped fallback is paused. Paste an item or allow equipped fallback.':'Paste an item to start a Trade handoff.');
     const label=upgradeActive?(ready?'Upgrade comparison · linked Trade filters':'Upgrade comparison · use the controls in the card'):source;
     if($('twSource').textContent!==label)$('twSource').textContent=label;
+    equippedHelp.hidden=!upgrade;
     handoff.dataset.twSourceReady=String(ready);
     criteria.toggleAttribute('inert',!ready);
     if(!ready)criteria.dataset.twDormant='true';else delete criteria.dataset.twDormant;
@@ -156,7 +161,7 @@
     move(refine,tuner);
     move(handoff,search,true);
     handoff.prepend(provenance,prices);
-    handoff.append(fallbackNote);
+    handoff.append(equippedHelp,fallbackNote);
     renderFilters();
     renderQueue();
     setMode(initialMode);
@@ -169,7 +174,7 @@
     if(!active)return;
     active=false;
     for(const putBack of restore.splice(0).reverse())putBack();
-    provenance.remove();prices.remove();fallbackNote.remove();tuner.remove();
+    provenance.remove();prices.remove();equippedHelp.remove();fallbackNote.remove();tuner.remove();
     criteria.classList.remove('tw-criteria');saved.classList.remove('tw-saved');
     criteria.removeAttribute('inert');delete criteria.dataset.twDormant;delete handoff.dataset.twSourceReady;
     shell.hidden=true;
