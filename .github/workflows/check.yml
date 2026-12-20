@@ -32,7 +32,17 @@ jobs:
       - name: Guard the actual manual-only Pages artifact
         working-directory: .
         run: |
-          node scripts/stage-ggg-pages.cjs "$RUNNER_TEMP/manual-pages"
+          # Stage a disposable, snapshot-free test artifact without invoking deploy policy.
+          node - <<'NODE'
+          const path = require('node:path');
+          require('./scripts/stage-ggg-pages.cjs').stage({
+            src: 'browser-build',
+            destination: path.join(process.env.RUNNER_TEMP, 'manual-pages'),
+            revision: process.env.GITHUB_SHA,
+            repository: process.env.GITHUB_REPOSITORY,
+            cfg: { allowed: false }
+          });
+          NODE
           bash scripts/check-manual-pages.sh "$RUNNER_TEMP/manual-pages"
           python scripts/trade-provenance-browser.py "$RUNNER_TEMP/manual-pages"
           python scripts/trade-disclosures-browser.py "$RUNNER_TEMP/manual-pages"
