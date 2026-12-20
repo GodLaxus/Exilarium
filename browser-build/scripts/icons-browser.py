@@ -121,6 +121,10 @@ with sync_playwright() as pw:
     assert not bad,bad
     # Exercise error recovery without deliberately generating failed network requests.
     go('home')
+    q('#upgradeHomeLegacy').evaluate('(el)=>el.hidden=false')
+    # Scroll the lazy image into view before exercising its asynchronous fallback.
+    q('#dashHighlights [data-icon-art=divine]').scroll_into_view_if_needed()
+    expect(q('#dashHighlights [data-icon-art=divine]')).to_have_class('art-ready')
     q('#dashHighlights [data-icon-art=divine]').evaluate("im=>im.dispatchEvent(new Event('error'))")
     expect(q('#dashHighlights [data-icon-art=divine]')).to_have_attribute('src', re.compile(r'^data:image/webp;base64,'))
     expect(q('#dashHighlights [data-icon-art=divine]')).to_have_class('art-ready')
