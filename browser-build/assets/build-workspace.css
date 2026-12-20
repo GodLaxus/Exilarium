@@ -25,9 +25,27 @@
 .build-brand small,.build-character small{display:block;color:#b9ab95;font-size:.76rem;margin-top:3px}
 .build-character{padding-left:12px;border-left:1px solid #4b3d2d;min-width:80px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .build-character strong{font-size:.83rem;display:block;overflow:hidden;text-overflow:ellipsis}
-.build-global-budget{display:flex;gap:6px;align-items:center;border:1px solid #584633;border-radius:8px;padding:4px 8px;font-size:.82rem;background:#211a14;margin-left:auto}
-.build-global-budget label{margin:0;color:#eee4d0}
-.build-global-budget input{margin:0;width:75px;min-width:0;padding:4px 6px;font-variant-numeric:tabular-nums}
+.build-global-budget{position:relative;min-width:0;padding:0;border:1px solid #684e34;border-radius:8px;margin:0 0 0 auto;background:#211a14}
+.build-global-budget > summary{display:flex;align-items:center;gap:7px;padding:8px;min-height:42px;color:#eee4d0;font-size:.8rem;cursor:pointer;list-style:none}
+.build-global-budget > summary::-webkit-details-marker{display:none}
+.build-global-budget > summary strong{max-width:8rem;overflow:hidden;text-overflow:ellipsis;color:#f2cf85;font-variant-numeric:tabular-nums}
+.build-global-budget .build-budget-caret{margin-inline-start:auto;color:#ddb87a}
+.build-budget-popover{position:absolute;right:0;top:calc(100% + 6px);z-index:16;width:min(290px,calc(100vw - 24px));padding:12px;margin:0;border:1px solid #896744;border-radius:9px;background:#211a14;color:#eee4d0;box-shadow:0 12px 32px #000a;white-space:normal}
+.build-budget-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.build-budget-fields label{margin:0;color:#eee4d0;font-size:.78rem;min-width:0}
+.build-budget-fields input{margin:3px 0 0;width:100%;min-width:0;padding:6px;font-variant-numeric:tabular-nums}
+.build-budget-popover p{margin:7px 0;font-size:.76rem}
+#buildBudgetEstimate{font-weight:650;color:#f2cf85}
+#buildBudgetNote{color:#d5c7af}
+#buildBudgetError{color:#ffb2a6}
+.build-budget-actions{display:flex;gap:6px;flex-wrap:wrap}
+#buildBudgetSettings{margin-top:5px}
+@media(max-width:767.98px){
+ .build-budget-popover{left:0;right:auto}
+ .build-global-budget > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 5px;padding:4px 7px;line-height:1.15}
+ .build-global-budget > summary strong{grid-row:2;grid-column:1;max-width:100%;line-height:1.25}
+ .build-global-budget .build-budget-caret{grid-row:1/3;grid-column:2}
+}
 .build-workspace{--build-surface:#1c1813;--build-edge:#5a4732;--build-accent:#c9a96a;--build-muted:#b0a38d;min-width:0}
 .build-workspace > :is(h1,.guide){display:none}
 .build-columns{display:grid;grid-template-columns:minmax(270px,1.05fr) minmax(0,1.55fr) minmax(192px,.68fr);gap:14px;align-items:start}
@@ -117,8 +135,6 @@
  [data-build-workspace] #nav.top-nav > .build-brand{grid-column:1/-1;min-height:64px}
  [data-build-workspace] #nav.top-nav > button{width:100%;min-width:0;padding-inline:3px;white-space:normal;line-height:1.15;font-size:.72rem}
  [data-build-workspace] #nav.top-nav > :is(.build-global-budget,.build-character){grid-column:span 2;margin:0;min-width:0}
- [data-build-workspace] .build-global-budget label{line-height:1.15}
- [data-build-workspace] .build-global-budget input{width:3.4rem}
  .build-brand small{display:none}
 }
 @media(min-width:1920px){
@@ -210,3 +226,25 @@
   color:CanvasText;background:none;filter:none;text-shadow:none;
  }
 }
+
+/* Separate imported reference from equipped gear without shifting the inspector down. */
+[data-build-workspace] #pobReview{margin-top:14px;max-width:100%;min-width:0}
+#pobSummary>strong{display:block;margin-top:.75rem}
+#pobSummary :is(p,li){overflow-wrap:anywhere}
+#pobSummary ul{padding-left:1.25rem}
+#pobSummary pre{margin-block:.5rem}
+
+/* Keep the reference label distinct from values saved on the player’s own sheet. */
+[data-build-workspace] .build-character .build-manual-level{color:#d7c8b1;font-size:.7rem}
+[data-build-workspace] .build-character .build-pob-label{color:#f2cf85;font-size:.7rem;line-height:1.2}
+[data-build-workspace] .build-character .build-pob-label[hidden]{display:none}
+[data-build-workspace] .build-quick button{gap:4px;padding-block:7px}
+[data-build-workspace] .build-quick small,[data-build-workspace] .build-orb-row small{color:#d5c7af;line-height:1.3}
+
+@media(min-width:851px){[data-build-workspace] .tw-layout .refine-handoff{top:var(--build-nav-clearance,84px)}}
+[data-build-workspace] #nav.top-nav .build-budget-popover button{min-height:40px}
+[data-build-workspace] #nav.top-nav .build-budget-popover button[type=submit]{background:linear-gradient(#ddbb79,#aa7d43);color:#140d07;border:1px solid #d7b881}
+[data-build-workspace] #nav.top-nav .build-budget-popover button[type=submit]:hover{background:#edd093;color:#140d07}
+[data-build-workspace] #nav.top-nav #buildBudgetCancel{color:#e1d3bf;border:1px solid #72583d}
+[data-build-workspace] #nav.top-nav #buildBudgetSettings{color:#edcf97;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:767.98px){[data-build-workspace] #nav.top-nav .build-budget-popover button{min-height:44px}}

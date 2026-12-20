@@ -6,7 +6,12 @@
   const oldRender=renderGear, oldNavigate=navigate, oldHeader=header;
   const root=document.documentElement;
   root.dataset.buildWorkspace='true';
+  // Keep the sticky Trade actions below the visible navigation, even when the banner wraps.
+  const syncNavClearance=()=>root.style.setProperty('--build-nav-clearance',Math.ceil(nav.getBoundingClientRect().height)+'px');
+  syncNavClearance();
+  if(typeof ResizeObserver==='function')new ResizeObserver(syncNavClearance).observe(nav);
   gear.classList.add('build-workspace');
+  columns.after($('pobReview'));
   const footer=document.querySelector('footer.community-identity'),legal=footer?.querySelector('details.about-legal');
   if(legal){
     legal.open=false;
@@ -27,6 +32,7 @@
   }
   columns.className='build-columns';
   overview.classList.add('build-overview');
+  const overviewTitle=overview.querySelector('h2');if(overviewTitle)overviewTitle.textContent='Your equipped gear';
   inspector.classList.add('build-inspector');
 
   const make=(tag,id,html,cls='')=>{
@@ -38,6 +44,7 @@
   };
   const brand=make('div','','<img src="./assets/exiles-compendium-logo.png" width="48" height="48" alt="" decoding="async"><span><strong>Exiles Compendium</strong><small>Appraise gear, compare upgrades, or check the market.</small></span>','build-brand');
   nav.prepend(brand);
+  document.querySelector('body > header .hero-banner')?.remove();
   const buildNav=nav.querySelector('[data-tab=gear]'),economy=nav.querySelector('[data-tab=economy]');
   const trade=$('twEntry'); if(trade)trade.setAttribute('data-build-trade-nav','');
   const label=(node,text)=>{node.setAttribute('aria-label',text);node.title=text;const title=node.querySelector('.nav-title');if(title)title.textContent=text;else node.textContent=text};
@@ -46,9 +53,18 @@
   const currency=make('button','buildCurrencyNav','Currency','build-nav-link');currency.type='button';
   currency.onclick=()=>{navigate('prefs');};
   buildNav.after(trade||nav.querySelector('[data-tab=search]'),currency,economy);
-  const budget=make('form','buildBudgetForm','<label for="buildGlobalBudget">Global Budget:</label><input id="buildGlobalBudget" type="number" min="0" max="1000000000000" step="any" inputmode="decimal" required aria-describedby="buildBudgetUnit"><span id="buildBudgetUnit">Ex</span>','build-global-budget');
+  const budgetNames={exalted:'Exalted Orbs',chaos:'Chaos Orbs',divine:'Divine Orbs',mirror:'Mirrors'};
+  const budgetFieldId=k=>k==='exalted'?'buildGlobalBudget':'buildBudget_'+k;
+  const budget=make('details','buildBudgetMenu',
+    '<summary><span>Global Budget</span><strong id="buildBudgetTotal"></strong><span aria-hidden="true" class="build-budget-caret">▾</span></summary>'+
+    '<form id="buildBudgetForm" class="build-budget-popover"><div class="build-budget-fields">'+
+    BudgetEngine.keys.map(k=>'<label for="'+budgetFieldId(k)+'">'+budgetNames[k]+'<input id="'+budgetFieldId(k)+'" type="number" min="0" max="1000000000000" step="any" inputmode="decimal" required></label>').join('')+
+    '</div><p id="buildBudgetEstimate" aria-live="polite"></p><p id="buildBudgetNote"></p>'+
+    '<p id="buildBudgetError" role="alert" hidden></p><div class="build-budget-actions">'+
+    '<button type="submit" class="primary">Save budget</button><button type="button" id="buildBudgetCancel">Cancel</button>'+
+    '</div><button type="button" id="buildBudgetSettings">Currency settings</button></form>','build-global-budget');
   const char=make('details','buildCharacterMenu',
-    '<summary><strong></strong><small></small></summary><div class="build-character-actions">'+
+    '<summary><strong></strong><small class="build-manual-level"></small><small class="build-pob-label" hidden></small></summary><div class="build-character-actions">'+
     '<label>Active profile</label><button type="button" id="buildOpenSheet">Character sheet &amp; build checkup</button>'+
     '<button type="button" id="buildOpenJewelry">Appraisal &amp; jewelry tools</button>'+
     '<button type="button" data-go="craft">Crafting</button><button type="button" data-go="prefs">Preferences &amp; backup</button></div>',
@@ -56,34 +72,75 @@
   nav.append(budget,char);
   char.querySelector('label').append($('profileSelect'));
   $('navMore').hidden=true;
-  const input=budget.querySelector('input');
+  const budgetSummary=budget.querySelector('summary'),budgetInputs=Object.fromEntries(BudgetEngine.keys.map(k=>[k,$(budgetFieldId(k))]));
+  const budgetAmount=p=>BudgetEngine.summary(p);
+  const displayTotal=b=>F(b.total??b.known)+(b.total==null?' Ex known':' Ex eq.');
+  const budgetError=text=>{const n=$('buildBudgetError');n.textContent=text;n.hidden=!text;};
+  let budgetProfile=null,budgetOpeningAmounts=null;
+  function resetBudgetForm(){
+    const p=P();budgetProfile=state.active;budgetOpeningAmounts={...p.wallet.budgetAmounts};
+    for(const k of BudgetEngine.keys){budgetInputs[k].value=budgetOpeningAmounts[k];budgetInputs[k].removeAttribute('aria-invalid');}
+    budgetError('');showBudgetDraft();
+  }
+  function readBudgetDraft(){
+    const amounts={};
+    for(const k of BudgetEngine.keys){
+      const field=budgetInputs[k],value=field.valueAsNumber;
+      if(!field.validity.valid||!BudgetEngine.valid(value))return null;
+      amounts[k]=value;
+    }
+    return amounts;
+  }
+  function showBudgetDraft(){
+    const amounts=readBudgetDraft(), p=P(),line=$('buildBudgetEstimate'),note=$('buildBudgetNote');
+    if(!amounts){line.textContent='Enter a nonnegative amount in each field.';note.textContent='';return;}
+    const result=budgetAmount({...p,wallet:{...p.wallet,budgetAmounts:amounts}});
+    line.textContent=(result.total==null?'Known subtotal: ':'Total budget: ')+F(result.total??result.known)+' Exalted equivalent';
+    const missing=result.unknown.map(k=>budgetNames[k]);
+    const dated=result.warnings.some(w=>w.includes('no recent observation'));
+    note.textContent=missing.length?'Missing a saved rate for '+missing.join(', ')+' in '+result.league+'. Those amounts are not included.':
+      'Uses saved '+result.league+' rates.'+(dated?' Some rates are dated estimates.':'');
+  }
   function syncHeader(){
     const p=P();
     char.querySelector('strong').textContent=p.name;
-    char.querySelector('small').textContent=p.archetype+' · Lvl '+(p.stats?.level??'—');
-    if(document.activeElement!==input||input.dataset.profile!==state.active)input.value=p.wallet.budget;
-    input.dataset.profile=state.active;
+    char.querySelector('.build-manual-level').textContent=(p.pob?'Your build: ':'')+p.archetype+' · Lvl '+(p.stats?.level??'—');
+    const reference=p.pob?.character, badge=char.querySelector('.build-pob-label');
+    badge.hidden=!reference;
+    badge.textContent=reference?'PoB ref: '+(reference.level?'Lvl '+reference.level:'Level not recorded'):'';
+    badge.title=reference?[reference.className,reference.ascendancy,reference.level?'Level '+reference.level:'','Reference only; does not update your character sheet'].filter(Boolean).join(' · '):'';
+    const b=budgetAmount(p);$('buildBudgetTotal').textContent=displayTotal(b);
+    budgetSummary.title=b.total==null?'Some budget currencies are missing a saved exchange rate.':'Combined budget in Exalted equivalents. Not your available wallet balance.';
+    if(budget.open&&budgetProfile!==state.active)budget.open=false;
   }
   function storeBudget(){
-    const p=P(),old=p.wallet.budget,value=input.valueAsNumber;
-    if(value===old){input.removeAttribute('aria-invalid');return;}
-    if(!input.validity.valid||!Number.isFinite(value)){
-      input.setAttribute('aria-invalid','true');
-      status('Enter a valid global budget of zero or more Ex.','error');
-      return;
+    const p=P(),old=p.wallet.budgetAmounts,amounts=readBudgetDraft(),keys=BudgetEngine.keys;
+    if(!amounts){budgetError('Enter valid budget amounts.');return;}
+    if(budgetProfile!==state.active||keys.some(k=>old[k]!==budgetOpeningAmounts[k])){
+      resetBudgetForm();budgetError('The saved budget changed. Review the updated amounts before saving.');return;
     }
-    const pref=$('w_budget');
-    if(tab==='prefs'&&Number(pref.value)!==old&&Number(pref.value)!==value){
-      status('Save or discard the budget edit in Preferences first.','error');input.value=old;return;
+    if(tab==='prefs'&&keys.some(k=>Number($('budget_'+k).value)!==old[k]&&Number($('budget_'+k).value)!==amounts[k])){
+      budgetError('Save or discard your pending budget edits in Currency first.');return;
     }
-    p.wallet.budget=value;
-    if(!persist()){p.wallet.budget=old;input.value=old;status('Could not save the global budget.','error');return;}
-    if(tab==='prefs'){pref.value=value;walletPreview();}
-    input.removeAttribute('aria-invalid');
-    status('Global budget saved.','success');
+    if(keys.some(k=>old[k]!==amounts[k])){
+      p.wallet.budgetAmounts=amounts;
+      if(!persist()){p.wallet.budgetAmounts=old;budgetError('The budget could not be saved. Your previous amounts are unchanged.');return;}
+      if(tab==='prefs'){
+        const saved=prefSaved.wallet===null?null:JSON.parse(prefSaved.wallet),start=Object.keys(wLabels).length+1;
+        for(const [i,k] of keys.entries()){$('budget_'+k).value=amounts[k];if(saved)saved[start+i]=String(amounts[k]);}
+        if(saved)prefSaved.wallet=JSON.stringify(saved);
+        walletPreview();prefDirty('wallet');
+      }
+    }
+    budget.open=false;syncHeader();budgetSummary.focus();status('Global budget saved.','success');
   }
-  budget.addEventListener('submit',e=>{e.preventDefault();storeBudget();});
-  input.addEventListener('change',storeBudget);
+  budget.addEventListener('toggle',()=>{if(budget.open){char.open=false;resetBudgetForm();}});
+  $('buildBudgetForm').addEventListener('submit',e=>{e.preventDefault();storeBudget();});
+  $('buildBudgetForm').addEventListener('input',()=>{budgetError('');showBudgetDraft();});
+  $('buildBudgetCancel').onclick=()=>{budget.open=false;budgetSummary.focus();};
+  $('buildBudgetSettings').onclick=()=>{budget.open=false;navigate('prefs');};
+  budget.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();budget.open=false;budgetSummary.focus();}});
+  document.addEventListener('click',e=>{if(budget.open&&!budget.contains(e.target))budget.open=false;});
   header=function(){oldHeader();syncHeader();};
 
   const ready=make('div','buildReadiness','<span></span><progress max="15" value="0" aria-label="Recorded equipment slots"></progress>','build-readiness');
@@ -128,8 +185,9 @@
   const orbKeys=['divine','chaos','exalted'];
   function buildOrb(key){
     const item=economyCurrencyItem(key),entry=itemArtResolve(item);
-    if(!entry?.url?.startsWith('https://web.poecdn.com/'))return '';
-    return '<img src="'+E(entry.url)+'" alt="" width="24" height="24" referrerpolicy="no-referrer" loading="eager" data-currency-icon="'+key+'">';
+    const fallback='./assets/market-art/'+key+'.webp';
+    const primary=entry?.url?.startsWith('https://web.poecdn.com/')&&!failedPrimaryArt.has(entry.url)?entry.url:'';
+    return '<img src="'+E(primary||fallback)+'" alt="" width="24" height="24" referrerpolicy="no-referrer" loading="eager" data-currency-icon="'+key+'" data-icon-art="'+key+'" data-art-fallback="'+E(fallback)+'"'+(primary?' data-art-primary="'+E(primary)+'"':'')+'>';
   }
   function drawOrbs(){
     const wallet=P().wallet,snapshot=savedRateSnapshot();
@@ -207,7 +265,7 @@
       slotBudget.removeAttribute('aria-invalid');
       // A search ceiling is not an affordability claim or a wallet transaction.
       prepareSearch(selectedSlot,P().gear[selectedSlot],false,'upgrade',{
-        slotCap,requestedGearCap:slotCap??P().wallet.budget
+        slotCap
       });
     } catch(e) {
       slotBudget.setAttribute('aria-invalid','true');status(e.message,'error');
@@ -218,6 +276,6 @@
     currency.classList.toggle('is-active',route===currency);
     if(route===currency)currency.setAttribute('aria-current','page');else currency.removeAttribute('aria-current');
   }
-  navigate=function(target){char.open=false;const out=oldNavigate(target==='home'?'gear':target);syncNavigation();return out;};
+  navigate=function(target){char.open=false;budget.open=false;const out=oldNavigate(target==='home'?'gear':target);syncNavigation();return out;};
   navigate('gear');
 })();
