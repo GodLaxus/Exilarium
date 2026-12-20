@@ -1,34 +1,50 @@
 # Exiles Compendium
 
-[**Open Exiles Compendium →**](https://godlaxus.github.io/Exiles-Compendium/)
+<img src="browser-build/assets/exiles-compendium-logo.png" alt="Exiles Compendium's gold and emerald compass-and-book emblem" width="96">
 
-Paste a Path of Exile 2 item, choose which rolls matter, and find comparable listings on official Trade. Free to use in your browser. No install or app account required.
+**Appraise gear. Plan upgrades. Check the currency market.**
 
-![Appraisal of a sample Solar Amulet, showing its item rolls and the Find comparables controls](appraisal-preview.webp)
+[**Open Exiles Compendium**](https://godlaxus.github.io/Exiles-Compendium/) · **0.4.2-alpha** · Free, browser-based, no app account or installation
 
-*Appraisal on the public alpha build, using a sample item. No listing prices are shown.*
+An unofficial Path of Exile 2 companion by **Laxus.Dev**. Your builds, budgets, and drafts stay in your browser. The app does not log into your account or interact with the game client.
 
-## Try it
+## See it in action
 
-1. Open **Trade & Appraisal** and choose **Try sample item**, or hover your own item in PoE 2, press `Ctrl+Alt+C`, then paste it into the app.
-2. Check the verified rolls you want to compare. Rolls marked **Manual** stay out of the copied filters.
-3. Choose **Broad** for the item class or **Exact** for the verified base. Select **Copy filters**, then open official PoE 2 Trade and enter the copied criteria.
+### My Build: set a budget and find your next upgrade
 
-The official link does not apply filters. The app does not fetch listings or guarantee a selling price.
+![My Build showing the equipment grid, Set I and Set II switches, selected equipment, and Find upgrades](my-build-preview.webp)
 
-## Economy and profiles
+Save equipment by slot, switch weapon sets, and set a global budget or a cap for one slot. **Find upgrades** starts a Trade draft from the selected item. Use **Paste Equipped Item** to add gear without overwriting another slot.
 
-- **Economy:** See the last completed hour from the official GGG Currency Exchange when a snapshot is available. These are completed currency trades, not open offers or gear prices. Sample data and stale snapshots are labeled.
-- **Profiles:** Your data stays in this browser. Use **More → Preferences** to export a backup before switching browsers or moving between the hosted and local builds. Keep that backup private.
+### Trade & Appraisal: turn copied item text into a search draft
 
-## Development
+![Trade & Appraisal showing parsed affixes and tiers beside comparison settings](appraisal-preview.webp)
 
-Prefer a local copy? Download the repository and open `browser-build/index.html` in your browser. See the [development guide](DEVELOPMENT.md) for local previews, release verification, deployment, and artwork tooling.
+Choose **Try sample item**, or hover an item in PoE 2, press **Ctrl+Alt+C**, then paste here with **Ctrl+V** or **Shift+Insert**. Review affix tiers, pick the verified rolls you want, then choose **Broad** for the item class or **Exact base** when the base is confirmed. **Not sent to Trade** lists constraints the app cannot map.
+
+Select **Copy filters**, open [official PoE 2 Trade](https://www.pathofexile.com/trade2/), and enter the criteria there. The official link does **not** apply filters automatically. Exiles Compendium does not fetch gear listings or guarantee an asking or sale price.
+
+### Currency: view your wallet and convert amounts
+
+![Currency showing local wallet holdings and a conversion estimate](currency-preview.webp)
+
+Record currency balances locally and check equivalent values using the rates in your profile. This is a planning tool, not an account balance or an exchange order. Review the rate source before relying on a conversion.
+
+### Economy Tracker: compare completed-hour currency rates
+
+![Economy Tracker showing headline currency pairs, a rate converter, and a price history chart](economy-preview.webp)
+
+The hosted build uses completed-hour aggregates derived from [Grinding Gear Games’ official Currency Exchange API](https://www.pathofexile.com/developer/docs/reference#currencyexchange). These are completed currency trades, not live quotes, open offers, or gear valuations. The dashboard labels the league, timestamp, and data source; stale and fictional sample data are identified separately. Applying rates to a saved wallet requires confirmation.
+
+*Equipment and wallet previews use demo data. The Economy image shows a historical GGG completed hour: 20 Dec 2026, 05:00–06:00 UTC. It is not a live quote.*
+
+## Backups and local use
+
+- **Preferences & backup** exports a JSON copy of your browser profile. Keep it private and export it before moving to a different browser or switching between the hosted and local builds.
+- To run locally, download or clone the repository and open `browser-build/index.html`. Keep its `assets/` directory beside it. See the [development guide](DEVELOPMENT.md) for testing, optional previews, and publishing safeguards.
 
 ## License and attribution
 
-An independent project by **Laxus.Dev**. The code and documentation are [source-available under ECSAL v1.0](LICENSE), not under an open-source license. See [third-party notices](NOTICE.md). This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+The code and documentation are **source-available**, not open source, under the [Exiles Compendium Source-Available License v1.0](LICENSE). The project emblem and branding have separate reuse limits under that license. See [third-party notices](NOTICE.md) for game art, data, trademarks, and font attribution.
 
-## Find My Next Upgrade
-
-Compare replacement rings and amulets locally without overwriting your equipped baseline. Copy active filters for manual entry on official PoE 2 Trade, or save a candidate and its filter draft in your browser shortlist. See the [Upgrade review notes](UPGRADE-REVIEW.md) for scope and limits.
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

@@ -8,7 +8,7 @@ Check the current Pages source and authorization before a cutover.
 ## Data and authorization
 
 - One release source: **browser-build/**. The Pages URL after
-  the manual repository rename is https://godlaxus.github.io/exiles-compendium/.
+  the manual repository rename is https://godlaxus.github.io/Exiles-Compendium/.
   Keep the HTTPS browser origin and legacy storage keys. GitHub Pages does
   not automatically redirect the old project URL. Use GitHub Actions as the
   publishing source only at the authorized cutover, and update the outbound
@@ -42,7 +42,7 @@ Check the current Pages source and authorization before a cutover.
   in the scheduled Pages path. It remains an outbound link for unique-item
   information and market browsing.
 
-## Verify before cutover
+## Regression checks for subsequent releases
 
 1. **Desktop and 390px, fresh profile:** Open Economy. With no GGG data
    enabled, the fictional sample action and PoE Ninja link work without
@@ -60,8 +60,8 @@ Check the current Pages source and authorization before a cutover.
    do not apply stale/mismatched data. A staging run must emit no provider
    snapshot unless explicitly enabled and validated.
 4. **Appraisal smoke:** After a permitted deployment, use an in-game
-   Ctrl+Alt+C followed by Ctrl+V or Shift+Insert, then verify Broad versus
-   confirmed Exact on actual official trade. No helper or background paste.
+   Ctrl+Alt+C followed by Ctrl+V or Shift+Insert, then verify Broad versus confirmed Exact in the copied criteria. The official
+   link must remain plain. No helper or background search.
 5. **Manual URL cutover only:** Follow the [repository rename checklist](PAGES-CUTOVER-0042.03.md#repository-rename-checklist). Keep the hourly gate and verify the new deployment without opening the one-time Pages gate.
 
 ## Tests

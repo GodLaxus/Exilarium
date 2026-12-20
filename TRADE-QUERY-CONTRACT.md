@@ -1,5 +1,7 @@
 # Trade query scope and wire review
 
+> Historical wire-format review. The public build uses **Copy filters** plus a plain official Trade link. It does not generate or send an undocumented Trade query.
+
 The browser builds a URL locally. It does not search, scrape, access accounts, or send Trade API calls. The official site opens only from the corresponding user action. This work verified emitted URLs offline (unpacked JSON); it did not verify their result sets against a signed-in Trade session.
 
 ## What is available

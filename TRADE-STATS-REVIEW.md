@@ -1,5 +1,7 @@
 # PoE 2 Trade stat registry review
 
+> Maintainer reference for reviewed stat mappings, not a claim that every listed or experimental mode is supported in production. The public [Trade & Appraisal workflow](README.md#trade--appraisal-turn-copied-item-text-into-a-search-draft) is manual handoff only.
+
 This is a maintainer-only, offline tool. It does not fetch trade data, use a browser or API credentials, write to profiles, publish to Pages, or change the app's storage schema. No new game stat IDs have been verified by the tool or included as a result of this audit.
 
 ## Official source and limits

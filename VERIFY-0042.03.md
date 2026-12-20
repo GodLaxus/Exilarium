@@ -1,5 +1,7 @@
 # Exiles Compendium · 0042.03 / 0.4.2-alpha · HOLD
 
+> Historical HOLD-era test record. The workspace later shipped as [56fedb4](https://github.com/GodLaxus/Exiles-Compendium/commit/56fedb4) with [passing checks](https://github.com/GodLaxus/Exiles-Compendium/actions/runs/50610974861) and a [successful Pages deploy](https://github.com/GodLaxus/Exiles-Compendium/actions/runs/50611244996).
+
 ## Passed
 - browser-build/scripts/check.py and integrity.cjs.
 - Root Node suite: pages-market.test.cjs, ggg-market.test.cjs,

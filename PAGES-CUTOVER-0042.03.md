@@ -1,5 +1,7 @@
 # Build 0042.03: Pages cutover
 
+> Historical migration record, not a deployment instruction. The current public URL is [Exiles Compendium](https://godlaxus.github.io/Exiles-Compendium/).
+
 ## Historical sample-only rollout
 
 This record applies to the previous sample-only deployment. **Do not rerun it

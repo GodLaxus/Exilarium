@@ -1,5 +1,7 @@
 # Economy item artwork audit
 
+> Historical artwork audit from before the public Economy rollout. For today’s data and art provenance, see [Third-party notices](NOTICE.md) and the [development guide](DEVELOPMENT.md).
+
 **Build 0042.03 · local artwork review · Pages and market publishing on HOLD**
 
 ## What changed
