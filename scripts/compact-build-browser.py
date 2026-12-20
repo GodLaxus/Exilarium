@@ -164,7 +164,9 @@ with sync_playwright() as pw:
         expect(q('#gearGrid [data-slot=helmet]')).to_have_attribute('aria-pressed','true')
         # Save the profile-wide fallback and verify it survives a full document reload.
         q('#buildBudgetMenu > summary').click()
+        expect(q('#buildGlobalBudget')).to_have_value('20')
         q('#buildGlobalBudget').fill('35')
+        expect(q('#buildBudgetEstimate')).to_contain_text('35 Exalted')
         q('#buildBudgetForm button[type=submit]').click()
         expect(q('#buildBudgetTotal')).to_contain_text('35 Ex')
         page.reload(timeout=15000)
