@@ -11,6 +11,8 @@ const buildWorkspaceAssets = ['build-workspace.css','build-workspace.js','exiles
 const slotAssets = ['slot-artwork.css','slot-artwork.js',
   ...['main-hand','off-hand','helmet','body-armour','gloves','boots','amulet','ring-1','ring-2','belt','life-flask','mana-flask','charm-1','charm-2','charm-3'].map(name=>'slots/'+name+'.webp')];
 const workspaceMarker = '<!-- OPTIONAL_TRADE_WORKSPACE_REVIEW -->';
+const prefillAsset = 'assets/trade-link-prefill.js';
+const prefillTag = '<script src="./'+prefillAsset+'"></script>';
 const upgradeAssets = ['upgrade-core.js','upgrade-session.js','upgrade-ui.js','upgrade-ui.css'];
 function stageStatic({src, destination, revision, market, feedName, repository}) {
   if (market && !['automatic-v1.json', 'ggg-currency-v1.json'].includes(feedName)) throw Error('Invalid feed path.');
@@ -23,6 +25,8 @@ function stageStatic({src, destination, revision, market, feedName, repository})
     return file;
   };
   const html = fs.readFileSync(regular('index.html'), 'utf8');
+  const withPrefill = html.includes(prefillTag);
+  if (withPrefill && html.split(prefillTag).length !== 2) throw Error('Ambiguous Trade prefill module.');
   const seed = JSON.parse(fs.readFileSync(regular('bundled-market-v1.json'), 'utf8'));
   // This starter bundle must never contain a real captured view. Allowed public observations
   // are staged separately through the gate, making the same HTML safe for either artifact.
@@ -73,7 +77,7 @@ function stageStatic({src, destination, revision, market, feedName, repository})
     fs.writeFileSync(path.join(temporary, 'index.html'), releaseHtml);
     fs.writeFileSync(path.join(temporary, '.nojekyll'), '');
     const hasUpgrade = upgradeAssets.some(name => html.includes('assets/' + name));
-    const publicAssets = [...assets, ...(hasUpgrade ? upgradeAssets : []), ...(mountWorkspace ? workspaceAssets : []), ...(mountBuild ? buildWorkspaceAssets : []), ...(mountSlotArt ? slotAssets : [])];
+    const publicAssets = [...assets, ...(hasUpgrade ? upgradeAssets : []), ...(mountWorkspace ? workspaceAssets : []), ...(mountBuild ? buildWorkspaceAssets : []), ...(mountSlotArt ? slotAssets : []), ...(withPrefill ? ['trade-link-prefill.js'] : [])];
     for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...publicAssets.map(x => 'assets/' + x)]) copy(file);
     if (repository) {
       // Reuse the reviewed root share card without duplicating the source asset.
