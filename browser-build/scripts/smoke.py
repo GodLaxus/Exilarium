@@ -1,6 +1,7 @@
 """Real-origin browser regression tests. Uses synthetic data, never accesses the game/trade website."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+from datetime import datetime, timezone
 import json, os
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
@@ -33,7 +34,13 @@ with sync_playwright() as p:
     def stored():return page.evaluate("JSON.parse(localStorage.getItem('lootlens3'))")
     def active():return stored()['profiles'][stored()['active']]
     assert loc('#home').is_visible()
-    assert stored()==fixture,'Loading prior schema changed saved profile content'
+    assert stored()['schemaVersion']==4
+    old=fixture['profiles']['old']; migrated=active()
+    for key in ('name','stats','weights','ledger','slotBudget','notes'):
+        assert migrated[key]==old[key],key
+    assert migrated['wallet']['budgetAmounts']=={'exalted':old['wallet']['budget'],'chaos':0,'divine':0,'mirror':0}
+    assert 'budget' not in migrated['wallet']
+    assert migrated['gear']=={key:{**item,'source':'manual'} for key,item in old['gear'].items()}
     assert '250 Ex' in loc('#dashHighlights [data-currency=divine]').inner_text()
     assert '12 Ex' in loc('#dashHighlights [data-currency=chaos]').inner_text()
     assert '1 Ex' in loc('#dashHighlights [data-currency=exalted]').inner_text()
@@ -89,7 +96,7 @@ with sync_playwright() as p:
     loc('#prefBudget > summary').click();loc('#prefManualRates > summary').click()
     loc('#w_warn').fill('101');loc('#saveWallet').click()
     assert active()['wallet']['rateSource']=='Public snapshot (user supplied)'
-    loc('#w_warn').fill('40');loc('#w_chaosRate').fill('10');loc('#saveWallet').click()
+    loc('#w_warn').fill('40');loc('#w_chaosRate').fill('10');loc('#rateDate').fill(datetime.now(timezone.utc).date().isoformat());loc('#multiBudget > details > summary').click();loc('#confirmBudgetRateLeague').check();loc('#saveWallet').click()
     assert not active()['wallet'].get('rateSource')
     go('gear')
     assert loc('#gearGrid .slot').count()==15
@@ -101,7 +108,7 @@ with sync_playwright() as p:
     loc('#f_pdps').fill('250');loc('#f_crit').fill('15');loc('#f_aps').fill('1.75')
     loc('#lock_pdps').check();loc('#lock_crit').check();loc('#lock_aps').uncheck()
     loc('#observed').fill('0');loc('#recommend').click()
-    assert 'attacks per second' in loc('#advice').inner_text().lower()
+    assert 'attacks per second' in loc('#advice').inner_text().lower(),loc('#advice').inner_text()
     before=active()['filters'];loc('#applyFilter').click()
     after=active()['filters'];assert after['aps']==1.65
     assert {k:v for k,v in before.items() if k!='aps'}=={k:v for k,v in after.items() if k!='aps'}
@@ -184,7 +191,13 @@ with sync_playwright() as p:
     repair.wait_for_function("JSON.parse(localStorage.getItem('lootlens3')).active==='old'")
     restored=repair.evaluate("JSON.parse(localStorage.getItem('lootlens3'))")
     assert restored.pop('lastTab',None) in (None,'prefs')
-    assert restored==fixture, 'Restored profile data differs from the fixture'
+    assert restored['schemaVersion']==4 and 'schema' not in restored
+    for pid, original in fixture['profiles'].items():
+        current=restored['profiles'][pid]
+        for key in ('name','stats','weights','ledger','slotBudget','notes'):
+            assert current[key]==original[key],(pid,key)
+        assert current['gear']=={key:{**item,'source':'manual'} for key,item in original['gear'].items()}
+        assert current['wallet']['budgetAmounts']=={'exalted':original['wallet']['budget'],'chaos':0,'divine':0,'mirror':0}
     assert not repair_errors,repair_errors
     print('PASS browser: corrupted primary data preserved; explicit valid backup restoration')
     repair.close()

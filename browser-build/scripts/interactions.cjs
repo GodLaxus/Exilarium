@@ -8,10 +8,10 @@ const block=(start,end)=>{let a=ui.indexOf(start),b=ui.indexOf(end,a);assert.ok(
 const fixture=JSON.parse(fs.readFileSync('scripts/fixtures/legacy-profile.json','utf8'));
 ctx.fixture=fixture;
 vm.runInContext(`
-let state=structuredClone(fixture),pendingFilter=null,notice='',saved=null;
-let tradePrefillEnabled=false,refineTradeGrid;
+const migrated=()=>{const s=StateIntegrity.validate(structuredClone(fixture));s.profiles.old.wallet.rateLeague='Test';s.profiles.old.wallet.rateDate=new Date().toISOString().slice(0,10);return s};let state=migrated(),pendingFilter=null,notice='',saved=null;
+let tradePrefillEnabled=false;const updateTradePrefill=()=>false;
 const P=()=>state.profiles[state.active],R=C.round,F=x=>String(x??'—'),E=x=>String(x??''),S=F;
-const elements={};const $=id=>elements[id]||(elements[id]={value:'',checked:false,disabled:false,textContent:'',innerHTML:'',attrs:{},dataset:{},querySelector(){return null},querySelectorAll(){return []},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},focus(){}});
+const elements={};const $=id=>elements[id]||(elements[id]={value:'',checked:false,disabled:false,textContent:'',innerHTML:'',attrs:{},dataset:{},querySelector(){return null},querySelectorAll(){return []},addEventListener(){},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},focus(){}});
 const val=id=>$(id).value===''?null:Number($(id).value),readNonnegative=id=>{let n=val(id);if(n!==null&&(!Number.isFinite(n)||n<0))throw Error('Enter a nonnegative number.');return n};
 const status=m=>notice=m,save=m=>{notice=m;saved=structuredClone(state)},persist=()=>{saved=structuredClone(state);return true};const localStorage={data:{},getItem(k){return this.data[k]??null},setItem(k,v){this.data[k]=String(v)}};
 const renderFilters=()=>{let f=getFilters();for(let id of ['category','league','rarity','corrupt','base','priceCurrency'])$('f'+id).value=f[id]||'';for(let k of visibleFilterKeys(f)){$('f_'+k).value=f[k]??'';$('lock_'+k).checked=!!f.locks[k];$('max_'+k).value=f.max?.[k]??''}for(let [i,r] of (f.statRows||[]).entries()){$('stat_'+i).value=r.min??'';$('statmax_'+i).value=r.max??'';$('statlock_'+i).checked=!!r.lock}$('strategy').value=f.strategy;$('targetLow').value=f.low;$('targetHigh').value=f.high;clearTradePreflight();renderHandoff(f);};
@@ -22,7 +22,7 @@ ${block("$('equip').onclick","$('unequip').onclick")}
 ${block("$('gearSearch').onclick","$('saveSheet').onclick")}
 let allowRestricted=false,opened=[],prompts=[],blockPopup=false,copied=null;const confirm=msg=>{prompts.push(msg);return allowRestricted},window={open:(...args)=>{if(blockPopup)throw Error('Popup blocked');opened.push(args);return null}},copy=text=>{copied=text;return true};
 ${block('function tradeLaunchError(e,',"$('backToApp').onclick")}
-${block("async function copyTradeCriteria()","$('filterImport').onclick")}
+${block("async function copyTradeCriteria(","$('filterImport').onclick")}
 
 ${block('function searchLabel(','$(\'filtersSave\').onclick')}
 ${block("$('recommend').onclick","$('saveSearch').onclick")}
@@ -83,11 +83,11 @@ test('Economy manual import, versioned cache, converter and profile isolation',(
  assert.equal(run('P().wallet.ex'),before.ex);
 });
 test('Existing synthetic profile schema, notes, gear, ledger and second profile intact',()=>{
- assert.equal(run('state.schema'),3);assert.equal(run('P().notes'),'Legacy notes retained');assert.equal(run('P().gear.main.name'),'Example Dagger');assert.equal(run('P().ledger[0].costEx'),24);assert.deepEqual(plain('state.profiles.second'),fixture.profiles.second)
+ assert.equal(run('state.schemaVersion'),4);assert.equal(run('state.schema'),undefined);assert.equal(run('P().notes'),'Legacy notes retained');assert.equal(run('P().gear.main.name'),'Example Dagger');assert.equal(run('P().ledger[0].costEx'),24);assert.deepEqual(plain('state.profiles.second'),plain('migrated().profiles.second'))
 });
 test('Native buyout selection requires confirmation and ignores missing rates',()=>{
  run("P().filters={...C.filters(P()),category:'Dagger',league:'Test',pdps:250,crit:15,aps:1.75,budget:40,level:67,statRows:[],manual:[],max:{}};renderFilters();P().filters=T.switchBudget(P().filters,'chaos',true);renderFilters();$('f_budget').value='3';P().wallet.chaosRate=0");
- assert.equal(run("T.query(readFilters()).filters.trade_filters.filters.price.option"),'chaos');assert.equal(run("T.query(readFilters()).filters.trade_filters.filters.price.max"),3);run("P().wallet.chaosRate=15");
+ assert.equal(run("T.query(readFilters()).filters.trade_filters.filters.price.option"),'chaos');assert.equal(run("T.query(readFilters()).filters.trade_filters.filters.price.max"),3);run("P().wallet.chaosRate=15;P().wallet.rateLeague='Test';P().wallet.rateDate=new Date().toISOString().slice(0,10)");
 });
 test('Direct protected minimum edits and stale suggestions cannot bypass protections',()=>{
  run("P().protectedStats=['pdps'];P().filters={...C.filters(P()),category:'Dagger',league:'Test',pdps:250,crit:15,aps:1.75,budget:40,statRows:[],manual:[],max:{}};renderFilters();$('f_pdps').value='200'");
@@ -147,7 +147,7 @@ test('Extreme count respects locked/protected pDPS; stale pasted count cannot ap
 });
 ctx.vortexText=fs.readFileSync('scripts/fixtures/vortex-bite.txt','utf8');
 test('Real dagger save → Find upgrades → manual criteria and source strip',()=>{
- run("state=structuredClone(fixture);P().stats.level=67;P().wallet.ex=100;P().wallet.reserve=0;P().wallet.chaosRate=10;P().wallet.budget=40;P().archetype='Physical crit';P().protectedStats=['pdps','dark'];P().slotBudget.main=20;P().filters={...C.filters(P()),league:'Conquerors of Wraeclast',priceCurrency:'chaos'};selectedSlot='main';$('gearPaste').value=vortexText;$('equip').onclick();$('slotBudget').value='20';$('gearSearch').onclick()");
+ run("state=migrated();P().stats.level=67;P().wallet.ex=100;P().wallet.reserve=0;P().wallet.chaosRate=10;P().wallet.budgetAmounts=BudgetEngine.amounts(40);P().archetype='Physical crit';P().protectedStats=['pdps','dark'];P().slotBudget.main=20;P().filters={...C.filters(P()),league:'Conquerors of Wraeclast',priceCurrency:'chaos'};selectedSlot='main';$('gearPaste').value=vortexText;$('equip').onclick();$('slotBudget').value='20';$('gearSearch').onclick()");
  assert.equal(run('navigated'),'search');assert.equal(run("P().gear.main.name"),'Vortex Bite');assert.equal(run("P().filters.base"),'Phantom Kris');assert.equal(run("P().filters.category"),'Dagger');assert.equal(run("P().filters.rarity"),'Rare');assert.equal(run("P().filters.level"),67);assert.equal(run("P().filters.budget"),20);assert.equal(run("P().filters.priceCurrency"),'exalted');assert.equal(run("P().filters.priceRate"),null);assert.equal(run("P().filters.locks.pdps"),true);
  assert.match(run("$('handoffTitle').textContent"),/Main hand \(Set I\)/);assert.match(run("$('handoffDetails').textContent"),/Physical crit/);assert.ok(run("P().filters.manual.some(s=>s.includes('Protected: Maximum Darkness'))"));
  run("opened=[];$('copyRefineFilters').onclick()");assert.equal(run('opened.length'),0);let q=plain('T.query(P().filters)');

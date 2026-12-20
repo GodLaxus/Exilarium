@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         expect(q('#gear')).to_be_visible()
         expect(q('#buildReadiness')).to_be_visible()
         expect(q('#buildSlotPicker')).to_be_visible()
-        expect(q('#buildGlobalBudget')).to_be_visible()
+        expect(q('#buildBudgetMenu > summary')).to_be_visible()
         # Verify the brand assets against the same Pages-style subpath as the workspace.
         logo=q('.build-brand img')
         expect(logo).to_be_visible()
@@ -162,12 +162,17 @@ with sync_playwright() as pw:
         q('#setI').click()
         q('#buildSlotPicker').select_option('helmet')
         expect(q('#gearGrid [data-slot=helmet]')).to_have_attribute('aria-pressed','true')
-        # Enter saves the profile-wide fallback; it must survive a full document reload.
+        # Save the profile-wide fallback and verify it survives a full document reload.
+        q('#buildBudgetMenu > summary').click()
+        expect(q('#buildGlobalBudget')).to_have_value('20')
         q('#buildGlobalBudget').fill('35')
-        q('#buildGlobalBudget').press('Enter')
+        expect(q('#buildBudgetEstimate')).to_contain_text('35 Exalted')
+        q('#buildBudgetForm button[type=submit]').click()
+        expect(q('#buildBudgetTotal')).to_contain_text('35 Ex')
         page.reload(timeout=15000)
         expect(q('#gear')).to_be_visible()
-        expect(q('#buildGlobalBudget')).to_have_value('35')
+        expect(q('#buildBudgetTotal')).to_contain_text('35 Ex')
+        expect(q('#buildBudgetMenu')).not_to_have_attribute('open','')
         q('#buildSlotPicker').select_option('helmet')
         if not q('#buildPasteDrawer').evaluate('(d)=>d.open'):
             q('#buildPasteDrawer > summary').click()

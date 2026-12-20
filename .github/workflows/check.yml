@@ -29,7 +29,7 @@ jobs:
         run: |
           node scripts/sync-economy-item-icons.cjs --check
           node --test scripts/pages-market.test.cjs scripts/ggg-market.test.cjs scripts/stage-ggg-pages.test.cjs scripts/ggg-pages-policy.test.cjs scripts/serve-hourly-local.test.cjs scripts/build-hourly-preview.test.cjs scripts/economy-item-icons.test.cjs
-      - name: Guard the actual manual-only Pages artifact
+      - name: Guard the actual Pages handoff artifact
         working-directory: .
         run: |
           # Stage a disposable, snapshot-free test artifact without invoking deploy policy.
@@ -49,3 +49,4 @@ jobs:
           python scripts/compact-build-browser.py "$RUNNER_TEMP/manual-pages"
           python scripts/slot-artwork-browser.py "$RUNNER_TEMP/manual-pages"
           python scripts/trade-disclosures-browser.py "$RUNNER_TEMP/manual-pages"
+          python scripts/trade-prefill-browser.py "$RUNNER_TEMP/manual-pages"

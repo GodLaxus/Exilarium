@@ -64,6 +64,11 @@ with sync_playwright() as pw:
         q('#gearPaste').fill(helmet)
         q('#gearPaste').press('Enter')
         expect(q('#gearGrid [data-slot=helmet]')).to_contain_text('Pandemonium Corona')
+        # The effective cap is the lower of global spending and the slot cap.
+        q('#buildBudgetMenu > summary').click()
+        q('#buildGlobalBudget').fill('50')
+        q('#buildGlobalBudget').press('Enter')
+        expect(q('#buildBudgetTotal')).to_contain_text('50 Ex')
         q('#slotBudget').fill('40')
         before = page.evaluate('JSON.stringify(P().gear)')
         q('#gearSearch').click()

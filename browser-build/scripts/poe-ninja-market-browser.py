@@ -82,7 +82,7 @@ with sync_playwright() as sync:
  expect(q('#headerWallet')).to_have_attribute('title',__import__('re').compile('Saved PoE Ninja ratios'))
  assert p.evaluate('P().wallet.chaosRate')==15
  assert p.evaluate('P().wallet.divineRate')==300
- expect(q('#ecoConvertOutput')).to_contain_text('0.066666667')
+ expect(q('#ecoConvertOutput')).to_contain_text('0.0667 chaos')
  q('#ninjaCategory').select_option('UniqueWeapons')
  expect(q('#ninjaMarketMeta')).to_contain_text('No cached')
  assert len(calls)==2

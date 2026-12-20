@@ -10,9 +10,9 @@
   "background_color": "#100E0C",
   "icons": [
     {
-      "src": "./assets/exiles-compendium-mark.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/exiles-compendium-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

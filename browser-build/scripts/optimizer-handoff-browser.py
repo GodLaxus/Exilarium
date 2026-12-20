@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         assert page.evaluate('navigator.clipboard.readText()') == first
 
         q('#applyFilter').click()
-        expect(q('#refineTradeNote')).to_have_text('Updated — copy & re-check.')
+        expect(q('#refineTradeNote')).to_have_text('Updated — reopen Trade to re-check.')
         q('#copyRefineFilters').click()
         updated = page.evaluate('navigator.clipboard.readText()')
         assert '200' in updated and '154.44' not in updated and 'Maximum Darkness' not in updated
