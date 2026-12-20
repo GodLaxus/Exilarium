@@ -73,6 +73,17 @@ function updateTradeLeagueActivity(state,markets,end) {
   state.tradeLeaguesObservedAt=observedAt;
 }
 const volumeFor=(pairs,id)=>pairs.find(p=>p.base===id&&p.quote==='exalted');
+// A reported mover always compares completed observations for the same fixed
+// quote basis, one hour apart. A missing pair leaves a gap; do not bridge it.
+function hourlyChange(history, end) {
+  const prior=history.at(-2), current=history.at(-1);
+  if(windowTime(prior?.time)!==end-HOUR||windowTime(current?.time)!==end||
+    !boundedRate(prior.value)||!boundedRate(current.value))return null;
+  const percent=(current.value-prior.value)/prior.value*100;
+  // Stay inside the browser's normalized provider-change contract. Extreme
+  // rates remain usable; only hide the suspect comparison percentage.
+  return Number.isFinite(percent)&&percent>=-100&&percent<=1e7?percent:null;
+}
 function isView(v, league) {
   if (!(v?.schema===VIEW_SCHEMA&&v.league===league&&v.category==='Currency'&&v.kind==='exchange'&&v.primary==='exalted'&&
     v.method==='paired-volume-weighted'&&windowTime(v.fetchedAt)-windowTime(v.observationStart)===HOUR&&
@@ -100,11 +111,13 @@ function isView(v, league) {
   return v.rows.every(r=>{
     const p=r&&volumeFor(v.pairs,r.id);
     return p&&r.name===NAMES[r.id]&&r.price===p.rate&&r.activity===p.quoteVolume&&r.observedAt===v.fetchedAt&&
-      r.variant===''&&r.pair==='Exalted Orb'&&Array.isArray(r.samples)&&!r.samples.length&&r.change===null&&
+      r.variant===''&&r.pair==='Exalted Orb'&&Array.isArray(r.samples)&&!r.samples.length&&
       Array.isArray(r.history)&&r.history.length>=1&&r.history.length<=168&&
       r.history.at(-1)?.time===v.fetchedAt&&r.history.at(-1)?.value===p.rate&&
       r.history.every((point,i)=>boundedRate(point?.value)&&windowTime(point?.time)<=windowTime(v.fetchedAt)&&
-        (!i||windowTime(point.time)>windowTime(r.history[i-1].time)));
+        (!i||windowTime(point.time)>windowTime(r.history[i-1].time)))&&
+      // Legacy cache/Pages snapshots can have null even with a retained baseline.
+      (r.change===null||r.change===hourlyChange(r.history,end));
   });
 }
 
@@ -155,7 +168,7 @@ function createView(state,items,start,end) {
     const history=[...(legacySeries[id]||[]),{time:fetchedAt,value:p.rate}].filter(x=>Date.parse(x.time)>end-168*HOUR).slice(-168);
     legacySeries[id]=history;
     rows.push({id,name:NAMES[id],variant:'',pair:'Exalted Orb',price:p.rate,activity:p.quoteVolume,
-      observedAt:fetchedAt,samples:[],change:null,history});
+      observedAt:fetchedAt,samples:[],change:hourlyChange(history,end),history});
   }
   const view={schema:VIEW_SCHEMA,league:state.league,category:'Currency',kind:'exchange',primary:'exalted',
     method:'paired-volume-weighted',observationStart:iso(start),fetchedAt,refreshAfter:iso(end+2*HOUR),

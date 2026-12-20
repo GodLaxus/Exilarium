@@ -82,6 +82,17 @@ test('only the approved GGG Currency path is staged and original capture date is
   assert.equal(result.status.lastAttemptAt,observed);
   assert.doesNotMatch(raw,/private|rawTrades|tag/);
 }));
+test('Pages stages only the exact adjacent-hour change, rejecting a forged value',()=>fixture(({writeFeed,run,output})=>{
+ const feed=fakeFeed(), row=feed.views[0].rows[0];
+ row.history.unshift({time:'2026-12-18T17:00:00.000Z',value:1,extra:'private'});
+ row.change=100;
+ writeFeed(feed);assert.equal(run('hourly-delta').market,true);
+ const staged=JSON.parse(fs.readFileSync(output('hourly-delta','market/ggg-currency-v1.json'),'utf8'));
+ assert.deepEqual(staged.views[0].rows[0].history,[{time:'2026-12-18T17:00:00.000Z',value:1},{time:stamp,value:2}]);
+ assert.equal(staged.views[0].rows[0].change,100);
+ row.change=99;writeFeed(feed);
+ assert.throws(()=>run('invalid-delta'),/invalid GGG Currency Exchange snapshot/);
+}));
 test('wrong provider, league, category or attribution fails closed; empty approved input stays sample-only',()=>fixture(({run,writeFeed,output})=>{
   for (const [i,bad] of [
     {...fakeFeed(),provider:'poe.ninja'},
