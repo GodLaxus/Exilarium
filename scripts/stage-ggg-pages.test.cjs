@@ -151,14 +151,26 @@ function indexFixture(seed, extra=''){
 test('Pages staging stamps canonical and social metadata for the actual pre-rename or post-rename repository',()=>fixture(({put,run,output,seed})=>{
   put('index.html',indexFixture(seed));
   put('manifest.webmanifest',JSON.stringify({id:'./',start_url:'./',scope:'./',icons:[{src:'./assets/exiles-compendium-mark.svg'}]}));
-  for(const [name,repository] of [['old','GodLaxus/Exilarium'],['new','GodLaxus/exiles-compendium'],['local',undefined]]){
+  for(const [name,repository] of [['old','GodLaxus/Exilarium'],['new','GodLaxus/Exiles-Compendium'],['local',undefined]]){
     const base=repository?'https://godlaxus.github.io/'+repository.split('/')[1]+'/':'./';
     assert.deepEqual(run(name,config({}),repository),{revision:'abcdef012345',market:false});
     const html=fs.readFileSync(output(name,'index.html'),'utf8');
     assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
     assert.ok(html.includes('<meta property="og:url" content="'+base+'">'));
-    assert.ok(html.includes('<meta property="og:image" content="'+base+'assets/exiles-compendium-hero-ruins.webp">'));
-    assert.ok(html.includes('<meta name="twitter:image" content="'+base+'assets/exiles-compendium-hero-ruins.webp">'));
+    const asset=repository?'assets/exiles-compendium-social-preview.png':'assets/exiles-compendium-hero-ruins.webp';
+    assert.ok(html.includes('<meta property="og:image" content="'+base+asset+'">'));
+    assert.ok(html.includes('<meta name="twitter:image" content="'+base+asset+'">'));
+    if (repository) {
+      assert.match(html, /og:image:width" content="1280"/);
+      assert.match(html, /og:image:height" content="640"/);
+      assert.match(html, /og:image:alt" content="Exiles Compendium/);
+      assert.match(html, /twitter:image:alt" content="Exiles Compendium/);
+      assert.deepEqual(fs.readFileSync(output(name, 'assets/exiles-compendium-social-preview.png')),
+        fs.readFileSync(path.resolve(__dirname, '..', 'social-preview.png')));
+    } else {
+      assert.equal(fs.existsSync(output(name,'assets/exiles-compendium-social-preview.png')),false);
+    }
+
     assert.ok(html.includes('<link rel="manifest" href="./manifest.webmanifest">'));
     assert.match(html,/compendium-market-feed" content="disabled"/);
     assert.equal(fs.existsSync(output(name,'market')),false);

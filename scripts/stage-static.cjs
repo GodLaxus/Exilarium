@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {normalize: normalizeItemArt} = require('./sync-economy-item-icons.cjs');
-const {stampPagesMetadata} = require('./pages-metadata.cjs');
+const {stampPagesMetadata, socialImage} = require('./pages-metadata.cjs');
 
 const assets = ['exiles-compendium-hero-ruins.webp', 'exiles-compendium-mark.svg',
   ...['chaos', 'divine', 'essence', 'exalted', 'fragment', 'gem', 'omen', 'rune'].map(x => 'market-art/' + x + '.webp')];
@@ -75,6 +75,13 @@ function stageStatic({src, destination, revision, market, feedName, repository})
     const hasUpgrade = upgradeAssets.some(name => html.includes('assets/' + name));
     const publicAssets = [...assets, ...(hasUpgrade ? upgradeAssets : []), ...(mountWorkspace ? workspaceAssets : []), ...(mountBuild ? buildWorkspaceAssets : []), ...(mountSlotArt ? slotAssets : [])];
     for (const file of ['LICENSE', 'NOTICE.md', 'manifest.webmanifest', ...publicAssets.map(x => 'assets/' + x)]) copy(file);
+    if (repository) {
+      // Reuse the reviewed root share card without duplicating the source asset.
+      const card = path.join(__dirname, '..', 'social-preview.png');
+      const cardStat = fs.lstatSync(card);
+      if (!cardStat.isFile() || cardStat.size > 1_000_000) throw Error('Invalid Pages share card.');
+      fs.copyFileSync(card, path.join(temporary, socialImage));
+    }
     if (market) {
       fs.mkdirSync(path.join(temporary, 'market'));
       fs.writeFileSync(path.join(temporary, 'market', feedName), JSON.stringify(market) + '\n');
