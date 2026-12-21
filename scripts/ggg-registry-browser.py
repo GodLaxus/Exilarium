@@ -8,7 +8,8 @@ from playwright.sync_api import expect, sync_playwright
 
 repository = Path(__file__).resolve().parent.parent
 origin = "https://example.github.io/Exiles-Compendium/"
-one = "Metadata/Items/Currency/CurrencyFutureMote"
+one = "Metadata/Items/Currency/" + "a" * 125 + "/CurrencyFutureMote"
+assert 161 < len(one) <= 180
 two = "Metadata/Items/Currency/CurrencyTwilightMote"
 node = r"""
 const M=require('./scripts/ggg-market.cjs'), {stage}=require('./scripts/stage-ggg-pages.cjs');
