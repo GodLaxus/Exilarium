@@ -4753,7 +4753,7 @@ function ninjaValidateGggPublication(payload){
  for(const p of pairs.values())if(p.quote==='exalted')refs[p.base]=p.rate;
  if(v.rates&&(v.rates.schema!=='exiles-compendium-ggg-rates-v1'||ninjaTime(v.rates.fetchedAt)!==end||
     v.rates.chaosRate!==refs.chaos||v.rates.divineRate!==refs.divine))throw Error('Invalid wallet rates');
- const rows=v.rows.map(row=>({...row,name:marketCurrencyName(row.id,row.name),change:row.change??null,partial:!!row.partial||(row.history||[]).some((point,i,h)=>i>0&&MarketSnapshot.timestamp(point.time)-MarketSnapshot.timestamp(h[i-1].time)>ninjaHour)}));
+ const rows=v.rows.map(row=>({...row,name:typeof row.name==='string'&&row.name.trim()?row.name:marketCurrencyName(row.id),change:row.change??null,partial:!!row.partial||(row.history||[]).some((point,i,h)=>i>0&&MarketSnapshot.timestamp(point.time)-MarketSnapshot.timestamp(h[i-1].time)>ninjaHour)}));
  const clean=ninjaValidate({...v,refs,rows,pairs:[...pairs.values()],exchangeItems:hourlyCleanItems(v.exchangeItems,end)},payload.league,'Currency');
  return {...clean,provider:gggMarketProvider,published:true,attribution:typeof payload.attribution==='string'?payload.attribution.slice(0,180):'',stale:v.stale===true,warning:typeof v.warning==='string'?v.warning.slice(0,160):''};
 }
