@@ -1700,6 +1700,7 @@ const bundledMarket=Object.freeze({"schema":"exiles-compendium-bundled-market-v1
   <div class="hourly-hero">
    <div class="hourly-heading"><h3 id="hourlyTitle">Currency Exchange</h3><div id="hourlyBadge" class="hourly-badge"></div></div>
    <p id="hourlyScope" class="dash-note"></p><p id="hourlySource" class="dash-note"></p><p id="hourlyStaleBanner" class="warning-box warn" role="status" hidden></p>
+   <label class="hourly-quote-choice">Quote currency <select id="hourlyQuote" aria-label="Quote currency"></select></label>
    <div id="hourlyUnits" class="hourly-tabs" role="group" aria-label="Rate display unit"><button type="button" data-hourly-unit="exalted">Exalted</button><button type="button" data-hourly-unit="chaos">Chaos</button><button type="button" data-hourly-unit="divine">Divine</button></div>
   </div>
   <div id="hourlyRateCards" class="hourly-cards" aria-label="Core currency exchange rates"></div>
@@ -2701,6 +2702,13 @@ const StateIntegrity=(()=>{
   for(let [k,v] of Object.entries(p.weights))check(Object.hasOwn(B.allLabels,k)&&num(v,0,5),'stat priority');
   for(let [k,v] of Object.entries(p.gear)){check(Object.hasOwn(C.slots,k),'equipment slot');item(v);}
   wallet(p.wallet);
+  if(p.marketDashboard!==undefined){
+   const d=p.marketDashboard,validId=id=>typeof id==='string'&&id.length<=180&&/^[a-z0-9][a-z0-9_/.-]*$/i.test(id),
+     validPair=key=>typeof key==='string'&&key.split(':').length===2&&key.split(':').every(validId);
+   check(record(d)&&Object.keys(d).every(k=>['pins','overrides'].includes(k)),'market dashboard preferences');
+   check(d.pins===undefined||Array.isArray(d.pins)&&d.pins.length<=12&&d.pins.every(validPair)&&new Set(d.pins).size===d.pins.length,'market dashboard pinned pairs');
+   check(d.overrides===undefined||record(d.overrides)&&Object.keys(d.overrides).length<=12&&Object.entries(d.overrides).every(([k,v])=>validPair(k)&&typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=1e12),'market dashboard overrides');
+  }
   check(record(p.slotBudget)&&Object.entries(p.slotBudget).every(([k,v])=>Object.hasOwn(C.slots,k)&&num(v)),'slot budgets');
   list(p,'materials',r=>record(r)&&text(r.name,1000)&&r.name.trim()&&Number.isSafeInteger(r.count)&&r.count>=0&&opt(r.cost,v=>num(v)));
   ledger(p.ledger);
@@ -4208,7 +4216,7 @@ function currencyRate(r,w,snapshot=null){let n=r.unit?1:r.id==='scrap'?snapshot?
 function currencyRateText(r,w,snapshot=null){let v=currencyRate(r,w,snapshot);return v==null?'Rate unavailable':r.unit?'1 Ex · reference unit':v.toLocaleString(undefined,{maximumSignificantDigits:8})+' Ex per orb · saved estimate'}
 function dashboardRender(){let d=dashboardProfile(),p=P(),w=p.wallet||{},snapshot=savedRateSnapshot();let example=p.name==='Example character';let source=rateProvenance(w)+' · Observed: '+(w.rateDate||'not recorded');$('dashName').textContent=p.name;$('dashStats').textContent=(example?'Example profile · ':'')+`${p.archetype||'Custom'} · Level ${p.stats?.level??'not entered'}`;$('dashGear').textContent=Object.values(p.gear||{}).filter(x=>x?.raw).length+' saved equipment slots';$('dashProgress').textContent='Planned · v0.6.0-alpha';
 let row=(r,priority=false)=>`<div class="dash-market-row" data-currency="${r.id}">${priority?Icon({name:r.id,size:32,variant:'art',priority,primary:apiArtworkFor(r.name,'',currentArtworkLeague())}):ItemIcon(economyCurrencyItem(r.id,r.name),{size:32,league:currentArtworkLeague()})}<div><b>${E(r.name)}</b><small>${E(currencyRateText(r,w,snapshot))}</small></div><small>Saved profile rates</small>${ninjaDashboardStats(r.name,ninjaProfileLeague()||$('ninjaLeague').value)}</div>`;
-if(document.documentElement?.dataset?.buildWorkspace!=='true')$('dashHighlights').innerHTML=dashboardCurrency.filter(r=>r.id!=='scrap').map(r=>row(r,true)).join('')+'<p class="dash-note">'+E(source)+' · PoE Ninja artwork where available</p>';const movers=ninjaView(ninjaProfileLeague()||$('ninjaLeague').value,'Currency')?.rows.filter(r=>Number.isFinite(r.change)).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,3)||[];$('dashMovers').innerHTML=movers.length?'<ul>'+movers.map(r=>'<li>'+E(r.name)+' · '+E(ninjaPct(r.change))+'</li>').join('')+'</ul>':'Unavailable · no provider trend change supplied.';let q=$('dashCurrencySearch').value.trim().toLowerCase(),only=$('dashFavOnly').checked,wasOpen=$('unpricedEmptyCurrencies')?.open;
+if(document.documentElement?.dataset?.buildWorkspace!=='true')$('dashHighlights').innerHTML=dashboardCurrency.filter(r=>r.id!=='scrap').map(r=>row(r,true)).join('')+'<p class="dash-note">'+E(source)+' · PoE Ninja artwork where available</p>';const movers=ninjaView(ninjaProfileLeague()||$('ninjaLeague').value,'Currency')?.rows.filter(r=>Number.isFinite(r.change)).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,3)||[];$('dashMovers').innerHTML=ninjaGggFeedMode()?dashboardGGGMoverMarkup():movers.length?'<ul>'+movers.map(r=>'<li>'+E(r.name)+' · '+E(ninjaPct(r.change))+'</li>').join('')+'</ul>':'Unavailable · no verified GGG snapshot.';let q=$('dashCurrencySearch').value.trim().toLowerCase(),only=$('dashFavOnly').checked,wasOpen=$('unpricedEmptyCurrencies')?.open;
  const active=[],empty=[];
  for(const [i,r] of dashboardCurrency.entries()){
   if(r.id==='scrap'||!r.name.toLowerCase().includes(q)||(only&&!d.favs.includes(i)))continue;
@@ -4237,11 +4245,57 @@ const hourlyCorePairs=[['divine','exalted'],['divine','chaos'],['chaos','exalted
 const hourlyColors=['#f2ca85','#8cd5bc'];
 const hourlyState={data:null,items:[],unit:'exalted',period:24,series:'overlay',chartItem:null,from:'divine',to:'exalted',pinned:null,category:'All',limit:20};
 const hourlyKey=(id,quote)=>JSON.stringify([id,quote]);
-function hourlyLabel(id,name){return name||hourlyUnits[id]||id;}
+const marketCurrencyId=id=>typeof id==='string'&&/^(?:[a-z][a-z0-9-]{0,49}|Metadata\/Items\/[A-Za-z0-9_/-]{1,146})$/.test(id);
+function marketCurrencyName(id,name){
+ if(Object.hasOwn(hourlyUnits,id))return hourlyUnits[id]+' Orb';
+ if(typeof name==='string'&&name.trim()&&name.length<=150&&!/[\x00-\x1f\x7f]/.test(name))return name.trim();
+ const tail=(id||'').split('/').filter(Boolean).at(-1)||'';
+ return tail.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[-_]+/g,' ').replace(/\b[a-z]/g,x=>x.toUpperCase()).trim()||'Unknown currency';
+}
+function marketHourlyChange(reported,previousRate,history,value,end){
+ const prev=(history||[]).find(p=>ninjaTime(p.time)===end-ninjaHour)?.value;
+ const baseline=previousRate===undefined?prev:previousRate;
+ if(reported==null)return null;
+ if(MarketSnapshot.delta(reported)&&ninjaAmount(baseline)&&(!ninjaAmount(prev)||prev===baseline)){
+  const computed=(value-baseline)/baseline*100;
+  if(Math.abs(computed-reported)<=Math.max(1,Math.abs(computed))*1e-10)return reported;
+ }
+ throw Error('Invalid adjacent-hour GGG change');
+}
+// Only reported direct observations and their explicit reciprocal are available;
+// never synthesize a price through intermediate currencies or the saved wallet.
+function dashboardMarketRegistry(snapshot){
+ const currencies=new Map(),rates=new Map();
+ const addName=(id,name,known=false)=>{
+  if(!marketCurrencyId(id))return;
+  const prior=currencies.get(id);
+  if(!prior||known&&!prior.nameKnown)currencies.set(id,{id,name:marketCurrencyName(id,name),nameKnown:known||Object.hasOwn(hourlyUnits,id)});
+ };
+ const put=(base,quote,rate,delta,primary=false)=>{
+  if(!marketCurrencyId(base)||!marketCurrencyId(quote)||base===quote||!ninjaAmount(rate))return;
+  addName(base);addName(quote);
+  const key=base+':'+quote,prior=rates.get(key);
+  if(!prior||primary||prior.change==null&&MarketSnapshot.delta(delta))
+   rates.set(key,{key,base,quote,rate,change:MarketSnapshot.delta(delta)?delta:null,reported:true});
+ };
+ for(const row of snapshot?.rows||[]){addName(row.id,row.name,true);put(row.id,snapshot.primary,row.price,row.change);}
+ for(const p of snapshot?.pairs||[])put(p.base,p.quote,p.rate,p.change);
+ for(const r of snapshot?.exchangeItems||[]){
+  addName(r.id,r.name,r.nameKnown);addName(r.quoteId,r.quoteName,r.quoteNameKnown);
+  put(r.id,r.quoteId,r.price,r.change,MarketSnapshot.delta(r.change));
+ }
+ for(const r of [...rates.values()]){
+  const key=r.quote+':'+r.base,inverse=1/r.rate;
+  if(!rates.has(key)&&ninjaAmount(inverse))rates.set(key,{key,base:r.quote,quote:r.base,rate:inverse,change:null,reported:false});
+ }
+ const pin=['divine','chaos','exalted'],rank=id=>pin.includes(id)?pin.indexOf(id):pin.length;
+ return {currencies:[...currencies.values()].sort((a,b)=>rank(a.id)-rank(b.id)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id)),rates:[...rates.values()]};
+}
+function hourlyLabel(id,name){return hourlyUnits[id]||name||marketCurrencyName(id);}
 function hourlyCleanItems(items,end){
  if(items===undefined)return [];
  if(!Array.isArray(items)||items.length>4000)throw Error('Invalid GGG item observations');
- const seen=new Set(),ident=id=>typeof id==='string'&&/^(?:[a-z][a-z0-9-]{0,31}|Metadata\/Items\/[A-Za-z0-9_/-]{1,146})$/.test(id),label=s=>typeof s==='string'&&s.length>0&&s.length<=150&&!/[\x00-\x1f\x7f]/.test(s);
+ const seen=new Set(),ident=marketCurrencyId,label=s=>s==null||typeof s==='string'&&s.length<=150&&!/[\x00-\x1f\x7f]/.test(s);
  const volume=n=>Number.isSafeInteger(n)&&n>0;
  return items.map(r=>{
   const k=hourlyKey(r?.id,r?.quoteId);
@@ -4259,13 +4313,14 @@ function hourlyCleanItems(items,end){
   });
   if(last===end){const p=history.at(-1);if(p.value!==r.price||p.baseVolume!==r.baseVolume||p.quoteVolume!==r.quoteVolume||p.low!==low||p.high!==high)throw Error('Conflicting GGG quote');}
   else history.push({time:r.observedAt,value:r.price,low,high,baseVolume:r.baseVolume,quoteVolume:r.quoteVolume});
-  return {id:r.id,name:r.name,nameKnown:r.nameKnown===true,quoteId:r.quoteId,quoteName:r.quoteName,quoteNameKnown:r.quoteNameKnown===true,price:r.price,low,high,baseVolume:r.baseVolume,quoteVolume:r.quoteVolume,observedAt:r.observedAt,history:history.slice(-169)};
+  const change=marketHourlyChange(r.change,r.previousRate,history,r.price,end);
+  return {id:r.id,name:marketCurrencyName(r.id,r.name),nameKnown:r.nameKnown===true,quoteId:r.quoteId,quoteName:marketCurrencyName(r.quoteId,r.quoteName),quoteNameKnown:r.quoteNameKnown===true,price:r.price,low,high,baseVolume:r.baseVolume,quoteVolume:r.quoteVolume,observedAt:r.observedAt,history:history.slice(-169),change,...(change!==null&&r.previousRate!==undefined?{previousRate:r.previousRate}:{})};
  });
 }
 function hourlyCleanPair(p,end){
  const bounds=(lo,hi)=>lo==null&&hi==null?[null,null]:ninjaAmount(lo)&&ninjaAmount(hi)&&lo<=hi?[lo,hi]:(()=>{throw Error('Invalid GGG pair spread');})();
  const [low,high]=bounds(p.low,p.high);
- if(p.history===undefined)return {low,high};
+ if(p.history===undefined)return {low,high,change:marketHourlyChange(p.change,p.previousRate,[],p.rate,end),...(p.previousRate!==undefined?{previousRate:p.previousRate}:{})};
  if(!Array.isArray(p.history)||p.history.length>744)throw Error('Invalid GGG pair history');
  let prior=0;
  const history=p.history.map(x=>{
@@ -4275,7 +4330,7 @@ function hourlyCleanPair(p,end){
   prior=t;return {time:x.time,value:x.value,low:lo,high:hi,baseVolume:x.baseVolume,quoteVolume:x.quoteVolume};
  });
  if(prior===end){const z=history.at(-1);if(z.value!==p.rate||z.baseVolume!==p.baseVolume||z.quoteVolume!==p.quoteVolume||z.low!==low||z.high!==high)throw Error('Conflicting GGG pair observation');}
- return {low,high,history};
+ return {low,high,history,change:marketHourlyChange(p.change,p.previousRate,history,p.rate,end),...(p.previousRate!==undefined&&p.change!=null?{previousRate:p.previousRate}:{})};
 }
 function hourlyDemo(league){
  const end=Math.floor(Date.now()/ninjaHour)*ninjaHour,iso=t=>new Date(t).toISOString();
@@ -4308,7 +4363,7 @@ function hourlyItems(data){
  for(const p of data.pairs||[]){
   const key=hourlyKey(p.base,p.quote),r=(data.rows||[]).find(x=>x.id===p.base&&p.quote==='exalted'),previous=out.get(key);
   const history=p.history||previous?.history||r?.history||[];
-  out.set(key,{id:p.base,name:hourlyUnits[p.base]+' Orb',quoteId:p.quote,quoteName:hourlyUnits[p.quote]+' Orb',
+  out.set(key,{id:p.base,name:marketCurrencyName(p.base,previous?.name||r?.name),quoteId:p.quote,quoteName:marketCurrencyName(p.quote,previous?.quoteName),
    price:p.rate,low:p.low??previous?.low??null,high:p.high??previous?.high??null,baseVolume:p.baseVolume,quoteVolume:p.quoteVolume,observedAt:data.fetchedAt,history});
  }
  for(const [key,r] of out){
@@ -4319,7 +4374,7 @@ function hourlyItems(data){
  }
  const flip=r=>({...r,id:r.quoteId,name:r.quoteName,quoteId:r.id,quoteName:r.name,price:1/r.price,baseVolume:r.quoteVolume,quoteVolume:r.baseVolume,
   low:r.high?1/r.high:null,high:r.low?1/r.low:null,history:r.history.map(p=>({time:p.time,value:1/p.value,low:p.high?1/p.high:null,high:p.low?1/p.low:null,baseVolume:p.quoteVolume,quoteVolume:p.baseVolume}))});
- for(const r of [...out.values()]){const rev=hourlyKey(r.quoteId,r.id);if(!out.has(rev))out.set(rev,flip(r));}
+ for(const r of [...out.values()]){const rev=hourlyKey(r.quoteId,r.id);if(!out.has(rev)&&ninjaAmount(1/r.price))out.set(rev,flip(r));}
  return [...out.values()];
 }
 function hourlyCategory(r){
@@ -4365,13 +4420,17 @@ function hourlyRenderRates(){
 }
 function hourlyRendererChart(){
  const d=hourlyState.data,end=ninjaTime(d.fetchedAt),u=hourlyState.unit;
- const candidates=['divine','chaos','exalted'].filter(x=>x!==u).map(x=>hourlyFind(x,u)).filter(Boolean);
+ const allRates=hourlyState.items.filter(r=>r.quoteId===u);
+ const core=['divine','chaos','exalted'].filter(x=>x!==u).map(x=>hourlyFind(x,u)).filter(Boolean);
+ const candidates=core.length?core:allRates.slice(0,2);
+ const chartChoices=[...new Set([...candidates,...allRates])];
+ const unitName=hourlyLabel(u,hourlyItem(u).name);
  const altUnit=u==='exalted'&&hourlyFind('divine','chaos')?hourlyFind('divine','chaos'):null;
  const chartItem=hourlyState.chartItem?hourlyFind(hourlyState.chartItem,u):null;
- $('hourlySeries').replaceChildren(new Option('Core currencies in '+hourlyUnits[u],'overlay'),...candidates.map(r=>new Option(r.name+' → '+hourlyUnits[u],r.id)),...(altUnit?[new Option('Divine → Chaos','divine-chaos')]:[]),...(chartItem&&!candidates.some(x=>x.id===chartItem.id)?[new Option(chartItem.name+' → '+hourlyUnits[u],'item')]:[]));
+ $('hourlySeries').replaceChildren(new Option('Selected currencies in '+unitName,'overlay'),...chartChoices.map(r=>new Option(r.name+' → '+unitName,r.id)),...(altUnit&&!chartChoices.some(r=>r.id==='divine-chaos')?[new Option('Divine → Chaos','divine-chaos')]:[]),...(chartItem&&!candidates.some(x=>x.id===chartItem.id)?[new Option(chartItem.name+' → '+unitName,'item')]:[]));
  if(![...$('hourlySeries').options].some(x=>x.value===hourlyState.series))hourlyState.series='overlay';
  $('hourlySeries').value=hourlyState.series;
- const selected=hourlyState.series==='overlay'?candidates:hourlyState.series==='divine-chaos'?[altUnit]:hourlyState.series==='item'?[chartItem]:candidates.filter(r=>r.id===hourlyState.series);
+ const selected=hourlyState.series==='overlay'?candidates:hourlyState.series==='divine-chaos'?[altUnit]:hourlyState.series==='item'?[chartItem]:chartChoices.filter(r=>r.id===hourlyState.series);
  const all=selected.flatMap(r=>r.history.map(p=>ninjaTime(p.time))),span=all.length?end-Math.min(...all):0;
  for(const button of $('hourlyPeriods').querySelectorAll('button')){
   const h=Number(button.dataset.hourlyPeriod),possible=h===24||(h===168&&span>24*ninjaHour)||(h===720&&span>168*ninjaHour)||(h===0&&span>720*ninjaHour);
@@ -4456,7 +4515,7 @@ function hourlyConvert(){
  $('hourlyPinned').innerHTML=pinned?'Pinned in this view: '+hourlyPairLabel(hourlyFind(...pinned)||{...hourlyItem(pinned[0]),quoteId:pinned[1],quoteName:hourlyItem(pinned[1]).name},16):'';
 }
 function hourlyRenderTable(){
- const u=hourlyState.unit,all=hourlyState.items.filter(r=>r.quoteId===u),search=$('hourlySearch').value.trim().toLowerCase(),sort=$('hourlySort').value;
+ const u=hourlyState.unit,unitName=hourlyLabel(u,hourlyItem(u).name),all=hourlyState.items.filter(r=>r.quoteId===u),search=$('hourlySearch').value.trim().toLowerCase(),sort=$('hourlySort').value;
  const categories=['All',...new Set(all.map(hourlyCategory))];
  if(!categories.includes(hourlyState.category))hourlyState.category='All';
  $('hourlyCategories').innerHTML=categories.map((name,i)=>'<button type="button" data-hourly-category="'+i+'" aria-pressed="'+(name===hourlyState.category)+'">'+E(name)+'</button>').join('');
@@ -4466,9 +4525,9 @@ function hourlyRenderTable(){
  const rows=candidates.map(r=>({r,delta:hourlyDelta(r),day:hourlyDaily(r)}));
  rows.sort((a,b)=>sort==='name'?a.r.name.localeCompare(b.r.name):sort==='price'?b.r.price-a.r.price:sort==='daily'?(b.day??-1)-(a.day??-1):sort==='delta'?(b.delta??-Infinity)-(a.delta??-Infinity):b.r.quoteVolume-a.r.quoteVolume);
  const visible=rows.slice(0,hourlyState.limit);
- $('hourlyTableNote').textContent=(hourlyState.data.fixture?'Fictional sample. ':'')+'Activity is measured in '+hourlyUnits[u]+' actually traded in each direct pair. 24h volume needs every hour. Thin market means fewer than 10 units of the named currency in the latest hour.';
- $('hourlyTable').innerHTML=(visible.length?'<table class="hourly-table"><thead><tr><th scope="col">Item</th><th scope="col">Category</th><th scope="col">'+E(hourlyUnits[u]+' per item')+'</th><th scope="col">24h Δ</th><th scope="col">Hourly '+E(hourlyUnits[u])+'</th><th scope="col">24h '+E(hourlyUnits[u])+'</th><th scope="col">7d observed</th><th scope="col">Action</th></tr></thead><tbody>'+
-  visible.map(({r,delta,day},i)=>'<tr><th scope="row"><span class="hourly-icon-label">'+hourlyMoney(r)+E(r.name)+'</span>'+(r.nameKnown===false&&!hourlyState.data.fixture?'<small>Metadata label</small>':'')+'<small class="hourly-mobile-category">'+E(hourlyCategory(r))+'</small></th><td>'+E(hourlyCategory(r))+'</td><td>'+E(ninjaNumber(r.price))+'</td><td data-tone="'+ninjaTone(delta)+'">'+E(ninjaPct(delta))+'</td><td>'+E(ninjaNumber(r.quoteVolume))+(r.baseVolume<10?'<small>Thin market</small>':'')+'</td><td>'+E(ninjaNumber(day))+'</td><td>'+hourlySparkline(r)+'</td><td><button type="button" data-hourly-convert="'+i+'">Convert</button> <button type="button" data-hourly-chart="'+i+'">Chart</button></td></tr>').join('')+'</tbody></table>':'<p class="dash-note">No matching direct observations in '+E(hourlyUnits[u])+'. Try another quote unit or currency name.</p>')+
+ $('hourlyTableNote').textContent=(hourlyState.data.fixture?'Fictional sample. ':'')+'Activity is measured in '+unitName+' actually traded in each direct pair. 24h volume needs every hour. Thin market means fewer than 10 units of the named currency in the latest hour.';
+ $('hourlyTable').innerHTML=(visible.length?'<table class="hourly-table"><thead><tr><th scope="col">Item</th><th scope="col">Category</th><th scope="col">'+E(unitName+' per item')+'</th><th scope="col">24h Δ</th><th scope="col">Hourly '+E(unitName)+'</th><th scope="col">24h '+E(unitName)+'</th><th scope="col">7d observed</th><th scope="col">Action</th></tr></thead><tbody>'+
+  visible.map(({r,delta,day},i)=>'<tr><th scope="row"><span class="hourly-icon-label">'+hourlyMoney(r)+E(r.name)+'</span>'+(r.nameKnown===false&&!hourlyState.data.fixture?'<small>Metadata label</small>':'')+'<small class="hourly-mobile-category">'+E(hourlyCategory(r))+'</small></th><td>'+E(hourlyCategory(r))+'</td><td>'+E(ninjaNumber(r.price))+'</td><td data-tone="'+ninjaTone(delta)+'">'+E(ninjaPct(delta))+'</td><td>'+E(ninjaNumber(r.quoteVolume))+(r.baseVolume<10?'<small>Thin market</small>':'')+'</td><td>'+E(ninjaNumber(day))+'</td><td>'+hourlySparkline(r)+'</td><td><button type="button" data-hourly-convert="'+i+'">Convert</button> <button type="button" data-hourly-chart="'+i+'">Chart</button></td></tr>').join('')+'</tbody></table>':'<p class="dash-note">No matching direct observations in '+E(unitName)+'. Try another quote unit or currency name.</p>')+
   (other.length?'<details><summary>Direct observations in other quote units</summary><ul>'+other.slice(0,50).map(r=>'<li>'+hourlyPairLabel(r,20)+': '+E(ninjaNumber(r.price)+' per item; '+ninjaNumber(r.quoteVolume)+' '+r.quoteName+' traded')+'</li>').join('')+'</ul></details>':'');
  $('hourlyTable').onclick=e=>{
   const chart=e.target.closest('[data-hourly-chart]'),convert=e.target.closest('[data-hourly-convert]');
@@ -4499,12 +4558,24 @@ function hourlyRender(official,allowFiction,league){
  $('hourlySource').textContent=d.fixture?'Illustrative rates, chart and activity. Not real prices, not saved.':
   'Official GGG Currency Exchange • Hourly snapshot • Completed trades, not live open offers'+(d.localPreview?' • Local preview':'')+(d.attribution?' • '+d.attribution:'') +utcRange;
  for(const b of $('hourlyUnits').querySelectorAll('button')){b.setAttribute('aria-pressed',String(b.dataset.hourlyUnit===hourlyState.unit));const unit=b.dataset.hourlyUnit;b.innerHTML=ItemIcon(economyCurrencyItem(unit),{size:16,league:d.league})+' '+E(hourlyUnits[unit]);}
+ const quote=$('hourlyQuote');
+ const units=new Map(dashboardMarketRegistry(d).currencies.map(x=>[x.id,x.name]));
+ for(const r of hourlyState.items)if(!units.has(r.quoteId))units.set(r.quoteId,r.quoteName);
+ quote.replaceChildren(...[...units].map(([id,name])=>new Option(name,id)));
+ quote.value=units.has(hourlyState.unit)?hourlyState.unit:units.has('exalted')?'exalted':units.keys().next().value||'';
+ if(quote.value)hourlyState.unit=quote.value;
+ for(const b of $('hourlyUnits').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.hourlyUnit===hourlyState.unit));
  hourlyRenderRates();hourlyRendererChart();hourlyOptions();hourlyRenderTable();
 }
-$('hourlyUnits').onclick=e=>{const b=e.target.closest('[data-hourly-unit]');if(!b)return;
- hourlyState.unit=b.dataset.hourlyUnit;const saved=hourlyState.chartItem;hourlyState.series=saved&&hourlyFind(saved,hourlyState.unit)?(hourlyUnits[saved]?saved:'item'):'overlay';hourlyState.category='All';hourlyState.limit=20;
- for(const x of $('hourlyUnits').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));hourlyRendererChart();hourlyRenderTable();
-};
+function hourlySetQuote(unit){
+ if(!marketCurrencyId(unit))return;
+ hourlyState.unit=unit;$('hourlyQuote').value=unit;const saved=hourlyState.chartItem;
+ hourlyState.series=saved&&hourlyFind(saved,unit)?saved:'overlay';hourlyState.category='All';hourlyState.limit=20;
+ for(const x of $('hourlyUnits').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.hourlyUnit===unit));
+ hourlyRendererChart();hourlyRenderTable();
+}
+$('hourlyUnits').onclick=e=>{const b=e.target.closest('[data-hourly-unit]');if(b)hourlySetQuote(b.dataset.hourlyUnit);};
+$('hourlyQuote').onchange=e=>hourlySetQuote(e.target.value);
 $('hourlyPeriods').onclick=e=>{const b=e.target.closest('[data-hourly-period]');if(b&&!b.disabled){hourlyState.period=Number(b.dataset.hourlyPeriod);hourlyRendererChart();}};
 $('hourlySeries').onchange=()=>{hourlyState.series=$('hourlySeries').value;hourlyRendererChart();};
 $('hourlyAmount').oninput=hourlyConvert;
@@ -4614,7 +4685,38 @@ function ninjaDisplayView(league,cat){
  }
  return ninjaAutomaticView(league,cat);
 }
-let ninjaPublicLoad=null,ninjaPublicHour=-1,ninjaPublicPending=false,ninjaPublicSettled=false;
+let ninjaPublicLoad=null,ninjaPublicHour=-1,ninjaPublicPending=false,ninjaPublicSettled=false,ninjaPublicLastCheck=-Infinity;
+const ninjaForegroundMinGap=60000;
+function dashboardPublishedCurrency(){
+ if(!ninjaGggFeedMode())return null;
+ const league=ninjaProfileLeague()||$('ninjaLeague').value;
+ const view=ninjaAutomaticView(league,'Currency');
+ return view?.provider===gggMarketProvider&&view.published?view:null;
+}
+function dashboardSnapshotStale(view){
+ return !!view&&(view.stale||Date.now()>=ninjaTime(view.refreshAfter));
+}
+function dashboardSnapshotWindow(view){
+ const start=new Date(view.observationStart).toISOString(),end=new Date(view.fetchedAt).toISOString();
+ return start.slice(0,10)+' '+start.slice(11,16)+'–'+(end.slice(0,10)===start.slice(0,10)?'':end.slice(0,10)+' ')+end.slice(11,16)+' UTC';
+}
+function dashboardGGGMoverMarkup(){
+ const snapshot=dashboardPublishedCurrency();
+ if(!snapshot)return ninjaPublicPending?'Loading GGG snapshot…':'Unavailable · no verified GGG snapshot.';
+ if(dashboardSnapshotStale(snapshot))return 'Hourly movers unavailable · GGG snapshot is stale.';
+ const {currencies,rates}=dashboardMarketRegistry(snapshot),names=new Map(currencies.map(c=>[c.id,c.name]));
+ const ranked=new Map(),quoteRank=id=>id==='exalted'?0:id==='chaos'?1:2;
+ for(const row of rates.filter(r=>r.reported!==false&&Number.isFinite(r.change))){
+  const key=[row.base,row.quote].sort().join(':'),prior=ranked.get(key);
+  if(!prior||quoteRank(row.quote)<quoteRank(prior.quote)||quoteRank(row.quote)===quoteRank(prior.quote)&&row.quote.localeCompare(prior.quote)<0)ranked.set(key,row);
+ }
+ const rows=[...ranked.values()].sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)||a.base.localeCompare(b.base)||a.quote.localeCompare(b.quote));
+ if(!rows.length)return 'Awaiting prior hourly baseline';
+ const entry=r=>'<li>'+E((names.get(r.base)||r.base)+' / '+(names.get(r.quote)||r.quote))+' · '+E(ninjaPct(r.change))+'</li>';
+ const extra=rows.length>3?'<details class="build-market-movers-more"><summary>Show all '+rows.length+' movers</summary><ul>'+rows.slice(3).map(entry).join('')+'</ul></details>':'';
+ return '<p class="build-market-source">Hour over hour · '+E(dashboardSnapshotWindow(snapshot))+'</p><ul>'+rows.slice(0,3).map(entry).join('')+'</ul>'+extra;
+}
+
 function ninjaGggFeedMode(){
  const marker=document.querySelector('meta[name="compendium-market-feed"]')?.content;
  if(location.protocol==='https:'&&marker==='enabled')return 'published';
@@ -4627,31 +4729,31 @@ function ninjaValidateGggPublication(payload){
  if(payload?.schema!=='exiles-compendium-ggg-currency-v1'||payload.provider!==gggMarketProvider||
     !prefNinjaLeaguePattern.test(payload.league||'')||!Array.isArray(payload.views)||payload.views.length!==1||
     !v||v.league!==payload.league||v.category!=='Currency'||v.kind!=='exchange'||v.primary!=='exalted'||v.method!=='paired-volume-weighted'||
-    v.importedAt||v.sample||v.bundled||!Array.isArray(v.rows)||v.rows.length>2||
-    !Array.isArray(v.pairs)||v.pairs.length<1||v.pairs.length>3)throw Error('Unsupported GGG publication');
+    v.importedAt||v.sample||v.bundled||!Array.isArray(v.rows)||v.rows.length>200||
+    !Array.isArray(v.pairs)||v.pairs.length>4000||!v.pairs.length&&!v.exchangeItems?.length)throw Error('Unsupported GGG publication');
  const start=MarketSnapshot.timestamp(v.observationStart),end=ninjaTime(v.fetchedAt);
  if(!Number.isFinite(start)||!Number.isFinite(end)||start%ninjaHour!==0||end-start!==ninjaHour||end>Date.now())throw Error('Expected one completed GGG hour');
- const allowed=['chaos:exalted','divine:exalted','divine:chaos'],pairs=new Map();
+ const pairs=new Map();
  for(const p of v.pairs){
   const key=p?.base+':'+p?.quote;
-  if(!allowed.includes(key)||pairs.has(key)||!ninjaAmount(p.baseVolume)||!ninjaAmount(p.quoteVolume)||!ninjaAmount(p.rate)||
+  if(!marketCurrencyId(p?.base)||!marketCurrencyId(p?.quote)||p.base===p.quote||pairs.has(key)||!ninjaAmount(p.baseVolume)||!ninjaAmount(p.quoteVolume)||!ninjaAmount(p.rate)||
      Math.abs(p.rate-p.quoteVolume/p.baseVolume)>p.rate*1e-8)throw Error('Invalid direct pair');
   pairs.set(key,{base:p.base,quote:p.quote,baseVolume:p.baseVolume,quoteVolume:p.quoteVolume,rate:p.rate,...hourlyCleanPair(p,end)});
  }
  const seen=new Set();
  for(const row of v.rows){
   const id=row?.id, direct=pairs.get(id+':exalted');
-  if(!['chaos','divine'].includes(id)||seen.has(id)||row.icon||row.change!==null||row.samples?.length||
+  if(!marketCurrencyId(id)||seen.has(id)||row.icon||row.samples?.length||
      (!direct||row.price!==direct.rate||row.activity!==direct.quoteVolume)||MarketSnapshot.timestamp(row.observedAt)!==end||
      (row.history||[]).some(point=>{const t=MarketSnapshot.timestamp(point.time);return !Number.isFinite(t)||t%ninjaHour!==0||t>end;}))
    throw Error('Invalid GGG hourly quote');
-  seen.add(id);
+  marketHourlyChange(row.change,row.previousRate,row.history,row.price,end);seen.add(id);
  }
- const refs={exalted:1};
- for(const id of ['chaos','divine']){const p=pairs.get(id+':exalted');if(p)refs[id]=p.rate;}
+ const refs=Object.assign(Object.create(null),{exalted:1});
+ for(const p of pairs.values())if(p.quote==='exalted')refs[p.base]=p.rate;
  if(v.rates&&(v.rates.schema!=='exiles-compendium-ggg-rates-v1'||ninjaTime(v.rates.fetchedAt)!==end||
     v.rates.chaosRate!==refs.chaos||v.rates.divineRate!==refs.divine))throw Error('Invalid wallet rates');
- const rows=v.rows.map(row=>({...row,partial:!!row.partial||(row.history||[]).some((point,i,h)=>i>0&&MarketSnapshot.timestamp(point.time)-MarketSnapshot.timestamp(h[i-1].time)>ninjaHour)}));
+ const rows=v.rows.map(row=>({...row,name:marketCurrencyName(row.id,row.name),change:row.change??null,partial:!!row.partial||(row.history||[]).some((point,i,h)=>i>0&&MarketSnapshot.timestamp(point.time)-MarketSnapshot.timestamp(h[i-1].time)>ninjaHour)}));
  const clean=ninjaValidate({...v,refs,rows,pairs:[...pairs.values()],exchangeItems:hourlyCleanItems(v.exchangeItems,end)},payload.league,'Currency');
  return {...clean,provider:gggMarketProvider,published:true,attribution:typeof payload.attribution==='string'?payload.attribution.slice(0,180):'',stale:v.stale===true,warning:typeof v.warning==='string'?v.warning.slice(0,160):''};
 }
@@ -4671,10 +4773,11 @@ function updateObservedTradeLeagues(payload){
  gggObservedTradeLeagues=valid;
  window.dispatchEvent(new Event('compendium-trade-leagues'));
 }
-function ninjaLoadPublished(){
- const mode=ninjaGggFeedMode(),hour=Math.floor(Date.now()/ninjaHour);
- if(ninjaPublicPending||ninjaPublicHour===hour||!mode)return ninjaPublicLoad;
- ninjaPublicHour=hour;ninjaPublicPending=true;
+function ninjaLoadPublished(trigger='routine'){
+ const mode=ninjaGggFeedMode(),now=Date.now(),hour=Math.floor(now/ninjaHour);
+ if(ninjaPublicPending||!mode||document.visibilityState==='hidden')return ninjaPublicLoad;
+ if(trigger==='foreground'?now-ninjaPublicLastCheck<ninjaForegroundMinGap:trigger!=='manual'&&ninjaPublicHour===hour)return ninjaPublicLoad;
+ ninjaPublicHour=hour;ninjaPublicPending=true;ninjaPublicLastCheck=now;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),mode==='local-preview'?45000:7000);
  const uri=new URL('./market/ggg-currency-v1.json',location.href), initiallySelected=$('ninjaLeague').value;
  ninjaPublicLoad=(async()=>{
