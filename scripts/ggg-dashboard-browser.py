@@ -1,4 +1,4 @@
-"""Exercise the actual staged front end against synthetic same-origin GGG responses."""
+"""Exercise the actual staged front end against isolated same-origin GGG responses."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import os
@@ -23,7 +23,7 @@ def payload(prior_hour=-1, stale=False, corrupt=False):
         pairs.append(dict(base=id,quote='exalted',rate=price,baseVolume=100,quoteVolume=100*price,history=points))
         rows.append(dict(id=id,name=name,variant='',price=price,activity=100*price,pair='Exalted Orb',
             samples=[],change=change,observedAt=stamp(),history=[dict(time=i['time'],value=i['value']) for i in points]))
-    unknown='Metadata/Items/Currency/TestUnknownCurrency'
+    unknown='Metadata/Items/Currency/Abyss/AbyssPinnacleKey'
     exchange=[]
     for quote,prior,price in [('exalted',4,6),('divine',3,2)]:
         history=[dict(time=stamp(h),value=v,baseVolume=100,quoteVolume=v*100) for h,v in ([(prior_hour,prior),(0,price)] if prior_hour is not None else [(0,price)])]
@@ -37,7 +37,7 @@ def payload(prior_hour=-1, stale=False, corrupt=False):
         stale=stale,warning='',pairs=pairs,rows=rows,exchangeItems=exchange,
         rates=dict(schema='exiles-compendium-ggg-rates-v1',league=league,fetchedAt=stamp(),chaosRate=12,divineRate=180))
     return dict(schema='exiles-compendium-ggg-currency-v1',provider='ggg-currency-exchange',league=league,
-        attribution='GGG (synthetic fixture)',views=[view])
+        attribution='GGG (test replay)',views=[view])
 
 with sync_playwright() as playwright:
     browser=playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
@@ -69,7 +69,7 @@ with sync_playwright() as playwright:
         expect(chaos).to_contain_text('12 Exalted Orb per Chaos Orb')
         expect(divine).to_contain_text('180 Exalted Orb per Divine Orb')
         expect(chaos).to_contain_text('GGG snapshot ·')
-        expect(q('#dashMovers')).to_contain_text('Test Unknown Currency / Exalted Orb · +50%')
+        expect(q('#dashMovers')).to_contain_text('Abyss Pinnacle Key / Exalted Orb · +50%')
         expect(q('#dashMovers')).to_contain_text('Chaos Orb / Exalted Orb · +20%')
         q('#dashMovers details summary').click()
         expect(q('#dashMovers')).to_contain_text('Divine Orb / Exalted Orb · -10%')
@@ -112,11 +112,11 @@ with sync_playwright() as playwright:
         expect(reverse).to_contain_text('0.025 Divine Orb per Exalted Orb')
         expect(divine).to_contain_text('180 Exalted Orb per Divine Orb')
         expect(divine).not_to_contain_text('Manual override')
-        q('#buildMarketPairBase').select_option('Metadata/Items/Currency/TestUnknownCurrency')
+        q('#buildMarketPairBase').select_option('Metadata/Items/Currency/Abyss/AbyssPinnacleKey')
         q('#buildMarketPairQuote').select_option('exalted')
         q('#buildMarketAdd').click()
-        unknown=q('[data-highlight-pair="Metadata/Items/Currency/TestUnknownCurrency:exalted"]')
-        expect(unknown).to_contain_text('6 Exalted Orb per Test Unknown Currency')
+        unknown=q('[data-highlight-pair="Metadata/Items/Currency/Abyss/AbyssPinnacleKey:exalted"]')
+        expect(unknown).to_contain_text('6 Exalted Orb per Abyss Pinnacle Key')
         expect(unknown.locator('.build-market-art-fallback')).to_be_visible()
         page.reload()
         expect(chaos).to_contain_text('Manual override')
@@ -128,7 +128,7 @@ with sync_playwright() as playwright:
         expect(reverse).to_contain_text('Manual override')
         reverse.get_by_role('button',name='Reset to snapshot',exact=True).click()
         expect(reverse).to_contain_text('Inverse rate')
-        unknown.get_by_role('button',name='Unpin Test Unknown Currency / Exalted Orb').click()
+        unknown.get_by_role('button',name='Unpin Abyss Pinnacle Key / Exalted Orb').click()
         expect(unknown).to_have_count(0)
         assert page.evaluate('JSON.stringify(P().wallet)')==saved
         assert page.evaluate('P().filters==null')
@@ -136,11 +136,15 @@ with sync_playwright() as playwright:
         override(chaos,'21')
         result=payload(stale=True)
         with page.expect_response(feed):q('#buildMarketRefresh').click()
-        expect(divine).to_contain_text('Stale')
+        badge=divine.locator('.build-market-badge')
+        start,finish=end-timedelta(hours=1),end
+        expected_window=start.strftime('%Y-%m-%d %H:%M')+'–'+finish.strftime(
+            '%H:%M' if start.date()==finish.date() else '%Y-%m-%d %H:%M')+' UTC'
+        expect(badge).to_have_text('GGG snapshot · '+expected_window+' · Stale')
         expect(chaos).to_contain_text('21 Exalted Orb per Chaos Orb')
         expect(chaos).to_contain_text('Manual override · GGG snapshot stale')
         chaos.get_by_role('button',name='Reset to snapshot',exact=True).click()
-        expect(q('#dashMovers')).to_contain_text('snapshot is stale')
+        expect(q('#dashMovers')).to_have_text('Hourly movers unavailable · GGG snapshot is stale.')
         result=payload(corrupt=True)
         with page.expect_response(feed):q('#buildMarketRefresh').click()
         expect(chaos).to_contain_text('12 Exalted Orb per Chaos Orb')

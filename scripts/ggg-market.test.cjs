@@ -181,30 +181,31 @@ test('exchange item history is keyed by its fixed quote basis and preserves miss
 });
 test('all published directional quotes emit their own adjacent-hour changes, without crossing gaps or units',async()=>{
  const {cacheState}=require('./ggg-pages-run.cjs');
+ const base="Metadata/Items/Currency/CurrencyUpgradeMagicToRare", quoteId="Metadata/Items/Currency/CurrencyLesserEssenceAlly";
  const first=await run(latest(cursor,[
-  row('divine','chaos',3,120),rawPair(unknown,ids.exalted,4,8),rawPair(unknown,ids.chaos,2,10),
-  rawPair(other,unknown,2,16)
+  row('divine','chaos',3,120),rawPair(base,ids.exalted,4,8),rawPair(base,ids.chaos,2,10),
+  rawPair(quoteId,base,2,16)
  ]));
  assert.ok(first.view.exchangeItems.every(r=>r.change===null&&r.previousRate===undefined));
  const n=first.cursor, now=stamp+2*H, calls=[];
  const second=await run(u=>{
   calls.push(Number(u.pathname.split('/').at(-1)));
-  return latest(n,[row('divine','chaos',3,150), rawPair(unknown,ids.chaos,2,10),rawPair(other,unknown,2,20)])(u);
+  return latest(n,[row('divine','chaos',3,150), rawPair(base,ids.chaos,2,10),rawPair(quoteId,base,2,20)])(u);
  },cacheState(first),now);
  assert.deepEqual(calls,[n,n+3600]);
  const get=(state,id,quote)=>state.view.exchangeItems.find(r=>r.id===id&&r.quoteId===quote);
  for(const [id,quote,previousRate,change] of [
   ['divine','chaos',40,25],['chaos','divine',1/40,(1/50-1/40)/(1/40)*100],
-  [unknown,'chaos',5,0],[other,unknown,8,25]
+  [base,'chaos',5,0],[quoteId,base,8,25]
  ]) {
   const r=get(second,id,quote);
   assert.deepEqual([r.previousRate,r.change],[previousRate,change]);
   const saved=get(cacheState(second),id,quote);
   assert.deepEqual([saved.previousRate,saved.change],[previousRate,change]);
  }
- const third=await run(latest(second.cursor,[rawPair(unknown,ids.exalted,4,12)]),cacheState(second),now+H);
- assert.equal(get(third,unknown,'exalted').change,null);
- assert.equal(get(third,unknown,'exalted').previousRate,undefined);
+ const third=await run(latest(second.cursor,[rawPair(base,ids.exalted,4,12)]),cacheState(second),now+H);
+ assert.equal(get(third,base,'exalted').change,null);
+ assert.equal(get(third,base,'exalted').previousRate,undefined);
  assert.ok(M.isView(third.view,cfg.league));
 });
 test('full breadth of synthetic liquid markets stays under browser byte cap without dropping current rows',async()=>{

@@ -151,7 +151,7 @@ test('broad staged deltas retain only their normalized baseline and reject incon
    price:2,low:null,high:null,baseVolume:10,quoteVolume:20,observedAt:stamp,change:100,previousRate:1,
    history:[{time:'2026-12-18T17:00:00.000Z',value:1,low:null,high:null,baseVolume:10,quoteVolume:10},
      {time:stamp,value:2,low:null,high:null,baseVolume:10,quoteVolume:20}],raw:'private'};
- const unknown={...known,id:'Metadata/Items/MapFragments/MockLabToken',name:'Mock Lab Token',nameKnown:false,history:[]};
+ const unknown={...known,id:'Metadata/Items/Currency/Abyss/AbyssPinnacleKey',name:'Abyss Pinnacle Key',nameKnown:false,history:[]};
  view.exchangeItems=[known,unknown];
  Object.assign(view.pairs[0],{low:null,high:null,history:known.history});
  writeFeed(feed);assert.equal(run('broad-deltas').market,true);
