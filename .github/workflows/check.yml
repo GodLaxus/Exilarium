@@ -50,3 +50,5 @@ jobs:
           python scripts/slot-artwork-browser.py "$RUNNER_TEMP/manual-pages"
           python scripts/trade-disclosures-browser.py "$RUNNER_TEMP/manual-pages"
           python scripts/trade-prefill-browser.py "$RUNNER_TEMP/manual-pages"
+          python scripts/ggg-dashboard-browser.py "$RUNNER_TEMP/manual-pages"
+          python scripts/ggg-registry-browser.py

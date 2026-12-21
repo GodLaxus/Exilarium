@@ -176,7 +176,7 @@
   inspector.append(paste,art);
   const select=top.querySelector('#buildSlotPicker');
   select.addEventListener('change',()=>grid.querySelector('[data-slot="'+select.value+'"]')?.click());
-  const groups=make('aside','buildMarketSidebar','<section class="panel build-market"><h2>Market Highlights</h2><div id="buildMarketOrbs"></div></section><section class="panel build-movers"><h2>Top Movers</h2></section><section class="panel build-quick" aria-label="Quick actions"><button type="button" data-go="app" id="buildAppraiseQuick"><b>Appraise Item</b><small>Paste an item and find comparables.</small></button><button type="button" data-go="search" id="buildTradeQuick"><b>Trade Search</b><small>Compare upgrades or check the market.</small></button></section>','build-sidebar');
+  const groups=make('aside','buildMarketSidebar','<section class="panel build-market"><h2>Market Highlights</h2><div id="buildMarketOrbs"></div><div class="build-market-actions"><button type="button" id="buildMarketRefresh" hidden>Refresh snapshot</button><details id="buildMarketManage"><summary>Choose pairs</summary><label for="buildMarketPairBase">Base</label><select id="buildMarketPairBase"></select><label for="buildMarketPairQuote">Quote</label><select id="buildMarketPairQuote"></select><button type="button" id="buildMarketAdd">Pin pair</button><p id="buildMarketPairNote" role="status"></p></details></div></section><section class="panel build-movers"><h2>Top Movers</h2></section><section class="panel build-quick" aria-label="Quick actions"><button type="button" data-go="app" id="buildAppraiseQuick"><b>Appraise Item</b><small>Paste an item and find comparables.</small></button><button type="button" data-go="search" id="buildTradeQuick"><b>Trade Search</b><small>Compare upgrades or check the market.</small></button></section>','build-sidebar');
   groups.querySelector('.build-movers').append($('dashMovers'));
   columns.append(groups);
 
@@ -189,13 +189,128 @@
     const primary=entry?.url?.startsWith('https://web.poecdn.com/')&&!failedPrimaryArt.has(entry.url)?entry.url:'';
     return '<img src="'+E(primary||fallback)+'" alt="" width="24" height="24" referrerpolicy="no-referrer" loading="eager" data-currency-icon="'+key+'" data-icon-art="'+key+'" data-art-fallback="'+E(fallback)+'"'+(primary?' data-art-primary="'+E(primary)+'"':'')+'>';
   }
-  function drawOrbs(){
-    const wallet=P().wallet,snapshot=savedRateSnapshot();
-    $('buildMarketOrbs').innerHTML=orbKeys.map(id=>{
-      const name=economyCurrencyItem(id).name,r=dashboardCurrency.find(x=>x.id===id);
-      return '<div class="build-orb-row">'+buildOrb(id)+'<span><b>'+E(name)+'</b><small>'+E(currencyRateText(r,wallet,snapshot))+'</small></span></div>';
-    }).join('');
+  const defaultPairs=['divine:exalted','chaos:exalted','exalted:exalted'];
+  let selectionModel={currencies:[],rates:[]};
+  const dashboardPins=p=>[...new Set([...defaultPairs,...(p.marketDashboard?.pins||[])])].slice(0,12);
+  const displayRate=n=>Number.isFinite(n)&&n>0?n.toLocaleString(undefined,{maximumSignificantDigits:8}):null;
+  const pairKey=(base,quote)=>base+':'+quote;
+  const fallbackMark='<span class="build-market-art-fallback" aria-hidden="true">◈</span>';
+  function iconForPair(base,name){
+    if(orbKeys.includes(base))return buildOrb(base);
+    const trusted=itemArtResolve({id:base,name,nameKnown:true});
+    return trusted?ItemIcon({id:base,name,nameKnown:true},{size:24,league:ninjaProfileLeague()}):fallbackMark;
   }
+  function pairNames(pins,registry){
+    const names=new Map(registry.currencies.map(c=>[c.id,c.name]));
+    for(const id of orbKeys)if(!names.has(id))names.set(id,economyCurrencyItem(id).name);
+    for(const key of pins)for(const id of key.split(':'))if(!names.has(id))names.set(id,marketCurrencyName(id));
+    return names;
+  }
+  function updatePairControls(names,pins,available){
+    const baseBox=$('buildMarketPairBase'),quoteBox=$('buildMarketPairQuote'),add=$('buildMarketAdd');
+    const before=[baseBox.value,quoteBox.value],bases=[...new Set(available.map(r=>r.base))];
+    const sort=(a,b)=>(names.get(a)||a).localeCompare(names.get(b)||b)||a.localeCompare(b);
+    function set(box,options,current){
+      const sorted=options.sort(sort);
+      const signature=JSON.stringify(sorted.map(id=>[id,names.get(id)]));
+      if(box.dataset.options!==signature){box.replaceChildren(...sorted.map(id=>new Option(names.get(id),id)));box.dataset.options=signature;}
+      if(sorted.includes(current))box.value=current;
+    }
+    set(baseBox,bases,before[0]);
+    set(quoteBox,[...new Set(available.filter(r=>r.base===baseBox.value).map(r=>r.quote))],before[1]||'exalted');
+    const key=pairKey(baseBox.value,quoteBox.value),already=pins.includes(key);
+    baseBox.disabled=!bases.length;quoteBox.disabled=!quoteBox.options.length;
+    add.disabled=!baseBox.value||!quoteBox.value||already||pins.length>=12;
+    $('buildMarketPairNote').textContent=pins.length>=12?'Remove a pair to pin another (12 max).':
+      !available.length?'No published pairs available.':already?'This pair is already pinned.':'Pin a published rate pair.';
+  }
+  function drawOrbs(){
+    const p=P(),pins=dashboardPins(p),snapshot=dashboardPublishedCurrency(),isStale=dashboardSnapshotStale(snapshot);
+    const marketSettings=p.marketDashboard??{},refresh=$('buildMarketRefresh');
+    selectionModel=dashboardMarketRegistry(snapshot);
+    const names=pairNames(pins,selectionModel),map=new Map(selectionModel.rates.map(r=>[pairKey(r.base,r.quote),r]));
+    updatePairControls(names,pins,selectionModel.rates);
+    refresh.hidden=!ninjaGggFeedMode();
+    refresh.disabled=ninjaPublicPending;
+    refresh.textContent=ninjaPublicPending?'Refreshing…':'Refresh snapshot';
+    const orbs=$('buildMarketOrbs'),focused=document.activeElement?.closest('form[data-market-rate-form]');
+    const edits=new Map([...orbs.querySelectorAll('details[open] form[data-market-rate-form]')].map(f=>[f.dataset.marketRateForm,f.querySelector('input').value]));
+    orbs.innerHTML=pins.map(key=>{
+      const [base,quote]=key.split(':'),label=names.get(base),quoteName=names.get(quote),pairLabel=label+' / '+quoteName;
+      const reference=base===quote,market=map.get(key),manual=Object.hasOwn(marketSettings.overrides||{},key);
+      const n=manual?marketSettings.overrides[key]:market?.rate;
+      const rate=reference?'1 '+quoteName+' · reference unit':displayRate(n)?displayRate(n)+' '+quoteName+' per '+label:'Rate unavailable';
+      const feed=manual?'Manual override'+(isStale?' · GGG snapshot stale':!snapshot?' · GGG snapshot offline':''):snapshot?'GGG snapshot · '+dashboardSnapshotWindow(snapshot)+(market?.reported===false?' · Inverse rate':'')+(isStale?' · Stale':''):
+        ninjaPublicPending?'Loading GGG snapshot…':'GGG snapshot unavailable';
+      const data=' data-market-rate-form="'+E(key)+'"';
+      const controls=reference?'':'<small class="build-market-badge'+(isStale||manual&&!snapshot?' is-stale':'')+'">'+E(feed)+'</small>'+
+        '<details class="build-rate-override"'+(edits.has(key)?' open':'')+'><summary>'+E(manual?'Edit override':'Override rate')+'</summary><form'+data+'>'+
+        '<label>'+E(quoteName+' per '+label)+' <input type="number" min="0" max="1000000000000" step="any" name="rate" required value="'+E(edits.get(key)??(manual?n:''))+'"></label>'+
+        '<button type="submit">Save override</button></form></details>'+
+        (manual?'<button type="button" data-market-reset="'+E(key)+'">Reset to snapshot</button>':'');
+      return '<div class="build-orb-row" data-highlight-pair="'+E(key)+'">'+iconForPair(base,label)+'<div><b title="'+E(pairLabel)+'">'+E(label)+'</b><small>'+E(rate)+'</small>'+controls+
+        (defaultPairs.includes(key)?'':'<button type="button" class="build-market-remove" data-market-remove="'+E(key)+'" aria-label="'+E('Unpin '+pairLabel)+'">Unpin</button>')+'</div></div>';
+    }).join('');
+    if(focused&&edits.has(focused.dataset.marketRateForm)){
+      [...orbs.querySelectorAll('form[data-market-rate-form]')].find(f=>f.dataset.marketRateForm===focused.dataset.marketRateForm)?.querySelector('input')?.focus();
+    }
+  }
+  function saveDashboard(next){
+    const p=P(),before=p.marketDashboard;p.marketDashboard=next;
+    if(!persist()){
+      if(before===undefined)delete p.marketDashboard;else p.marketDashboard=before;
+      return false;
+    }
+    return true;
+  }
+  $('buildMarketPairBase').onchange=$('buildMarketPairQuote').onchange=()=>{
+    const pins=dashboardPins(P());updatePairControls(pairNames(pins,selectionModel),pins,selectionModel.rates);
+  };
+  $('buildMarketAdd').onclick=()=>{
+    const p=P(),pins=dashboardPins(p),base=$('buildMarketPairBase').value,quote=$('buildMarketPairQuote').value;
+    const key=pairKey(base,quote);
+    if(!base||!quote||pins.includes(key)||pins.length>=12||!selectionModel.rates.some(r=>r.base===base&&r.quote===quote))return;
+    if(saveDashboard({...p.marketDashboard,pins:[...pins,key]}))drawOrbs();
+  };
+  $('buildMarketOrbs').onsubmit=e=>{
+    const key=e.target.dataset.marketRateForm,n=e.target.elements.rate?.valueAsNumber;
+    if(!key)return;
+    e.preventDefault();
+    const p=P();
+    if(!dashboardPins(p).includes(key))return;
+    if(!Number.isFinite(n)||n<=0||n>1e12){e.target.elements.rate.setCustomValidity('Enter a positive rate no greater than one trillion.');e.target.elements.rate.reportValidity();return;}
+    if(saveDashboard({...p.marketDashboard,overrides:{...p.marketDashboard?.overrides,[key]:n}})){
+      e.target.closest('details').open=false;
+      drawOrbs();
+      [...$('buildMarketOrbs').querySelectorAll('[data-market-reset]')].find(b=>b.dataset.marketReset===key)?.focus();
+    }
+  };
+  $('buildMarketOrbs').oninput=e=>{if(e.target.name==='rate')e.target.setCustomValidity('');};
+  $('buildMarketOrbs').onclick=e=>{
+    const b=e.target.closest('[data-market-reset],[data-market-remove]');if(!b)return;
+    const key=b.dataset.marketReset||b.dataset.marketRemove,p=P(),pins=dashboardPins(p);
+    if(!pins.includes(key)||b.dataset.marketRemove&&defaultPairs.includes(key))return;
+    const overrides={...p.marketDashboard?.overrides};delete overrides[key];
+    const next={...p.marketDashboard,overrides};
+    if(b.dataset.marketRemove)next.pins=pins.filter(k=>k!==key);
+    if(saveDashboard(next)){
+      b.closest('.build-orb-row')?.querySelector('details')?.removeAttribute('open');
+      drawOrbs();
+      if(b.dataset.marketRemove)$('buildMarketPairBase').focus();
+      else [...$('buildMarketOrbs').querySelectorAll('[data-highlight-pair]')].find(r=>r.dataset.highlightPair===key)?.querySelector('summary')?.focus();
+    }
+  };
+  $('buildMarketRefresh').onclick=()=>{
+    ninjaLoadPublished('manual');
+    dashboardRender();
+  };
+  const onVisibleMarket=()=>{
+    if(document.visibilityState!=='visible')return;
+    ninjaLoadPublished('foreground');
+    dashboardRender();
+  };
+  document.addEventListener('visibilitychange',onVisibleMarket);
+  window.addEventListener('focus',onVisibleMarket);
   const drawOld=dashboardRender;
   dashboardRender=function(){drawOld();drawOrbs();};
   for(const [key,id] of [['exalted','w_ex'],['chaos','w_chaos'],['divine','w_divine']]){
@@ -278,4 +393,6 @@
   }
   navigate=function(target){char.open=false;budget.open=false;const out=oldNavigate(target==='home'?'gear':target);syncNavigation();return out;};
   navigate('gear');
+  ninjaLoadPublished();
+  if(ninjaPublicPending)dashboardRender();
 })();

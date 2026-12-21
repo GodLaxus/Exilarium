@@ -82,6 +82,17 @@ test('only the approved GGG Currency path is staged and original capture date is
   assert.equal(result.status.lastAttemptAt,observed);
   assert.doesNotMatch(raw,/private|rawTrades|tag/);
 }));
+test('Pages stages only the exact adjacent-hour change, rejecting a forged value',()=>fixture(({writeFeed,run,output})=>{
+ const feed=fakeFeed(), row=feed.views[0].rows[0];
+ row.history.unshift({time:'2026-12-18T17:00:00.000Z',value:1,extra:'private'});
+ row.change=100;
+ writeFeed(feed);assert.equal(run('hourly-delta').market,true);
+ const staged=JSON.parse(fs.readFileSync(output('hourly-delta','market/ggg-currency-v1.json'),'utf8'));
+ assert.deepEqual(staged.views[0].rows[0].history,[{time:'2026-12-18T17:00:00.000Z',value:1},{time:stamp,value:2}]);
+ assert.equal(staged.views[0].rows[0].change,100);
+ row.change=99;writeFeed(feed);
+ assert.throws(()=>run('invalid-delta'),/invalid GGG Currency Exchange snapshot/);
+}));
 test('wrong provider, league, category or attribution fails closed; empty approved input stays sample-only',()=>fixture(({run,writeFeed,output})=>{
   for (const [i,bad] of [
     {...fakeFeed(),provider:'poe.ninja'},
@@ -132,6 +143,25 @@ test('approved normalized broad quotes retain safe labels and unit-specific data
   view.exchangeItems[1].nameKnown=true;
   writeFeed(feed);
   assert.throws(()=>run('unsafe-name'),/invalid GGG Currency/);
+}));
+
+test('broad staged deltas retain only their normalized baseline and reject inconsistent history',()=>fixture(({writeFeed,run,output})=>{
+ const feed=fakeFeed(), view=feed.views[0];
+ const known={id:'chaos',name:'Chaos Orb',nameKnown:true,quoteId:'exalted',quoteName:'Exalted Orb',quoteNameKnown:true,
+   price:2,low:null,high:null,baseVolume:10,quoteVolume:20,observedAt:stamp,change:100,previousRate:1,
+   history:[{time:'2026-12-18T17:00:00.000Z',value:1,low:null,high:null,baseVolume:10,quoteVolume:10},
+     {time:stamp,value:2,low:null,high:null,baseVolume:10,quoteVolume:20}],raw:'private'};
+ const unknown={...known,id:'Metadata/Items/Currency/Abyss/AbyssPinnacleKey',name:'Abyss Pinnacle Key',nameKnown:false,history:[]};
+ view.exchangeItems=[known,unknown];
+ Object.assign(view.pairs[0],{low:null,high:null,history:known.history});
+ writeFeed(feed);assert.equal(run('broad-deltas').market,true);
+ const raw=fs.readFileSync(output('broad-deltas','market/ggg-currency-v1.json'),'utf8');
+ const staged=JSON.parse(raw).views[0].exchangeItems;
+ assert.deepEqual(staged.map(r=>[r.id,r.change,r.previousRate]),[['chaos',100,1],[unknown.id,100,1]]);
+ assert.doesNotMatch(raw,/private/);
+ // The formula matches the replacement rate, but the actual previous point does not.
+ known.change=0;known.previousRate=2;writeFeed(feed);
+ assert.throws(()=>run('forged-broad-baseline'),/invalid GGG Currency/);
 }));
 
 const {pagesBase}=require('./pages-metadata.cjs');

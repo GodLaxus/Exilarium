@@ -248,3 +248,25 @@
 [data-build-workspace] #nav.top-nav #buildBudgetCancel{color:#e1d3bf;border:1px solid #72583d}
 [data-build-workspace] #nav.top-nav #buildBudgetSettings{color:#edcf97;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:767.98px){[data-build-workspace] #nav.top-nav .build-budget-popover button{min-height:44px}}
+
+/* The displayed source and refresh are independent of wallet-rate settings. */
+.build-orb-row .build-market-badge{display:block;font-size:.73rem;line-height:1.42;color:#dbc48c;overflow-wrap:anywhere}
+.build-orb-row .build-market-badge.is-stale{color:#e8ae75}
+.build-market-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.build-market-actions button,.build-rate-override{font-size:.72rem;padding:4px 6px}
+.build-rate-override{margin-top:4px}
+.build-movers ul{padding-inline-start:1.2em;margin:5px 0 0}
+
+.build-orb-row>div{min-width:0;overflow-wrap:anywhere}
+.build-market-art-fallback{display:grid;place-items:center;width:24px;height:24px;flex:none;color:#dbc48c;border:1px solid #c9a96a66;border-radius:50%}
+.build-market-actions{align-items:flex-start}
+.build-market-actions details{max-width:100%;font-size:.74rem}
+.build-market-actions details[open]{flex:1 1 100%}
+.build-market-actions details select{display:block;width:100%;max-width:100%;font-size:.74rem;margin:0 0 4px}
+.build-market-actions details p{margin:4px 0 0;color:#d5c7af}
+.build-orb-row button,.build-orb-row summary{font-size:.72rem}
+.build-orb-row button{padding:3px 5px}
+.build-rate-override input{width:min(8ch,100%);padding:3px 4px;font-size:.74rem}
+.build-rate-override form{display:flex;flex-wrap:wrap;gap:4px;align-items:end}
+.build-market-remove{margin-left:4px}
+.build-market-movers-more{margin-top:5px}

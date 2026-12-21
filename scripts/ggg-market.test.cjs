@@ -43,6 +43,36 @@ test('one configured league, canonical direct pairs, completed-hour observations
  assert.equal(view.rates.schema,M.RATE_SCHEMA);assert.equal(view.rates.chaosRate,6.25);assert.equal(view.rates.divineRate,200);
  assert.ok(M.isView(view,cfg.league));assert.ok(!M.isView(view,'Hardcore'));
 });
+test('adjacent completed hours emit same-league changes, including decreases and zero',async()=>{
+ const {cacheState}=require('./ggg-pages-run.cjs');
+ const first=await run(latest(cursor,[row('chaos','exalted',10,40),row('divine','exalted',2,400)]));
+ const n=first.cursor, now=stamp+2*H, calls=[];
+ const next=await run(u=>{
+  const requested=Number(u.pathname.split('/').at(-1));calls.push(requested);
+  return latest(n,[row('chaos','exalted',10,50),row('divine','exalted',2,360),
+    row('chaos','exalted',1,400,'Hardcore')])(u);
+ },cacheState(first),now);
+ assert.deepEqual(calls,[n,n+3600]);
+ assert.deepEqual(next.view.rows.map(({id,change})=>[id,change]),[['chaos',25],['divine',-10]]);
+ const persisted=cacheState(next);
+ assert.deepEqual(persisted.view.rows.map(r=>r.change),[25,-10]);
+ const bad=structuredClone(next.view);bad.rows[0].change=26;
+ assert.equal(M.isView(bad,cfg.league),false);
+ // Existing stored snapshots used null even where a prior price was retained.
+ persisted.view.rows.forEach(r=>{r.change=null;});
+ const again=await run(latest(next.cursor,[row('chaos','exalted',10,50),row('divine','exalted',2,360)]),persisted,now+2*H);
+ assert.deepEqual(again.view.rows.map(r=>r.change),[0,0]);
+ const changedLeague=await run(latest(Math.floor((now+H)/H)*3600-7200,[row('chaos','exalted',10,50,'Hardcore')]),
+  persisted,now+H,M.config({...env,POE2_MARKET_LEAGUE:'Hardcore'}));
+ assert.equal(changedLeague.view.rows[0].change,null);
+});
+test('extreme hourly percentages stay null without discarding valid rates',async()=>{
+ const first=await run(latest(cursor,[row('chaos','exalted',1_000_000,1)]));
+ const next=await run(latest(first.cursor,[row('chaos','exalted',1,1)]),first,stamp+2*H);
+ assert.equal(next.view.rows[0].price,1);
+ assert.equal(next.view.rows[0].change,null);
+ assert.ok(M.isView(next.view,cfg.league));
+});
 test('missing or ambiguous Exalted pairs cannot apply rates; Divine/Chaos only remains valid',async()=>{
  const state=await run(latest(cursor,[row('divine','chaos',3,124),row('chaos','exalted',2,50),
   row('exalted','chaos',50,2),row('divine','exalted',0,25),row('divine','exalted',1.01,25)]));
@@ -77,6 +107,9 @@ test('published history records distinct completed windows only, no cross-league
  },first,at);
  assert.deepEqual(next.view.rows.map(r=>[r.id,r.history.map(x=>x.time)]),[['chaos',[iso(n*1000),iso((n+7200)*1000)]]]);
  assert.equal(next.view.rates,undefined);
+ assert.equal(next.view.rows[0].change,null);
+ const forged=structuredClone(next.view);forged.rows[0].change=20;
+ assert.equal(M.isView(forged,cfg.league),false);
  const another=await run(u=>response(Number(u.pathname.split('/').at(-1)),[]),next,at,M.config({...env,POE2_MARKET_LEAGUE:'Hardcore'}));
  assert.deepEqual(M.publicSnapshot(another,cfg.attribution).views,[]);
 });
@@ -146,6 +179,35 @@ test('exchange item history is keyed by its fixed quote basis and preserves miss
  assert.equal(next.view.exchangeItems.some(x=>x.id===unknown&&x.quoteId==='chaos'),false);
  assert.ok(M.isView(next.view,cfg.league));
 });
+test('all published directional quotes emit their own adjacent-hour changes, without crossing gaps or units',async()=>{
+ const {cacheState}=require('./ggg-pages-run.cjs');
+ const base="Metadata/Items/Currency/CurrencyUpgradeMagicToRare", quoteId="Metadata/Items/Currency/CurrencyLesserEssenceAlly";
+ const first=await run(latest(cursor,[
+  row('divine','chaos',3,120),rawPair(base,ids.exalted,4,8),rawPair(base,ids.chaos,2,10),
+  rawPair(quoteId,base,2,16)
+ ]));
+ assert.ok(first.view.exchangeItems.every(r=>r.change===null&&r.previousRate===undefined));
+ const n=first.cursor, now=stamp+2*H, calls=[];
+ const second=await run(u=>{
+  calls.push(Number(u.pathname.split('/').at(-1)));
+  return latest(n,[row('divine','chaos',3,150), rawPair(base,ids.chaos,2,10),rawPair(quoteId,base,2,20)])(u);
+ },cacheState(first),now);
+ assert.deepEqual(calls,[n,n+3600]);
+ const get=(state,id,quote)=>state.view.exchangeItems.find(r=>r.id===id&&r.quoteId===quote);
+ for(const [id,quote,previousRate,change] of [
+  ['divine','chaos',40,25],['chaos','divine',1/40,(1/50-1/40)/(1/40)*100],
+  [base,'chaos',5,0],[quoteId,base,8,25]
+ ]) {
+  const r=get(second,id,quote);
+  assert.deepEqual([r.previousRate,r.change],[previousRate,change]);
+  const saved=get(cacheState(second),id,quote);
+  assert.deepEqual([saved.previousRate,saved.change],[previousRate,change]);
+ }
+ const third=await run(latest(second.cursor,[rawPair(base,ids.exalted,4,12)]),cacheState(second),now+H);
+ assert.equal(get(third,base,'exalted').change,null);
+ assert.equal(get(third,base,'exalted').previousRate,undefined);
+ assert.ok(M.isView(third.view,cfg.league));
+});
 test('full breadth of synthetic liquid markets stays under browser byte cap without dropping current rows',async()=>{
  const markets=[];
  for(let i=0;i<700;i++) {
@@ -159,6 +221,7 @@ test('full breadth of synthetic liquid markets stays under browser byte cap with
  const n=initial.cursor;
  const result=await run(latest(n,markets),initial,stamp+2*H);
  assert.equal(result.view.exchangeItems.length,2103);
+ assert.ok(result.view.exchangeItems.every(r=>r.change===0&&r.previousRate===r.price));
  assert.ok(Buffer.byteLength(JSON.stringify(M.publicSnapshot(result,cfg.attribution)))<1_000_000);
  assert.ok(M.isView(result.view,cfg.league));
 });
